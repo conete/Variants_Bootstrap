@@ -10,9 +10,14 @@
 </p>
 
 <p align="center">
-  <a href="https://variantsbootstrap.com"><b>Website</b></a> ·
-  <a href="https://variantsbootstrap.com/components/"><b>Components demo</b></a> ·
-  <a href="https://variantsbootstrap.com/designer/"><b>Page designer</b></a> ·
+  <a href="https://variantsbootstrap.com"><b>馃寪 variantsbootstrap.com</b></a>
+</p>
+
+<p align="center">
+  <a href="https://variantsbootstrap.com/index.html"><b>Website</b></a> 路
+  <a href="https://variantsbootstrap.com/components/index.html"><b>Components demo</b></a> 路
+  <a href="https://variantsbootstrap.com/components/index.html#/new"><b>What's new</b></a> 路
+  <a href="https://variantsbootstrap.com/designer/index.html"><b>Page designer</b></a> 路
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
@@ -33,6 +38,18 @@
 Same button, three effects. The same idea runs through the whole library: buttons, inputs, checkboxes,
 selects, tabs, nav menus, dropdowns, modals, notifications, tooltips, tables, page transitions, loaders,
 animated text -- **57 component families, about 750 variants, fills and shapes**.
+
+## Links
+
+| | |
+|---|---|
+| Website | https://variantsbootstrap.com |
+| Components demo -- every variant, live, with its code | https://variantsbootstrap.com/components/index.html |
+| What's new in this version | https://variantsbootstrap.com/components/index.html#/new |
+| Page designer -- drag and drop a page, download its HTML | https://variantsbootstrap.com/designer/index.html |
+| CSS (pinned version) | https://variantsbootstrap.com/releases/1.0.0/variants-bootstrap.min.css |
+| JavaScript (pinned version) | https://variantsbootstrap.com/releases/1.0.0/variants-bootstrap.min.js |
+| Latest build (changes with each release) | https://variantsbootstrap.com/dist/variants-bootstrap.min.css 路 [.js](https://variantsbootstrap.com/dist/variants-bootstrap.min.js) |
 
 ## Quick start
 
@@ -55,7 +72,7 @@ Also on jsDelivr, straight from this repository's tags:
 Or copy `dist/` into your project. Nothing to call: every component on the page -- including ones added
 later -- sets itself up. (Opt out with `<html data-vb-manual>` and call `VB.init(el)` yourself.)
 
-Don't want to write HTML? Lay a page out in the **[page designer](https://variantsbootstrap.com/designer/)**
+Don't want to write HTML? Lay a page out in the **[page designer](https://variantsbootstrap.com/designer/index.html)**
 and download it -- the exported page already links the CDN.
 
 ## Why
@@ -91,17 +108,17 @@ matching component inside it a default variant.
 
 ## Components
 
-**Layout** grid, cards, tables, accordion, collapse, list group, hero, footer ·
-**Content** headings, quotes, images, lightbox, chips ·
-**Data** data table (search / sort / pages / selection), pagination, stat tiles ·
+**Layout** grid, cards, tables, accordion, collapse, list group, hero, footer 路
+**Content** headings, quotes, images, lightbox, chips 路
+**Data** data table (search / sort / pages / selection), pagination, stat tiles 路
 **Forms** buttons, progress buttons, inputs (every type, counter, reveal, clear, validation), number stepper, input groups,
-range, rating, chips input, file drop zone, autocomplete, checkboxes & switches, select, step form, search ·
+range, rating, chips input, file drop zone, autocomplete, checkboxes & switches, select, step form, search 路
 **Navigation** tabs and nav menus (one shared set of 71 strip styles), scrollspy, links, dropdowns, multi-level menu,
-burger icons, off-canvas, navbar, breadcrumb, floating action button, scroll hint ·
-**Feedback** modals, notifications, alerts, tooltips, popovers, skeletons, spinners, progress, page loading bar, badges ·
+burger icons, off-canvas, navbar, breadcrumb, floating action button, scroll hint 路
+**Feedback** modals, notifications, alerts, tooltips, popovers, skeletons, spinners, progress, page loading bar, badges 路
 **Motion** icon buttons, animated text, page transitions, `data-vb-motion` animations, elevation / hover / mask utilities.
 
-Every variant, with live parameters and copyable code: **[components demo](https://variantsbootstrap.com/components/)**.
+Every variant, with live parameters and copyable code: **[components demo](https://variantsbootstrap.com/components/index.html)**.
 
 ## JavaScript API (optional)
 
@@ -168,9 +185,8 @@ this repository.
 ## Credits
 
 Many of the effects started as a spark from the wonderful [Codrops](https://tympanus.net/codrops/) demos -- years of generous,
-beautifully made experiments that taught a generation of web designers what motion can do. Thank you, Codrops team. ♥
-Every effect here was re-implemented with love from scratch, with its own descriptive name; the library contains no Codrops code.
+beautifully made experiments that taught a generation of web designers what motion can do. Thank you, Codrops team. 鈾?Every effect here was re-implemented with love from scratch, with its own descriptive name; the library contains no Codrops code.
 
 ## License
 
-[MIT](LICENSE) © 2026 conete
+[MIT](LICENSE) 漏 2026 conete
