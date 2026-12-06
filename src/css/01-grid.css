@@ -1,0 +1,85 @@
+/* ==========================================================================
+   Grid -- vb-container / vb-row / vb-col-*  (Bootstrap's 12 columns, built on
+   flex + gap instead of negative margins, so rows nest without overflow)
+   Row variants: data-vb-variant="cards | divided | bordered | striped |
+   panels | reveal | masonry"
+   ========================================================================== */
+.vb-container, .vb-container-fluid { width: 100%; margin-inline: auto; padding-inline: 1rem; }
+.vb-container { max-width: 1320px; }
+@media (min-width: 576px) { .vb-container { max-width: 540px; } }
+@media (min-width: 768px) { .vb-container { max-width: 720px; } }
+@media (min-width: 992px) { .vb-container { max-width: 960px; } }
+@media (min-width: 1200px) { .vb-container { max-width: 1140px; } }
+@media (min-width: 1400px) { .vb-container { max-width: 1320px; } }
+
+.vb-row { --vb-gx: 1.5rem; --vb-gy: 1.5rem; display: flex; flex-wrap: wrap; gap: var(--vb-gy) var(--vb-gx); }
+.vb-row > * { min-width: 0; }
+
+/* gutters */
+.vb-g-0 { --vb-gx: 0px; --vb-gy: 0px; } .vb-g-1 { --vb-gx: .25rem; --vb-gy: .25rem; } .vb-g-2 { --vb-gx: .5rem; --vb-gy: .5rem; }
+.vb-g-3 { --vb-gx: 1rem; --vb-gy: 1rem; } .vb-g-4 { --vb-gx: 1.5rem; --vb-gy: 1.5rem; } .vb-g-5 { --vb-gx: 3rem; --vb-gy: 3rem; }
+.vb-gx-0 { --vb-gx: 0px; } .vb-gx-2 { --vb-gx: .5rem; } .vb-gx-3 { --vb-gx: 1rem; } .vb-gx-5 { --vb-gx: 3rem; }
+.vb-gy-0 { --vb-gy: 0px; } .vb-gy-2 { --vb-gy: .5rem; } .vb-gy-3 { --vb-gy: 1rem; } .vb-gy-5 { --vb-gy: 3rem; }
+
+/* columns: width = span/12 of (row + one gap) minus one gap -> spans add up exactly with the gap */
+.vb-col { flex: 1 0 0%; }
+[class*="vb-col-"] { --vb-span: 12; flex: 0 0 auto; width: calc(var(--vb-span) / 12 * (100% + var(--vb-gx)) - var(--vb-gx)); }
+.vb-col-auto { width: auto; }
+.vb-col-1 { --vb-span: 1; } .vb-col-2 { --vb-span: 2; } .vb-col-3 { --vb-span: 3; } .vb-col-4 { --vb-span: 4; }
+.vb-col-5 { --vb-span: 5; } .vb-col-6 { --vb-span: 6; } .vb-col-7 { --vb-span: 7; } .vb-col-8 { --vb-span: 8; }
+.vb-col-9 { --vb-span: 9; } .vb-col-10 { --vb-span: 10; } .vb-col-11 { --vb-span: 11; } .vb-col-12 { --vb-span: 12; }
+@media (min-width: 576px) {
+  .vb-col-sm { flex: 1 0 0%; width: auto; } .vb-col-sm-auto { width: auto; }
+  .vb-col-sm-1 { --vb-span: 1; } .vb-col-sm-2 { --vb-span: 2; } .vb-col-sm-3 { --vb-span: 3; } .vb-col-sm-4 { --vb-span: 4; } .vb-col-sm-5 { --vb-span: 5; } .vb-col-sm-6 { --vb-span: 6; }
+  .vb-col-sm-7 { --vb-span: 7; } .vb-col-sm-8 { --vb-span: 8; } .vb-col-sm-9 { --vb-span: 9; } .vb-col-sm-10 { --vb-span: 10; } .vb-col-sm-11 { --vb-span: 11; } .vb-col-sm-12 { --vb-span: 12; }
+}
+@media (min-width: 768px) {
+  .vb-col-md { flex: 1 0 0%; width: auto; } .vb-col-md-auto { width: auto; }
+  .vb-col-md-1 { --vb-span: 1; } .vb-col-md-2 { --vb-span: 2; } .vb-col-md-3 { --vb-span: 3; } .vb-col-md-4 { --vb-span: 4; } .vb-col-md-5 { --vb-span: 5; } .vb-col-md-6 { --vb-span: 6; }
+  .vb-col-md-7 { --vb-span: 7; } .vb-col-md-8 { --vb-span: 8; } .vb-col-md-9 { --vb-span: 9; } .vb-col-md-10 { --vb-span: 10; } .vb-col-md-11 { --vb-span: 11; } .vb-col-md-12 { --vb-span: 12; }
+}
+@media (min-width: 992px) {
+  .vb-col-lg { flex: 1 0 0%; width: auto; } .vb-col-lg-auto { width: auto; }
+  .vb-col-lg-1 { --vb-span: 1; } .vb-col-lg-2 { --vb-span: 2; } .vb-col-lg-3 { --vb-span: 3; } .vb-col-lg-4 { --vb-span: 4; } .vb-col-lg-5 { --vb-span: 5; } .vb-col-lg-6 { --vb-span: 6; }
+  .vb-col-lg-7 { --vb-span: 7; } .vb-col-lg-8 { --vb-span: 8; } .vb-col-lg-9 { --vb-span: 9; } .vb-col-lg-10 { --vb-span: 10; } .vb-col-lg-11 { --vb-span: 11; } .vb-col-lg-12 { --vb-span: 12; }
+}
+@media (min-width: 1200px) {
+  .vb-col-xl { flex: 1 0 0%; width: auto; } .vb-col-xl-auto { width: auto; }
+  .vb-col-xl-1 { --vb-span: 1; } .vb-col-xl-2 { --vb-span: 2; } .vb-col-xl-3 { --vb-span: 3; } .vb-col-xl-4 { --vb-span: 4; } .vb-col-xl-5 { --vb-span: 5; } .vb-col-xl-6 { --vb-span: 6; }
+  .vb-col-xl-7 { --vb-span: 7; } .vb-col-xl-8 { --vb-span: 8; } .vb-col-xl-9 { --vb-span: 9; } .vb-col-xl-10 { --vb-span: 10; } .vb-col-xl-11 { --vb-span: 11; } .vb-col-xl-12 { --vb-span: 12; }
+}
+.vb-offset-1 { margin-left: calc(1 / 12 * (100% + var(--vb-gx))); } .vb-offset-2 { margin-left: calc(2 / 12 * (100% + var(--vb-gx))); }
+.vb-offset-3 { margin-left: calc(3 / 12 * (100% + var(--vb-gx))); } .vb-offset-4 { margin-left: calc(4 / 12 * (100% + var(--vb-gx))); }
+.vb-order-first { order: -1; } .vb-order-last { order: 99; }
+
+/* alignment helpers (row-level) */
+.vb-justify-start { justify-content: flex-start; } .vb-justify-center { justify-content: center; } .vb-justify-end { justify-content: flex-end; }
+.vb-justify-between { justify-content: space-between; } .vb-justify-around { justify-content: space-around; }
+.vb-align-start { align-items: flex-start; } .vb-align-center { align-items: center; } .vb-align-end { align-items: flex-end; } .vb-align-stretch { align-items: stretch; }
+
+/* --- row variants ------------------------------------------------------ */
+/* cards: every column becomes a card */
+.vb-row[data-vb-variant="cards"] > * { background: var(--vb-surface); color: var(--vb-text); border: 1px solid var(--vb-border); border-radius: var(--vb-radius); padding: 1.25rem; box-shadow: var(--vb-shadow-sm); transition: transform .3s var(--vb-ease), box-shadow .3s var(--vb-ease); }
+.vb-row[data-vb-variant="cards"] > *:hover { transform: translateY(-4px); box-shadow: var(--vb-shadow); }
+/* panels: tinted panels in the current colour, top accent */
+.vb-row[data-vb-variant="panels"] > * { background: color-mix(in srgb, var(--vb-c) 8%, var(--vb-surface)); border-top: 3px solid var(--vb-c); border-radius: var(--vb-radius-sm); padding: 1.25rem; color: var(--vb-text); }
+/* divided: a hairline between neighbouring columns, centred in the gap */
+.vb-row[data-vb-variant="divided"] > * { position: relative; }
+.vb-row[data-vb-variant="divided"] > * + *::before { content: ""; position: absolute; left: calc(var(--vb-gx) / -2); top: 10%; bottom: 10%; width: 1px; background: var(--vb-border); }
+/* bordered: a table-like grid of cells */
+.vb-row[data-vb-variant="bordered"] { --vb-gx: 0px; --vb-gy: 0px; border-top: 1px solid var(--vb-border); border-left: 1px solid var(--vb-border); }
+.vb-row[data-vb-variant="bordered"] > * { border-right: 1px solid var(--vb-border); border-bottom: 1px solid var(--vb-border); padding: 1rem; }
+/* striped: alternate column backgrounds */
+.vb-row[data-vb-variant="striped"] > * { padding: 1rem; border-radius: var(--vb-radius-sm); }
+.vb-row[data-vb-variant="striped"] > *:nth-child(odd) { background: color-mix(in srgb, var(--vb-c) 10%, transparent); }
+/* reveal: columns rise in one after the other when the row scrolls into view (JS adds vb-is-visible) */
+.vb-row[data-vb-variant="reveal"] > * { opacity: 0; transform: translateY(24px) scale(.98); transition: opacity .6s var(--vb-ease), transform .6s var(--vb-ease); transition-delay: calc(var(--vb-i, 0) * 90ms); }
+.vb-row[data-vb-variant="reveal"].vb-is-visible > * { opacity: 1; transform: none; }
+/* masonry: columns flow top-to-bottom like Pinterest; vb-col-* still set the column count via --vb-cols */
+.vb-row[data-vb-variant="masonry"] { display: block; column-count: var(--vb-cols, 3); column-gap: var(--vb-gx); }
+.vb-row[data-vb-variant="masonry"] > * { width: auto !important; display: block; break-inside: avoid; margin-bottom: var(--vb-gy); }
+@media (max-width: 767.98px) { .vb-row[data-vb-variant="masonry"] { column-count: 1; } }
+
+/* simple CSS-grid helper: <div class="vb-grid" style="--vb-cols:3"> */
+.vb-grid { display: grid; grid-template-columns: repeat(var(--vb-cols, 3), minmax(0, 1fr)); gap: var(--vb-gy, 1.5rem) var(--vb-gx, 1.5rem); }
+.vb-grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--vb-min, 220px), 1fr)); gap: var(--vb-gy, 1.5rem) var(--vb-gx, 1.5rem); }

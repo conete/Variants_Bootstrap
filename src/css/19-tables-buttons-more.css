@@ -1,0 +1,212 @@
+/* ==========================================================================
+   Tables, round 2
+   data-vb-variant : ... | emphasis | zebra-cols | newspaper | compare | hatched | accent-rows
+   data-vb-hover   : ... | column | cross        (the JS marks the hovered column)
+   data-vb-sticky  : head | both                 (inside .vb-table-scroll: the header row / + first column stay)
+   data-vb-head    : rotated                     (slanted column headers, for narrow matrix columns)
+   accent-rows     : a colour class on a <tr> (vb-success, vb-danger...) colours its bar
+   ========================================================================== */
+.vb-table[data-vb-variant="emphasis"] > :is(thead, tbody, tfoot) > tr > :first-child { background: color-mix(in srgb, var(--vb-c) 12%, var(--vb-surface)); color: color-mix(in srgb, var(--vb-c) 80%, var(--vb-text)); font-weight: 600; }
+.vb-table[data-vb-variant="emphasis"] > thead > tr > th:first-child { background: color-mix(in srgb, var(--vb-c) 22%, var(--vb-surface)); }
+.vb-table[data-vb-variant="zebra-cols"] > :is(thead, tbody, tfoot) > tr > :nth-child(even) { background: color-mix(in srgb, var(--vb-c) 6%, transparent); }
+.vb-table[data-vb-variant="zebra-cols"] > thead > tr > th { background: transparent; color: var(--vb-c); border-bottom: 2px solid var(--vb-c); }
+.vb-table[data-vb-variant="zebra-cols"] > thead > tr > th:nth-child(even) { background: color-mix(in srgb, var(--vb-c) 12%, transparent); }
+.vb-table[data-vb-variant="newspaper"] { border: 1px solid color-mix(in srgb, var(--vb-c) 45%, var(--vb-border)); }
+.vb-table[data-vb-variant="newspaper"] > :is(thead, tbody, tfoot) > tr > :is(th, td) { padding: 1em 1.3em; border-bottom: 1px dashed color-mix(in srgb, var(--vb-c) 30%, var(--vb-border)); }
+.vb-table[data-vb-variant="newspaper"] > thead > tr > th { background: transparent; color: var(--vb-c); font-size: .95em; letter-spacing: .02em; text-transform: none; border-bottom: 1px dashed var(--vb-c); }
+.vb-table[data-vb-variant="newspaper"] > tbody > tr:last-child > td { border-bottom: 0; }
+.vb-table[data-vb-variant="newspaper"] > tfoot > tr > td { color: var(--vb-muted); font-size: .85em; border-top: 1px solid color-mix(in srgb, var(--vb-c) 45%, var(--vb-border)); border-bottom: 0; }
+/* compare: plans across, features down -- <th scope="row"> is the feature name, tfoot the price row */
+.vb-table[data-vb-variant="compare"] { background: transparent; border-spacing: 3px; text-align: center; }
+.vb-table[data-vb-variant="compare"] > :is(thead, tbody, tfoot) > tr > :is(th, td) { border: 0; border-radius: var(--vb-radius-sm); }
+.vb-table[data-vb-variant="compare"] > thead > tr > th { padding: 1em; font-size: .9em; letter-spacing: .04em; color: var(--vb-on); background: var(--vb-c); }
+.vb-table[data-vb-variant="compare"] > thead > tr > th:nth-child(odd):not(:first-child) { background: color-mix(in srgb, var(--vb-c) 82%, #000); }
+.vb-table[data-vb-variant="compare"] > thead > tr > :first-child:empty { background: transparent; }
+.vb-table[data-vb-variant="compare"] > tbody > tr > td { background: color-mix(in srgb, var(--vb-c) 9%, var(--vb-surface)); font-weight: 600; }
+.vb-table[data-vb-variant="compare"] > tbody > tr > th[scope="row"] { text-align: right; font-weight: 700; color: var(--vb-on); background: color-mix(in srgb, var(--vb-c) 78%, var(--vb-surface)); }
+.vb-table[data-vb-variant="compare"] > tfoot > tr > :is(th, td) { padding: .5em 1em; font-size: 1.6em; font-weight: 800; color: var(--vb-c); background: transparent; }
+.vb-table[data-vb-variant="compare"] > tfoot > tr > th { font-size: .8em; text-align: right; color: var(--vb-muted); text-transform: uppercase; letter-spacing: .06em; }
+.vb-table[data-vb-variant="compare"] > tbody > tr:hover > td { background: color-mix(in srgb, var(--vb-c) 18%, var(--vb-surface)); }
+.vb-table .vb-yes, .vb-table .vb-no { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; font-size: .9em; font-weight: 800; line-height: 1; }
+.vb-table .vb-yes { color: #fff; background: var(--vb-success); }
+.vb-table .vb-yes::before { content: "\2713"; }
+.vb-table .vb-no { color: var(--vb-muted); background: color-mix(in srgb, var(--vb-muted) 18%, transparent); }
+.vb-table .vb-no::before { content: "\2715"; }
+.vb-table[data-vb-variant="hatched"] > thead > tr > th, .vb-table[data-vb-variant="hatched"] > tbody > tr:nth-child(odd) > td {
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--vb-c) 10%, transparent) 0 2px, transparent 2px 7px);
+}
+.vb-table[data-vb-variant="hatched"] > thead > tr > th { color: var(--vb-c); background-color: color-mix(in srgb, var(--vb-c) 8%, var(--vb-surface)); }
+.vb-table[data-vb-variant="accent-rows"] { background: var(--vb-surface-2); }
+.vb-table[data-vb-variant="accent-rows"] > tbody > tr > td:first-child { box-shadow: inset 4px 0 var(--vb-c); color: var(--vb-c); font-weight: 600; }
+.vb-table[data-vb-variant="accent-rows"] > thead > tr > th { background: transparent; }
+/* column / cross hover: the JS puts .vb-is-col on the hovered column's cells */
+.vb-table:is([data-vb-hover="column"], [data-vb-hover="cross"]) > tbody > tr > .vb-is-col { background: color-mix(in srgb, var(--vb-c) 9%, transparent); }
+.vb-table:is([data-vb-hover="column"], [data-vb-hover="cross"]) > thead > tr > .vb-is-col { color: var(--vb-c); box-shadow: inset 0 -2px var(--vb-c); }
+.vb-table[data-vb-hover="column"] > tbody > tr:hover { background: transparent; }
+.vb-table[data-vb-hover="cross"] > tbody > tr:hover > :is(td, th) { background: color-mix(in srgb, var(--vb-c) 9%, transparent); }
+.vb-table[data-vb-hover="cross"] > tbody > tr:hover > .vb-is-col { background: color-mix(in srgb, var(--vb-c) 22%, transparent); }
+/* sticky header / first column: put the table in a .vb-table-scroll box (max-height: --vb-table-h) */
+.vb-table-scroll { max-height: var(--vb-table-h, 22em); overflow: auto; border-radius: var(--vb-radius); border: 1px solid var(--vb-border); }
+.vb-table:is([data-vb-sticky="head"], [data-vb-sticky="both"]) > thead > tr > th { position: sticky; top: 0; z-index: 2; background-color: var(--vb-surface-2); }
+.vb-table[data-vb-variant="ribbon"]:is([data-vb-sticky="head"], [data-vb-sticky="both"]) > thead > tr > th { background-color: var(--vb-c); }
+.vb-table[data-vb-sticky="both"] { white-space: nowrap; }
+.vb-table[data-vb-sticky="both"] > :is(thead, tbody, tfoot) > tr > :first-child { position: sticky; left: 0; z-index: 1; background-color: var(--vb-surface); box-shadow: inset -1px 0 var(--vb-border); }
+.vb-table[data-vb-sticky="both"] > thead > tr > :first-child { z-index: 3; background-color: var(--vb-surface-2); }
+/* rotated headers: the JS wraps each header's text in <span class="vb-th-rot"> */
+.vb-table[data-vb-head="rotated"] > thead > tr > th:not(:first-child) { height: 7.5em; padding: 0; vertical-align: bottom; white-space: nowrap; background: transparent; border-bottom: 0; }
+.vb-table[data-vb-head="rotated"] > thead > tr > th > .vb-th-rot { display: inline-block; width: 2.4em; padding: .35em .5em; transform-origin: 0 100%; transform: translate(1.2em, -.4em) rotate(-45deg); }
+.vb-table[data-vb-head="rotated"] > tbody > tr > td { text-align: center; }
+.vb-table[data-vb-head="rotated"] > tbody > tr > td + td { border-left: 1px solid var(--vb-border); }
+
+/* ==========================================================================
+   Buttons, round 3
+   data-vb-shape : ... | arrow | ribbon | skew | tag | sketch   (clip-path shapes suit solid / gradient / soft fills)
+   data-vb-fill  : ... | neumorph   (soft extruded look; put it on a background close to --vb-surface-2)
+   data-vb-variant : ... | orbit    (a light runs round the edge on hover)
+   Parts: <span class="vb-btn-part">..</span> first or last in the button = a cell at that end (an icon, a price)
+     data-vb-part : static (default) | flip | slide | grow
+   Two lines: <span class="vb-btn-lines">Download<small>Windows · macOS</small></span>
+   ========================================================================== */
+.vb-btn[data-vb-shape="arrow"] { border-radius: 0; padding-right: 2.2em; clip-path: polygon(0 0, calc(100% - 1em) 0, 100% 50%, calc(100% - 1em) 100%, 0 100%); }
+.vb-btn[data-vb-shape="ribbon"] { border-radius: 0; padding-inline: 2.2em; clip-path: polygon(0 0, 100% 0, calc(100% - .8em) 50%, 100% 100%, 0 100%, .8em 50%); }
+.vb-btn[data-vb-shape="skew"] { border-radius: 0; padding-inline: 2em; clip-path: polygon(.8em 0, 100% 0, calc(100% - .8em) 100%, 0 100%); }
+.vb-btn[data-vb-shape="tag"] { border-radius: 0 var(--vb-radius) var(--vb-radius) 0; padding-left: 2.1em; clip-path: polygon(.95em 0, 100% 0, 100% 100%, .95em 100%, 0 50%); }
+.vb-btn[data-vb-shape="sketch"] { border-radius: 14em 1.1em 12em .9em / .9em 12em 1.1em 14em; border-width: 2px 3px 3px 2px; }
+
+.vb-btn[data-vb-fill="neumorph"] {
+  --vb-btn-bg: var(--vb-surface-2); --vb-btn-bd: transparent; --vb-btn-fg: var(--vb-c); --vb-fx: var(--vb-surface-2); --vb-fx-fg: var(--vb-c);
+  box-shadow: .35em .35em .8em var(--vb-neu-lo, rgba(15, 23, 42, .16)), -.35em -.35em .8em var(--vb-neu-hi, rgba(255, 255, 255, .9));
+}
+.vb-btn[data-vb-fill="neumorph"]:hover { box-shadow: .18em .18em .45em var(--vb-neu-lo, rgba(15, 23, 42, .16)), -.18em -.18em .45em var(--vb-neu-hi, rgba(255, 255, 255, .9)); }
+.vb-btn[data-vb-fill="neumorph"]:active, .vb-btn[data-vb-fill="neumorph"].vb-is-active { box-shadow: inset .25em .25em .55em var(--vb-neu-lo, rgba(15, 23, 42, .16)), inset -.25em -.25em .55em var(--vb-neu-hi, rgba(255, 255, 255, .9)); }
+[data-vb-theme="dark"] { --vb-neu-lo: rgba(0, 0, 0, .55); --vb-neu-hi: rgba(255, 255, 255, .06); }
+
+.vb-btn[data-vb-variant="orbit"]::before { content: ""; position: absolute; z-index: -2; left: 50%; top: 50%; width: 250%; aspect-ratio: 1; translate: -50% -50%; background: conic-gradient(transparent 0 62%, color-mix(in srgb, var(--vb-btn-fg) 90%, transparent) 82%, transparent 92%); opacity: 0; animation: vb-spin 2.2s linear infinite paused; transition: opacity .3s; }
+.vb-btn[data-vb-variant="orbit"]::after { content: ""; position: absolute; z-index: -1; inset: 2px; border-radius: inherit; background: var(--vb-btn-bg); }
+.vb-btn[data-vb-variant="orbit"]:is(:hover, :focus-visible)::before { opacity: 1; animation-play-state: running; }
+
+.vb-btn > .vb-btn-part { position: relative; z-index: 1; align-self: stretch; display: inline-flex; align-items: center; justify-content: center; gap: .35em; margin-block: -.7em; padding-inline: .85em; background: rgba(0, 0, 0, .14); perspective: 300px; }
+.vb-btn > .vb-btn-part:first-child { order: -1; margin-left: -1.5em; box-shadow: inset -1px 0 rgba(255, 255, 255, .22); }
+.vb-btn > .vb-btn-part:last-child { order: 3; margin-right: -1.5em; box-shadow: inset 1px 0 rgba(255, 255, 255, .22); }
+.vb-btn:is([data-vb-fill="outline"], [data-vb-fill="ghost"], [data-vb-fill="soft"], [data-vb-fill="neumorph"]) > .vb-btn-part { background: color-mix(in srgb, var(--vb-c) 14%, transparent); }
+.vb-btn > .vb-btn-part > * { display: inline-flex; }
+.vb-btn > .vb-btn-part .vb-i { width: 1.15em; height: 1.15em; }
+.vb-btn[data-vb-part="flip"]:hover > .vb-btn-part > * { animation: vb-flip .6s var(--vb-ease); }
+.vb-btn[data-vb-part="slide"]:hover > .vb-btn-part:last-child > * { animation: vb-pass .5s var(--vb-ease); --vb-pass-a: translateX(180%); --vb-pass-b: translateX(-180%); }
+.vb-btn[data-vb-part="slide"]:hover > .vb-btn-part:first-child > * { animation: vb-pass .5s var(--vb-ease); --vb-pass-a: translateX(-180%); --vb-pass-b: translateX(180%); }
+.vb-btn[data-vb-part="grow"] > .vb-btn-part { position: static; }
+.vb-btn[data-vb-part="grow"] > .vb-btn-part > * { position: relative; z-index: 1; }
+.vb-btn[data-vb-part="grow"] > .vb-btn-part::before { content: ""; position: absolute; inset: 0; z-index: 0; background: var(--vb-fx); transform: scaleX(0); transition: transform .4s var(--vb-ease); }
+.vb-btn[data-vb-part="grow"] > .vb-btn-part:last-child::before { transform-origin: 100% 50%; }
+.vb-btn[data-vb-part="grow"] > .vb-btn-part:first-child::before { transform-origin: 0 50%; }
+.vb-btn[data-vb-part="grow"]:hover > .vb-btn-part::before { transform: scaleX(1); }
+.vb-btn[data-vb-part="grow"] > .vb-btn-label { transition: opacity .3s; }
+.vb-btn[data-vb-part="grow"]:hover > .vb-btn-label { opacity: 0; }
+.vb-btn[data-vb-part="grow"]:hover > .vb-btn-part > * { transform: scale(1.25); transition: transform .4s var(--vb-bounce); }
+.vb-btn .vb-btn-lines { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.15; text-align: left; }
+.vb-btn .vb-btn-lines > small { font-size: .66em; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; opacity: .8; }
+
+/* ==========================================================================
+   Scroll hint -- <a class="vb-scroll-hint" href="#next" data-vb-variant="mouse">Scroll</a>
+   data-vb-variant : mouse (default) | chevron | chevrons | line
+   ========================================================================== */
+.vb-scroll-hint { --vb-c2: var(--vb-c); display: inline-flex; flex-direction: column; align-items: center; gap: .55em; color: var(--vb-c2); font-size: .78rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+.vb-scroll-hint::before, .vb-scroll-hint::after { content: ""; display: block; }
+.vb-scroll-hint:is(:not([data-vb-variant]), [data-vb-variant="mouse"], [data-vb-variant=""])::before { order: -1; width: 1.6em; height: 2.5em; border: 2px solid currentColor; border-radius: 1em; background: radial-gradient(circle, currentColor 45%, transparent 50%) 50% .45em / .4em .4em no-repeat; }
+.vb-scroll-hint:is(:not([data-vb-variant]), [data-vb-variant="mouse"], [data-vb-variant=""])::after { display: none; }
+.vb-scroll-hint:is(:not([data-vb-variant]), [data-vb-variant="mouse"], [data-vb-variant=""])::before { animation: vb-pan 1.6s var(--vb-ease) infinite; --vb-pan: 50% 1.25em; }
+.vb-scroll-hint[data-vb-variant="chevron"]::after, .vb-scroll-hint[data-vb-variant="chevrons"]::after { width: .9em; height: .9em; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.vb-scroll-hint[data-vb-variant="chevron"]::after { animation: vb-slide .9s ease-in-out infinite alternate; --vb-from: rotate(45deg); --vb-to: translate(.35em, .35em) rotate(45deg); }
+.vb-scroll-hint[data-vb-variant="chevron"]::before, .vb-scroll-hint[data-vb-variant="line"]::after { display: none; }
+.vb-scroll-hint[data-vb-variant="chevrons"]::before { order: 2; width: .9em; height: .9em; margin-top: -.7em; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); animation: vb-in 1s ease-in-out .35s infinite alternate; --vb-in: rotate(45deg); }
+.vb-scroll-hint[data-vb-variant="chevrons"]::after { order: 1; animation: vb-in 1s ease-in-out infinite alternate; --vb-in: rotate(45deg); }
+.vb-scroll-hint[data-vb-variant="line"]::before { order: 2; width: 2px; height: 3.2em; background: linear-gradient(currentColor, currentColor) 0 0 / 100% 35% no-repeat, color-mix(in srgb, currentColor 22%, transparent); animation: vb-pan 1.5s var(--vb-ease) infinite; --vb-pan: 0 160%; }
+
+/* ==========================================================================
+   Tables, round 3 -- minimal and box styles; every table mobile ready
+   data-vb-variant : ... | airy | airy-lines | airy-cols | box | box-cols | rounded | gradient
+   data-vb-responsive : stack (default) -- the JS turns the rows into cards when the table does not fit its box
+                        (it overflows, or its columns would get narrower than --vb-table-col, 5em); the cards keep
+                        the variant's look | scroll -- the table scrolls sideways instead | none
+   ========================================================================== */
+.vb-table[data-vb-variant^="airy"] { background: transparent; }
+.vb-table[data-vb-variant^="airy"] > :is(thead, tbody, tfoot) > tr > :is(th, td) { padding: .75em 1.1em; border-bottom: 0; color: color-mix(in srgb, var(--vb-text) 78%, var(--vb-c)); }
+.vb-table[data-vb-variant^="airy"] > thead > tr > th { background: transparent; color: var(--vb-c); font-size: .9em; letter-spacing: .02em; text-transform: none; }
+.vb-table:is([data-vb-variant="airy"], [data-vb-variant="airy-lines"]) > thead > tr > th { border-bottom: 2px solid color-mix(in srgb, var(--vb-c) 70%, transparent); }
+.vb-table[data-vb-variant="airy-lines"] > tbody > tr > td { border-bottom: 1px solid var(--vb-border); }
+.vb-table[data-vb-variant^="airy"] > tbody > tr:hover > td { color: var(--vb-c); }
+.vb-table[data-vb-variant^="airy"] > tbody > tr:hover { background: transparent; }
+.vb-table[data-vb-variant="airy-cols"] { border-spacing: 1.2em 0; margin-inline: -1.2em; width: calc(100% + 2.4em); }
+.vb-table[data-vb-variant="airy-cols"] > :is(thead, tbody) > tr > :is(th, td) { padding-inline: .2em; }
+.vb-table[data-vb-variant="airy-cols"] > thead > tr > th { border-bottom: 2px solid color-mix(in srgb, var(--vb-c) 70%, transparent); }
+.vb-table:is([data-vb-variant="box"], [data-vb-variant="box-cols"], [data-vb-variant="rounded"]) { background: color-mix(in srgb, var(--vb-c) 8%, var(--vb-surface)); }
+.vb-table:is([data-vb-variant="box"], [data-vb-variant="rounded"]) > thead > tr > th { background: color-mix(in srgb, var(--vb-c) 24%, var(--vb-surface)); color: color-mix(in srgb, var(--vb-c) 75%, var(--vb-text)); text-transform: none; font-size: .9em; }
+.vb-table:is([data-vb-variant="box"], [data-vb-variant="box-cols"], [data-vb-variant="rounded"]) > :is(thead, tbody, tfoot) > tr > :is(th, td) { border-bottom: 1px solid var(--vb-surface); }
+.vb-table:is([data-vb-variant="box"], [data-vb-variant="rounded"]) > tbody > tr:hover > td { background: color-mix(in srgb, var(--vb-c) 16%, var(--vb-surface)); }
+.vb-table[data-vb-variant="box-cols"] { text-align: center; border-top: 6px solid color-mix(in srgb, var(--vb-c) 45%, var(--vb-surface)); border-bottom: 6px solid color-mix(in srgb, var(--vb-c) 45%, var(--vb-surface)); }
+.vb-table[data-vb-variant="box-cols"] > :is(thead, tbody) > tr > :is(th, td) + :is(th, td) { border-left: 1px solid var(--vb-surface); }
+.vb-table[data-vb-variant="box-cols"] > thead > tr > th { background: transparent; color: var(--vb-c); text-transform: none; font-size: .95em; }
+.vb-table[data-vb-variant="box-cols"] > tbody > tr:hover > td { color: var(--vb-c); background: transparent; }
+.vb-table[data-vb-variant="rounded"] { border-radius: var(--vb-radius-lg); overflow: hidden; overflow: clip; }
+.vb-table[data-vb-variant="gradient"] > thead > tr > th { color: var(--vb-on); background: linear-gradient(180deg, color-mix(in srgb, var(--vb-c) 70%, #fff), var(--vb-c)); text-transform: none; font-size: .9em; }
+.vb-table[data-vb-variant="gradient"] > tbody > tr > td { background: linear-gradient(180deg, color-mix(in srgb, var(--vb-c) 4%, var(--vb-surface)), color-mix(in srgb, var(--vb-c) 13%, var(--vb-surface))); border-bottom: 1px solid var(--vb-surface); }
+.vb-table[data-vb-variant="gradient"] > tbody > tr:hover > td { background: color-mix(in srgb, var(--vb-c) 20%, var(--vb-surface)); }
+
+/* sideways scrolling (data-vb-responsive="scroll", or a sticky table) once it does not fit */
+.vb-table.vb-is-scrolling { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.vb-table.vb-is-scrolling > :is(thead, tbody, tfoot) > tr > :is(th, td) { white-space: nowrap; }
+
+/* cards: every row becomes a card, its first cell the card's title, the others "label: value" lines.
+   The doubled class outranks the variant rules; each variant only sets the --vb-tc-* look below. */
+.vb-table.vb-is-stacked.vb-is-stacked { display: block; width: 100%; border: 0; border-spacing: 0; background: transparent; margin-inline: 0; box-shadow: none; overflow: visible; }
+.vb-table.vb-is-stacked.vb-is-stacked > thead { display: none; }
+.vb-table.vb-is-stacked.vb-is-stacked > :is(tbody, tfoot) { display: block; }
+.vb-table.vb-is-stacked.vb-is-stacked > :is(tbody, tfoot) > tr { display: block; margin: 0 0 .8em; border: var(--vb-tc-border, 1px solid var(--vb-border)); border-radius: var(--vb-tc-radius, var(--vb-radius)); overflow: hidden; overflow: clip; background: var(--vb-tc-bg, var(--vb-surface)); box-shadow: var(--vb-tc-shadow, none); transform: none; }
+.vb-table.vb-is-stacked.vb-is-stacked > :is(tbody, tfoot) > tr > :is(td, th) { display: flex; justify-content: space-between; align-items: center; gap: 1em; width: auto; padding: .55em 1em; text-align: right; white-space: normal; border: 0; border-top: var(--vb-tc-line, 1px solid var(--vb-border)); border-radius: 0; background: var(--vb-tc-cell, transparent); color: inherit; box-shadow: none; position: static; font-size: inherit; }
+.vb-table.vb-is-stacked.vb-is-stacked > :is(tbody, tfoot) > tr > :is(td, th)::before { content: attr(data-label); flex: none; font-size: .78em; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--vb-tc-label, var(--vb-muted)); text-align: left; }
+.vb-table.vb-is-stacked.vb-is-stacked > :is(tbody, tfoot) > tr > :first-child { justify-content: flex-start; border-top: 0; font-weight: 700; text-align: left; color: var(--vb-tc-head-fg, var(--vb-text)); background: var(--vb-tc-head-bg, color-mix(in srgb, var(--vb-c) 8%, var(--vb-surface))); box-shadow: var(--vb-tc-head-bar, none); }
+.vb-table.vb-is-stacked.vb-is-stacked > :is(tbody, tfoot) > tr > :first-child::before { display: none; }
+.vb-table.vb-is-stacked.vb-is-stacked > :is(tbody, tfoot) > tr:hover > :is(td, th) { color: inherit; }
+.vb-table.vb-is-stacked.vb-is-stacked > :is(tbody, tfoot) > tr:hover > :first-child { color: var(--vb-tc-head-fg, var(--vb-text)); }
+.vb-table.vb-is-stacked.vb-is-stacked > :is(tbody, tfoot) > tr > td.vb-cell-num { font-variant-numeric: tabular-nums; }
+/* the look of the cards, per variant */
+.vb-table.vb-is-stacked.vb-is-stacked[data-vb-variant="striped"] > tbody > tr:nth-child(odd) { --vb-tc-bg: color-mix(in srgb, var(--vb-c) 6%, var(--vb-surface-2)); }
+.vb-table.vb-is-stacked.vb-is-stacked:is([data-vb-variant="ribbon"], [data-vb-variant="compare"], [data-vb-variant="gradient"]) { --vb-tc-head-bg: var(--vb-c); --vb-tc-head-fg: var(--vb-on); --vb-tc-label: color-mix(in srgb, var(--vb-c) 80%, var(--vb-text)); }
+.vb-table.vb-is-stacked.vb-is-stacked[data-vb-variant="gradient"] { --vb-tc-head-bg: linear-gradient(180deg, color-mix(in srgb, var(--vb-c) 70%, #fff), var(--vb-c)); --vb-tc-bg: linear-gradient(180deg, color-mix(in srgb, var(--vb-c) 4%, var(--vb-surface)), color-mix(in srgb, var(--vb-c) 13%, var(--vb-surface))); --vb-tc-border: 0; }
+.vb-table.vb-is-stacked.vb-is-stacked[data-vb-variant="compare"] { --vb-tc-cell: color-mix(in srgb, var(--vb-c) 9%, var(--vb-surface)); --vb-tc-line: 2px solid var(--vb-surface); --vb-tc-border: 0; }
+.vb-table.vb-is-stacked.vb-is-stacked[data-vb-variant="dark-head"] { --vb-tc-head-bg: #0f172a; --vb-tc-head-fg: #e2e8f0; }
+.vb-table.vb-is-stacked.vb-is-stacked[data-vb-variant="glass"] { --vb-tc-bg: color-mix(in srgb, var(--vb-surface) 40%, transparent); --vb-tc-head-bg: color-mix(in srgb, var(--vb-c) 18%, transparent); --vb-tc-border: 1px solid color-mix(in srgb, #fff 35%, transparent); }
+.vb-table.vb-is-stacked.vb-is-stacked[data-vb-variant="glass"] > tbody > tr { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.vb-table.vb-is-stacked.vb-is-stacked[data-vb-variant="cards"] { --vb-tc-shadow: var(--vb-shadow-sm); --vb-tc-head-bg: var(--vb-surface); }
+.vb-table.vb-is-stacked.vb-is-stacked:is([data-vb-variant="lines"], [data-vb-variant="clean"], :not([data-vb-variant])) { --vb-tc-head-bar: inset 3px 0 var(--vb-c); }
+.vb-table.vb-is-stacked.vb-is-stacked[data-vb-variant="bordered"] { --vb-tc-border: 1.5px solid color-mix(in srgb, var(--vb-c) 35%, var(--vb-border)); --vb-tc-line: 1px solid var(--vb-border); }
+.vb-table.vb-is-stacked.vb-is-stacked:is([data-vb-variant="minimal"], [data-vb-variant^="airy"]) { --vb-tc-border: 0; --vb-tc-radius: 0; --vb-tc-bg: transparent; --vb-tc-head-bg: transparent; --vb-tc-line: 0; }
+.vb-table.vb-is-stacked.vb-is-stacked:is([data-vb-variant="minimal"], [data-vb-variant^="airy"]) > tbody > tr { border-bottom: 1px solid var(--vb-border); padding-bottom: .4em; }
+.vb-table.vb-is-stacked.vb-is-stacked[data-vb-variant^="airy"] { --vb-tc-head-fg: var(--vb-c); --vb-tc-label: var(--vb-c); }
+.vb-table.vb-is-stacked.vb-is-stacked:is([data-vb-variant="airy"], [data-vb-variant="airy-lines"]) > tbody > tr { border-bottom: 2px solid color-mix(in srgb, var(--vb-c) 60%, transparent); }
+.vb-table.vb-is-stacked.vb-is-stacked[data-vb-variant="emphasis"] { --vb-tc-head-bg: color-mix(in srgb, var(--vb-c) 22%, var(--vb-surface)); --vb-tc-head-fg: color-mix(in srgb, var(--vb-c) 80%, var(--vb-text)); }
+.vb-table.vb-is-stacked.vb-is-stacked[data-vb-variant="zebra-cols"] > tbody > tr > :nth-child(even) { --vb-tc-cell: color-mix(in srgb, var(--vb-c) 7%, transparent); }
+.vb-table.vb-is-stacked.vb-is-stacked[data-vb-variant="newspaper"] { --vb-tc-border: 1px solid color-mix(in srgb, var(--vb-c) 45%, var(--vb-border)); --vb-tc-line: 1px dashed color-mix(in srgb, var(--vb-c) 30%, var(--vb-border)); --vb-tc-label: var(--vb-c); --vb-tc-head-bg: transparent; --vb-tc-head-fg: var(--vb-c); --vb-tc-radius: 0; }
+.vb-table.vb-is-stacked.vb-is-stacked[data-vb-variant="hatched"] { --vb-tc-head-bg: repeating-linear-gradient(135deg, color-mix(in srgb, var(--vb-c) 14%, transparent) 0 2px, transparent 2px 7px); --vb-tc-head-fg: var(--vb-c); }
+.vb-table.vb-is-stacked.vb-is-stacked[data-vb-variant="accent-rows"] { --vb-tc-bg: var(--vb-surface-2); }
+.vb-table.vb-is-stacked.vb-is-stacked[data-vb-variant="accent-rows"] > tbody > tr > :first-child { box-shadow: inset 4px 0 var(--vb-c); color: var(--vb-c); }   /* the row's own colour class */
+.vb-table.vb-is-stacked.vb-is-stacked:is([data-vb-variant="box"], [data-vb-variant="box-cols"], [data-vb-variant="rounded"]) { --vb-tc-bg: color-mix(in srgb, var(--vb-c) 8%, var(--vb-surface)); --vb-tc-head-bg: color-mix(in srgb, var(--vb-c) 24%, var(--vb-surface)); --vb-tc-head-fg: color-mix(in srgb, var(--vb-c) 75%, var(--vb-text)); --vb-tc-line: 1px solid var(--vb-surface); --vb-tc-border: 0; }
+.vb-table.vb-is-stacked.vb-is-stacked[data-vb-variant="box-cols"] > tbody > tr { border-top: 6px solid color-mix(in srgb, var(--vb-c) 45%, var(--vb-surface)); }
+.vb-table.vb-is-stacked.vb-is-stacked[data-vb-variant="rounded"] { --vb-tc-radius: var(--vb-radius-lg); }
+
+/* ==========================================================================
+   Mobile pass (every component checked at 375px)
+   ========================================================================== */
+/* drawn marks that reach outside the box (circle / swirl checks, circled links) get room so a screen edge never cuts them */
+.vb-check:is([data-vb-variant="circle"], [data-vb-variant="swirl"]) { padding-inline-start: .6em; }
+.vb-link[data-vb-variant="circle"] { margin-inline: 1.1em; }
+.vb-quote[data-vb-variant="highlight"] { padding-inline: .3em; }
+/* the tilted polaroid: its corners stay inside its box */
+.vb-figure[data-vb-variant="polaroid"] { max-width: calc(100% - .8em); margin-inline: .4em; }
+/* a data table is always as wide as its box (in a shrink-to-fit parent its toolbar used to push the page sideways) */
+.vb-dt { width: 100%; max-width: 100%; min-width: 0; }
+.vb-dt-bar > * { min-width: 0; }
+/* dropdown menus never wider than the screen; the JS also slides an open menu back inside it */
+.vb-dropdown-menu { max-width: calc(100vw - 1rem); }
+/* a radial action button near the left / top edge fans its actions the other way (the JS sets the two variables) */
+.vb-fab[data-vb-variant="radial"].vb-is-open .vb-fab-action { transform: rotate(calc(var(--vb-fab-a0, -90deg) - var(--vb-i, 0) * 45deg * var(--vb-fab-dir, 1))) translateX(4.6em) rotate(calc(0deg - var(--vb-fab-a0, -90deg) + var(--vb-i, 0) * 45deg * var(--vb-fab-dir, 1))); }

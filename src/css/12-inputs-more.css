@@ -1,0 +1,117 @@
+/* ==========================================================================
+   Inputs, round 2
+   data-vb-variant : icon-panel | box-reveal | swap-line | frame-in | icon-divider | icon-push |
+                     circle-flood | sheet-rise | bar-thin | wave-shift | label-roll
+   data-vb-icon    : the icon the icon-* / circle-flood variants show (a default is used when missing)
+   ========================================================================== */
+.vb-field-icon { position: absolute; z-index: 3; top: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; width: 3em; color: var(--vb-muted); pointer-events: none; transition: transform .35s var(--vb-ease), color .3s, opacity .3s; }
+.vb-field-icon svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* icon-panel: a coloured icon panel that narrows, the text slides in beside it */
+.vb-field[data-vb-variant="icon-panel"] { overflow: hidden; overflow: clip; border-radius: var(--vb-radius-sm); background: var(--vb-surface-2); }
+.vb-field[data-vb-variant="icon-panel"] .vb-field-input { padding: .95em .9em .95em 4em; transform: translateX(.8em); }
+.vb-field[data-vb-variant="icon-panel"]:focus-within .vb-field-input { transform: none; }
+.vb-field[data-vb-variant="icon-panel"] .vb-field-icon { width: 3.2em; color: var(--vb-on); }
+.vb-field[data-vb-variant="icon-panel"]::before { content: ""; position: absolute; z-index: 2; inset: 0 auto 0 0; width: 3.2em; background: var(--vb-c); transform-origin: 0 50%; transition: transform .35s var(--vb-ease); }
+.vb-field[data-vb-variant="icon-panel"]:focus-within::before { transform: scaleX(.8); }
+.vb-field[data-vb-variant="icon-panel"]:focus-within .vb-field-icon { transform: translateX(-.3em) scale(.8); }
+.vb-field[data-vb-variant="icon-panel"] .vb-field-text { top: .95em; left: 4em; }
+.vb-field[data-vb-variant="icon-panel"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { opacity: 0; transform: translateX(1em); }
+
+/* box-reveal: a box opens up from the label, the label rises above */
+.vb-field[data-vb-variant="box-reveal"] { margin-top: 1.4em; }
+.vb-field[data-vb-variant="box-reveal"] .vb-field-input { padding: .95em .9em; background: color-mix(in srgb, var(--vb-c) 8%, var(--vb-surface-2)); border-radius: var(--vb-radius-sm); opacity: 0; transform: scaleY(0); transition: transform .35s var(--vb-ease), opacity .25s; }
+/* the input is 0 tall until focused: the label (for=) takes the click meanwhile */
+.vb-field[data-vb-variant="box-reveal"] .vb-field-label { pointer-events: auto; cursor: text; }
+.vb-field[data-vb-variant="box-reveal"]:is(:focus-within, .vb-is-filled) .vb-field-label { pointer-events: none; }
+.vb-field[data-vb-variant="box-reveal"] .vb-field-label::before { content: ""; position: absolute; inset: 0; border-bottom: 2px solid var(--vb-fbd); transform-origin: 50% 100%; transition: transform .35s var(--vb-ease), border-color .3s; }
+.vb-field[data-vb-variant="box-reveal"]:is(:focus-within, .vb-is-filled) .vb-field-input { opacity: 1; transform: none; }
+.vb-field[data-vb-variant="box-reveal"]:is(:focus-within, .vb-is-filled) .vb-field-label::before { border-color: var(--vb-c); }
+.vb-field[data-vb-variant="box-reveal"] .vb-field-text { top: .95em; }
+.vb-field[data-vb-variant="box-reveal"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: -1.5em; left: .2em; transform: scale(.8); }
+
+/* swap-line: a thin line thickens into colour, the label is swapped for a coloured copy */
+/* the label lives UNDER the field: line on top of it, the text (or its coloured copy) below the line */
+.vb-field[data-vb-variant="swap-line"] { padding-bottom: 1.8em; }
+.vb-field[data-vb-variant="swap-line"] .vb-field-input { padding: .6em 0 .45em; }
+.vb-field[data-vb-variant="swap-line"] .vb-field-label { inset: auto 0 0 0; height: 1.8em; overflow: hidden; overflow: clip; }
+.vb-field[data-vb-variant="swap-line"] .vb-field-label::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--vb-fbd); transform: scaleY(.35); transform-origin: 50% 0; transition: transform .3s var(--vb-ease), background-color .3s; }
+.vb-field[data-vb-variant="swap-line"] .vb-field-label::after { content: attr(data-vb-text); position: absolute; left: 0; top: .4em; color: var(--vb-c); font-weight: 600; opacity: 0; transform: translateY(60%); transition: transform .3s var(--vb-ease), opacity .3s; }
+.vb-field[data-vb-variant="swap-line"] .vb-field-text { left: 0; top: .4em; }
+.vb-field[data-vb-variant="swap-line"]:focus-within .vb-field-label::before { background: var(--vb-c); transform: none; }
+.vb-field[data-vb-variant="swap-line"]:focus-within .vb-field-label::after { opacity: 1; transform: none; }
+.vb-field[data-vb-variant="swap-line"]:focus-within .vb-field-text { opacity: 0; transform: translateY(-60%); }
+.vb-field[data-vb-variant="swap-line"].vb-is-filled:not(:focus-within) .vb-field-text { opacity: 0; }
+
+/* frame-in: a thick frame grows in, its top band carries the label */
+.vb-field[data-vb-variant="frame-in"] { overflow: hidden; overflow: clip; border-radius: var(--vb-radius-sm); background: var(--vb-surface-2); }
+.vb-field[data-vb-variant="frame-in"] .vb-field-input { padding: 2em .9em .6em; }
+.vb-field[data-vb-variant="frame-in"] .vb-field-label::before { content: ""; position: absolute; inset: 0; border: 0 solid var(--vb-c); transition: border-width .3s var(--vb-ease); }
+.vb-field[data-vb-variant="frame-in"]:is(:focus-within, .vb-is-filled) .vb-field-label::before { border-width: 1.5em 5px 5px; }
+.vb-field[data-vb-variant="frame-in"] .vb-field-text { top: 1.4em; }
+.vb-field[data-vb-variant="frame-in"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: .22em; transform: scale(.78); color: var(--vb-on); }
+
+/* icon-divider: icon cell + divider; the label hops to the top while the icon re-enters */
+.vb-field[data-vb-variant="icon-divider"] { border-radius: var(--vb-radius-sm); background: var(--vb-surface); box-shadow: 0 0 0 1.5px var(--vb-fbd); overflow: hidden; overflow: clip; }
+.vb-field[data-vb-variant="icon-divider"]::after { content: ""; position: absolute; z-index: 3; left: 3em; top: .6em; bottom: .6em; width: 1px; background: var(--vb-fbd); }
+.vb-field[data-vb-variant="icon-divider"] .vb-field-input { padding: 1.5em .9em .5em 3.8em; }
+.vb-field[data-vb-variant="icon-divider"] .vb-field-text { top: 1.05em; left: 3.8em; }
+.vb-field[data-vb-variant="icon-divider"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { animation: vb-field-hop .35s forwards; }
+.vb-field[data-vb-variant="icon-divider"]:is(:focus-within, .vb-is-filled) .vb-field-icon { animation: vb-field-reenter .4s forwards; color: var(--vb-c); }
+@keyframes vb-field-hop { 50% { top: 1.05em; opacity: 0; transform: translateY(-1em); } 51% { top: .3em; transform: translateY(1em) scale(.75); } 100% { top: .3em; opacity: 1; transform: scale(.75); } }
+@keyframes vb-field-reenter { 50% { opacity: 0; transform: translateY(1.2em); } 51% { transform: translateY(-1.2em); } 100% { opacity: 1; transform: none; } }
+
+/* icon-push: the label leaves to the right as the icon slides in */
+.vb-field[data-vb-variant="icon-push"] { overflow: hidden; overflow: clip; border-radius: var(--vb-radius-sm); background: var(--vb-surface); box-shadow: 0 0 0 1.5px var(--vb-fbd); }
+.vb-field[data-vb-variant="icon-push"] .vb-field-input { padding: .95em .9em .95em 3em; }
+.vb-field[data-vb-variant="icon-push"] .vb-field-icon { transform: translateX(-2.6em); color: var(--vb-c); transition-timing-function: cubic-bezier(.65, 0, .35, 1); }
+.vb-field[data-vb-variant="icon-push"] .vb-field-text { top: .95em; left: .9em; transition-timing-function: cubic-bezier(.65, 0, .35, 1); }
+.vb-field[data-vb-variant="icon-push"]:is(:focus-within, .vb-is-filled) .vb-field-icon { transform: none; }
+.vb-field[data-vb-variant="icon-push"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { opacity: 0; transform: translateX(8em); }
+
+/* circle-flood: a small disc behind the icon floods the whole field */
+.vb-field[data-vb-variant="circle-flood"] { overflow: hidden; overflow: clip; border-radius: var(--vb-radius-sm); background: color-mix(in srgb, var(--vb-muted) 30%, var(--vb-surface)); }
+.vb-field[data-vb-variant="circle-flood"]::before { content: ""; position: absolute; z-index: 0; left: 1em; top: 50%; width: 1.6em; height: 1.6em; margin-top: -.8em; border-radius: 50%; background: var(--vb-c); transition: transform .5s cubic-bezier(.65, 0, .35, 1); }
+.vb-field[data-vb-variant="circle-flood"]:is(:focus-within, .vb-is-filled)::before { transform: scale(30); }
+.vb-field[data-vb-variant="circle-flood"] .vb-field-icon { width: 3.6em; color: var(--vb-on); }
+.vb-field[data-vb-variant="circle-flood"] .vb-field-input { padding: .95em .9em .95em 3.6em; color: var(--vb-on); }
+.vb-field[data-vb-variant="circle-flood"] .vb-field-text { top: .95em; left: 3.6em; color: var(--vb-text); transition-timing-function: cubic-bezier(.65, 0, .35, 1); }
+.vb-field[data-vb-variant="circle-flood"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { opacity: 0; transform: translateX(-2em); }
+
+/* sheet-rise: a sheet with a heavy top edge slides up to become the field */
+.vb-field[data-vb-variant="sheet-rise"] { overflow: hidden; overflow: clip; padding-top: 1.8em; }
+.vb-field[data-vb-variant="sheet-rise"] .vb-field-input { padding: .55em .5em; opacity: 0; transition: opacity 0s; }
+.vb-field[data-vb-variant="sheet-rise"]:is(:focus-within, .vb-is-filled) .vb-field-input { opacity: 1; transition: opacity 0s .35s; }
+.vb-field[data-vb-variant="sheet-rise"] .vb-field-label { z-index: 0; }   /* the sheet goes under the input */
+.vb-field[data-vb-variant="sheet-rise"] .vb-field-label::before { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 4em; background: var(--vb-surface-2); border-top: 4px solid var(--vb-fbd); transform: translateY(-4px); transition: transform .4s cubic-bezier(.65, 0, .35, 1), border-color .3s; }
+.vb-field[data-vb-variant="sheet-rise"]:is(:focus-within, .vb-is-filled) .vb-field-label::before { transform: translateY(-2.55em); border-color: var(--vb-c); }
+.vb-field[data-vb-variant="sheet-rise"] .vb-field-text { top: auto; bottom: .45em; left: .5em; transform-origin: 0 100%; transition-timing-function: cubic-bezier(.65, 0, .35, 1); }
+.vb-field[data-vb-variant="sheet-rise"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { transform: translateY(-2.55em) scale(.8); }
+
+/* bar-thin: a thick bar under the label thins down, the label drops below the field */
+.vb-field[data-vb-variant="bar-thin"] { padding-bottom: 1.6em; }
+.vb-field[data-vb-variant="bar-thin"] .vb-field-input { padding: .8em 0 .55em; }
+.vb-field[data-vb-variant="bar-thin"] .vb-field-label::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 1.6em); height: 7px; background: var(--vb-fbd); transform-origin: 50% 100%; transition: transform .3s var(--vb-ease), background-color .3s; }
+.vb-field[data-vb-variant="bar-thin"]:is(:focus-within, .vb-is-filled) .vb-field-label::after { transform: scaleY(.3); background: var(--vb-c); }
+.vb-field[data-vb-variant="bar-thin"] .vb-field-text { top: .8em; left: 0; }
+.vb-field[data-vb-variant="bar-thin"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: calc(100% - 1.25em); transform: scale(.72); }
+
+/* wave-shift: a curved line straightens out as it slides, the label drops below */
+.vb-field[data-vb-variant="wave-shift"] { overflow: hidden; overflow: clip; padding-bottom: 1.7em; }
+.vb-field[data-vb-variant="wave-shift"] .vb-field-input { padding: 1em 0 .9em; font-size: 1.15em; }
+.vb-field[data-vb-variant="wave-shift"]::after { content: ""; position: absolute; left: 0; bottom: 1.4em; width: 300%; height: 1.6em; background: var(--vb-fbd); transition: transform .7s cubic-bezier(0, .25, .5, 1), background-color .5s;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 L100 10 C130 10 140 2 160 2 S190 18 210 18 S240 10 300 10' fill='none' stroke='%23000' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 L100 10 C130 10 140 2 160 2 S190 18 210 18 S240 10 300 10' fill='none' stroke='%23000' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+.vb-field[data-vb-variant="wave-shift"]:is(:focus-within, .vb-is-filled)::after { transform: translateX(-66.6%); background: var(--vb-c); }
+.vb-field[data-vb-variant="wave-shift"] .vb-field-text { top: 1.2em; left: 0; text-transform: uppercase; letter-spacing: .06em; font-size: .9em; }
+.vb-field[data-vb-variant="wave-shift"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: calc(100% - 1.4em); transform: scale(.82); }
+
+/* label-roll: a filled box; the label above rolls to a coloured copy and the box becomes an outline */
+.vb-field[data-vb-variant="label-roll"] { margin-top: 1.5em; }
+.vb-field[data-vb-variant="label-roll"] .vb-field-input { padding: .95em .9em; background: color-mix(in srgb, var(--vb-muted) 22%, var(--vb-surface)); border: 2px solid transparent; border-radius: var(--vb-radius-sm); }
+.vb-field[data-vb-variant="label-roll"]:is(:focus-within, .vb-is-filled) .vb-field-input { background: transparent; border-color: var(--vb-c); }
+.vb-field[data-vb-variant="label-roll"] .vb-field-label { overflow: visible; }
+.vb-field[data-vb-variant="label-roll"] .vb-field-text { top: .95em; overflow: visible; }
+.vb-field[data-vb-variant="label-roll"] .vb-field-label::after { content: attr(data-vb-text); position: absolute; left: .9em; top: -1.5em; font-size: .8em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--vb-c); clip-path: inset(0 0 100% 0); transform: translateY(-.6em); transition: transform .25s ease-in-out, clip-path .25s ease-in-out; }
+.vb-field[data-vb-variant="label-roll"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: -1.2em; transform: scale(.8); opacity: 0; }
+.vb-field[data-vb-variant="label-roll"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-label::after { clip-path: inset(0 0 0 0); transform: none; }

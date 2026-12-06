@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Variants Bootstrap</title>
+  <defs>
+    <linearGradient id="vb-g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#db2777"/>
+    </linearGradient>
+    <linearGradient id="vb-g2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="vb-g3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#db2777"/>
+    </linearGradient>
+  </defs>
+  <!-- three variants of one card, fanned out -->
+  <rect x="14" y="8" width="40" height="40" rx="11" fill="url(#vb-g3)" opacity=".55" transform="rotate(14 34 28)"/>
+  <rect x="10" y="12" width="40" height="40" rx="11" fill="url(#vb-g2)" opacity=".75" transform="rotate(-9 30 32)"/>
+  <rect x="12" y="14" width="40" height="40" rx="11" fill="url(#vb-g1)"/>
+  <!-- the V, drawn as one stroke with a spark at its tip -->
+  <path d="M22.5 25.5 L32 43 L41.5 25.5" fill="none" stroke="#fff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="45.5" cy="20" r="2.6" fill="#fff"/>
+</svg>

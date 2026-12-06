@@ -1,0 +1,302 @@
+/* ==========================================================================
+   Cards -- <div class="vb-card" data-vb-variant="tilt"> [.vb-card-img] .vb-card-body .vb-card-title ... </div>
+   data-vb-variant : flat (default) | raised | lift | tilt | glow | gradient-border | glass |
+                     flip | reveal | zoom | stack | border-draw
+   flip needs  <div class="vb-card-front">..</div><div class="vb-card-back">..</div>
+   reveal/zoom need an .vb-card-img plus an .vb-card-overlay caption
+   ========================================================================== */
+.vb-card { --vb-card-r: var(--vb-radius-lg); position: relative; display: flex; flex-direction: column; min-width: 0; font-size: 1rem; color: var(--vb-text); background: var(--vb-surface); border: 1px solid var(--vb-border); border-radius: var(--vb-card-r); overflow: hidden; overflow: clip; transition: transform .4s var(--vb-ease), box-shadow .4s var(--vb-ease), border-color .3s; }
+.vb-card-img { display: block; width: 100%; height: auto; object-fit: cover; aspect-ratio: var(--vb-ratio, 16 / 10); background: color-mix(in srgb, var(--vb-c) 20%, var(--vb-surface-2)); transition: transform .6s var(--vb-ease), filter .5s; }
+.vb-card-body { flex: 1 1 auto; padding: 1.25em; }
+.vb-card-title { margin: 0 0 .4em; font-size: 1.15em; font-weight: 700; line-height: 1.3; }
+.vb-card-text { margin: 0 0 1em; color: var(--vb-muted); line-height: 1.55; }
+.vb-card-text:last-child { margin-bottom: 0; }
+.vb-card-header, .vb-card-footer { padding: .85em 1.25em; background: var(--vb-surface-2); }
+.vb-card-header { border-bottom: 1px solid var(--vb-border); font-weight: 600; }
+.vb-card-footer { border-top: 1px solid var(--vb-border); }
+.vb-card-header.vb-is-colored { background: var(--vb-c); color: var(--vb-on); border-color: transparent; }
+.vb-card[data-vb-variant="raised"] { border-color: transparent; box-shadow: var(--vb-shadow); }
+.vb-card[data-vb-variant="lift"]:hover { transform: translateY(-.5em); box-shadow: var(--vb-shadow-lg); }
+.vb-card[data-vb-variant="tilt"] { transform: perspective(900px) rotateX(var(--vb-ry, 0deg)) rotateY(var(--vb-rx, 0deg)); transition: transform .15s linear, box-shadow .3s; will-change: transform; }
+.vb-card[data-vb-variant="tilt"]::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--vb-gx-pos, 50%) var(--vb-gy-pos, 50%), rgba(255, 255, 255, .35), transparent 55%); opacity: 0; transition: opacity .3s; }
+.vb-card[data-vb-variant="tilt"]:hover { box-shadow: var(--vb-shadow-lg); }
+.vb-card[data-vb-variant="tilt"]:hover::after { opacity: 1; }
+.vb-card[data-vb-variant="glow"]:hover { border-color: var(--vb-c); box-shadow: 0 0 0 1px var(--vb-c), 0 0 2em color-mix(in srgb, var(--vb-c) 40%, transparent); }
+.vb-card[data-vb-variant="gradient-border"] { border: 0; isolation: isolate; }
+.vb-card[data-vb-variant="gradient-border"]::before { content: ""; position: absolute; z-index: -2; left: 50%; top: 50%; width: 300%; aspect-ratio: 1; translate: -50% -50%; background: conic-gradient(var(--vb-c), var(--vb-accent), var(--vb-info), var(--vb-c)); animation: vb-spin 4s linear infinite; }
+.vb-card[data-vb-variant="gradient-border"]::after { content: ""; position: absolute; z-index: -1; inset: 2px; background: var(--vb-surface); border-radius: calc(var(--vb-card-r) - 2px); }
+.vb-card[data-vb-variant="glass"] { background: color-mix(in srgb, var(--vb-surface) 40%, transparent); border-color: color-mix(in srgb, var(--vb-text) 14%, transparent); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
+.vb-card[data-vb-variant="glass"] .vb-card-header, .vb-card[data-vb-variant="glass"] .vb-card-footer { background: transparent; }
+.vb-card[data-vb-variant="flip"] { overflow: visible; background: transparent; border: 0; perspective: 1200px; min-height: var(--vb-card-h, 0); }
+.vb-card[data-vb-variant="flip"] > .vb-card-front, .vb-card[data-vb-variant="flip"] > .vb-card-back { position: absolute; inset: 0; display: flex; flex-direction: column; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: var(--vb-card-r); overflow: hidden; overflow: clip; border: 1px solid var(--vb-border); background: var(--vb-surface); transition: transform .7s var(--vb-ease); }
+.vb-card[data-vb-variant="flip"] > .vb-card-front { position: relative; flex: 1; }  /* the front sizes the card, the back lies over it */
+.vb-card[data-vb-variant="flip"] > .vb-card-back { transform: rotateY(180deg); background: var(--vb-c); color: var(--vb-on); border-color: transparent; justify-content: center; }
+.vb-card[data-vb-variant="flip"]:is(:hover, .vb-is-flipped) > .vb-card-front { transform: rotateY(-180deg); }
+.vb-card[data-vb-variant="flip"]:is(:hover, .vb-is-flipped) > .vb-card-back { transform: rotateY(0); }
+.vb-card[data-vb-variant="flip"] > .vb-card-back .vb-card-text { color: inherit; opacity: .85; }
+.vb-card-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 1.4em; color: #fff; background: linear-gradient(180deg, transparent 30%, rgba(0, 0, 0, .75)); transition: transform .5s var(--vb-ease), opacity .4s, background-color .4s; }
+.vb-card-overlay .vb-card-title { color: #fff; }
+.vb-card-overlay .vb-card-text { color: rgba(255, 255, 255, .85); }
+.vb-card[data-vb-variant="reveal"] .vb-card-overlay { background: color-mix(in srgb, var(--vb-c) 85%, transparent); justify-content: flex-end; }
+.vb-card[data-vb-variant="reveal"] .vb-card-overlay > * { transform: translateY(1.4em); opacity: 0; transition: transform .5s var(--vb-ease), opacity .4s; }
+.vb-card[data-vb-variant="reveal"] .vb-card-overlay > .vb-card-title { opacity: 1; transform: none; margin-bottom: 0; transition: margin .5s var(--vb-ease); }
+.vb-card[data-vb-variant="reveal"]:hover .vb-card-overlay > .vb-card-title { margin-bottom: .4em; }
+.vb-card[data-vb-variant="reveal"] .vb-card-overlay { clip-path: inset(calc(100% - 4.2em) 0 0 0); transition: clip-path .5s var(--vb-ease); }
+.vb-card[data-vb-variant="reveal"] .vb-card-overlay > :not(.vb-card-title) { max-height: 0; overflow: hidden; overflow: clip; }
+.vb-card[data-vb-variant="reveal"]:hover .vb-card-overlay > :not(.vb-card-title) { max-height: 10em; }
+.vb-card[data-vb-variant="reveal"]:hover .vb-card-overlay { clip-path: inset(0 0 0 0); }
+.vb-card[data-vb-variant="reveal"]:hover .vb-card-overlay > * { opacity: 1; transform: none; transition-delay: .1s; }
+.vb-card[data-vb-variant="reveal"]:hover .vb-card-img { transform: scale(1.06); }
+.vb-card[data-vb-variant="zoom"] .vb-card-img { filter: saturate(.8); }
+.vb-card[data-vb-variant="zoom"]:hover .vb-card-img { transform: scale(1.15) rotate(1.5deg); filter: saturate(1.15); }
+.vb-card[data-vb-variant="zoom"] .vb-card-overlay > :not(.vb-card-title) { max-height: 0; opacity: 0; overflow: hidden; overflow: clip; transition: max-height .5s var(--vb-ease), opacity .4s; }
+.vb-card[data-vb-variant="zoom"]:hover .vb-card-overlay > :not(.vb-card-title) { max-height: 8em; opacity: 1; }
+.vb-card[data-vb-variant="stack"] { overflow: visible; box-shadow: 0 .6em 0 -.3em var(--vb-surface), 0 .6em 0 -.25em var(--vb-border), 0 1.2em 0 -.6em var(--vb-surface), 0 1.2em 0 -.55em var(--vb-border); }
+.vb-card[data-vb-variant="stack"]:hover { transform: translateY(-.3em); box-shadow: 0 .9em 0 -.3em var(--vb-surface), 0 .9em 0 -.25em var(--vb-border), 0 1.8em 0 -.6em var(--vb-surface), 0 1.8em 0 -.55em var(--vb-border), var(--vb-shadow); }
+.vb-card[data-vb-variant="border-draw"] { border-color: transparent; overflow: visible; box-shadow: inset 0 0 0 1px var(--vb-border); }
+.vb-card[data-vb-variant="border-draw"]::before, .vb-card[data-vb-variant="border-draw"]::after { content: ""; position: absolute; width: 0; height: 0; border: 2px solid transparent; border-radius: var(--vb-card-r); pointer-events: none; }
+.vb-card[data-vb-variant="border-draw"]::before { top: 0; left: 0; }
+.vb-card[data-vb-variant="border-draw"]::after { bottom: 0; right: 0; }
+.vb-card[data-vb-variant="border-draw"]:hover::before { width: 100%; height: 100%; border-top-color: var(--vb-c); border-right-color: var(--vb-c); transition: width .25s ease-out, height .25s ease-out .25s; }
+.vb-card[data-vb-variant="border-draw"]:hover::after { width: 100%; height: 100%; border-bottom-color: var(--vb-c); border-left-color: var(--vb-c); transition: border-color 0s .5s, width .25s ease-out .5s, height .25s ease-out .75s; }
+
+/* ==========================================================================
+   Tables -- <table class="vb-table vb-primary" data-vb-variant="ribbon" data-vb-hover="lift">
+   data-vb-variant    : clean (default) | striped | ribbon | glass | cards | lines | bordered | dark-head | minimal
+   data-vb-hover      : highlight (default) | lift | none
+   data-vb-responsive : stack (default: rows become cards when the table does not fit) | scroll | none
+   ========================================================================== */
+.vb-table { width: 100%; margin: 0; font-size: .95rem; color: var(--vb-text); text-align: left; border-collapse: separate; border-spacing: 0; background: var(--vb-surface); caption-side: bottom; }
+.vb-table > :is(thead, tbody, tfoot) > tr > :is(th, td) { padding: .85em 1em; vertical-align: middle; border-bottom: 1px solid var(--vb-border); background: transparent; color: inherit; }
+.vb-table > thead > tr > th { font-size: .78em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--vb-muted); background: var(--vb-surface-2); }
+.vb-table > tbody > tr { transition: background-color .2s, transform .25s var(--vb-ease), box-shadow .25s; }
+.vb-table:not([data-vb-hover="none"]):not([data-vb-hover="lift"]) > tbody > tr:hover { background: color-mix(in srgb, var(--vb-c) 7%, transparent); }
+.vb-table[data-vb-hover="lift"] > tbody > tr:hover { position: relative; z-index: 1; transform: scale(1.012); box-shadow: var(--vb-shadow); background: var(--vb-surface); }
+.vb-table > caption { padding: .7em 1em; color: var(--vb-muted); font-size: .85em; }
+.vb-table-wrap { width: 100%; overflow-x: auto; border-radius: var(--vb-radius); }
+.vb-table[data-vb-variant="striped"] > tbody > tr:nth-child(odd) { background: color-mix(in srgb, var(--vb-c) 5%, var(--vb-surface-2)); }
+.vb-table[data-vb-variant="ribbon"] > thead > tr > th { color: var(--vb-on); background: var(--vb-c); border-bottom: 0; }
+.vb-table[data-vb-variant="ribbon"] > thead > tr > th:first-child { border-top-left-radius: var(--vb-radius); }
+.vb-table[data-vb-variant="ribbon"] > thead > tr > th:last-child { border-top-right-radius: var(--vb-radius); }
+.vb-table[data-vb-variant="ribbon"] > tbody > tr > td:first-child { box-shadow: inset 3px 0 var(--vb-c); }
+.vb-table[data-vb-variant="ribbon"] > tbody > tr:nth-child(even) { background: color-mix(in srgb, var(--vb-c) 5%, transparent); }
+.vb-table[data-vb-variant="glass"] { background: color-mix(in srgb, var(--vb-surface) 40%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid color-mix(in srgb, var(--vb-text) 12%, transparent); border-radius: var(--vb-radius); overflow: hidden; overflow: clip; }
+.vb-table[data-vb-variant="glass"] > thead > tr > th { background: color-mix(in srgb, var(--vb-c) 18%, transparent); color: var(--vb-text); }
+.vb-table[data-vb-variant="cards"] { background: transparent; border-spacing: 0 .6em; }
+.vb-table[data-vb-variant="cards"] > thead > tr > th { background: transparent; border: 0; padding-bottom: .2em; }
+.vb-table[data-vb-variant="cards"] > tbody > tr > td { background: var(--vb-surface); border-top: 1px solid var(--vb-border); }
+.vb-table[data-vb-variant="cards"] > tbody > tr > td:first-child { border-left: 1px solid var(--vb-border); border-radius: var(--vb-radius) 0 0 var(--vb-radius); }
+.vb-table[data-vb-variant="cards"] > tbody > tr > td:last-child { border-right: 1px solid var(--vb-border); border-radius: 0 var(--vb-radius) var(--vb-radius) 0; }
+.vb-table[data-vb-variant="cards"] > tbody > tr:hover > td { border-color: var(--vb-c); }
+.vb-table[data-vb-variant="lines"] > thead > tr > th { background: transparent; border-bottom: 2px solid var(--vb-c); }
+.vb-table[data-vb-variant="bordered"] { border: 1px solid var(--vb-border); border-radius: var(--vb-radius); overflow: hidden; overflow: clip; }
+.vb-table[data-vb-variant="bordered"] > :is(thead, tbody) > tr > :is(th, td) + :is(th, td) { border-left: 1px solid var(--vb-border); }
+.vb-table[data-vb-variant="dark-head"] > thead > tr > th { background: #0f172a; color: #e2e8f0; }
+.vb-table[data-vb-variant="minimal"] { background: transparent; }
+.vb-table[data-vb-variant="minimal"] > :is(thead, tbody) > tr > :is(th, td) { border: 0; }
+.vb-table[data-vb-variant="minimal"] > thead > tr > th { background: transparent; }
+.vb-table .vb-cell-num { text-align: right; font-variant-numeric: tabular-nums; }
+/* phones / narrow columns: see "Tables, round 3" (src/css/19-tables-buttons-more.css) -- the JS stacks a table into cards when it does not fit */
+
+/* ==========================================================================
+   Accordion
+   <div class="vb-accordion" data-vb-variant="cards" data-vb-multiple>
+     <div class="vb-accordion-item vb-is-open">
+       <button class="vb-accordion-header">Question</button>
+       <div class="vb-accordion-body"><div>Answer</div></div>
+     </div>
+   </div>
+   data-vb-variant : default | flush | cards | line | plus | numbered | glow | timeline
+   ========================================================================== */
+.vb-accordion { font-size: 1rem; color: var(--vb-text); border: 1px solid var(--vb-border); border-radius: var(--vb-radius); overflow: hidden; overflow: clip; background: var(--vb-surface); counter-reset: vb-acc; }
+.vb-accordion-item { counter-increment: vb-acc; }
+.vb-accordion-item + .vb-accordion-item { border-top: 1px solid var(--vb-border); }
+.vb-accordion-header { position: relative; display: flex; align-items: center; gap: .8em; width: 100%; margin: 0; padding: 1em 3em 1em 1.2em; font: inherit; font-weight: 600; text-align: left; color: inherit; background: transparent; border: 0; cursor: pointer; transition: color .3s, background-color .3s; }
+.vb-accordion-header:hover { color: var(--vb-c); }
+.vb-accordion-header:focus-visible { outline: 2px solid color-mix(in srgb, var(--vb-c) 55%, transparent); outline-offset: -2px; }
+.vb-accordion-header::after { content: ""; position: absolute; right: 1.3em; top: 50%; width: .55em; height: .55em; margin-top: -.4em; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .35s var(--vb-ease), margin .35s; opacity: .7; }
+.vb-accordion-item.vb-is-open > .vb-accordion-header { color: var(--vb-c); }
+.vb-accordion-item.vb-is-open > .vb-accordion-header::after { transform: rotate(-135deg); margin-top: -.1em; }
+.vb-accordion-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s var(--vb-ease); }
+.vb-accordion-body > * { min-height: 0; overflow: hidden; overflow: clip; padding: 0 1.2em; color: var(--vb-muted); line-height: 1.6; opacity: 0; transition: opacity .3s, padding .4s var(--vb-ease); }
+.vb-accordion-item.vb-is-open > .vb-accordion-body { grid-template-rows: 1fr; }
+.vb-accordion-item.vb-is-open > .vb-accordion-body > * { padding-bottom: 1.1em; opacity: 1; }
+.vb-accordion[data-vb-variant="flush"] { border: 0; border-radius: 0; background: transparent; }
+.vb-accordion[data-vb-variant="flush"] .vb-accordion-item { border-bottom: 1px solid var(--vb-border); }
+.vb-accordion[data-vb-variant="flush"] .vb-accordion-header { padding-left: 0; }
+.vb-accordion[data-vb-variant="flush"] .vb-accordion-body > * { padding-left: 0; padding-right: 0; }
+.vb-accordion[data-vb-variant="cards"] { border: 0; background: transparent; overflow: visible; display: flex; flex-direction: column; gap: .7em; }
+.vb-accordion[data-vb-variant="cards"] .vb-accordion-item { border: 1px solid var(--vb-border) !important; border-radius: var(--vb-radius); background: var(--vb-surface); box-shadow: var(--vb-shadow-sm); transition: box-shadow .3s, border-color .3s; overflow: hidden; overflow: clip; }
+.vb-accordion[data-vb-variant="cards"] .vb-accordion-item.vb-is-open { border-color: var(--vb-c) !important; box-shadow: var(--vb-shadow); }
+.vb-accordion[data-vb-variant="line"] { border: 0; background: transparent; border-radius: 0; }
+.vb-accordion[data-vb-variant="line"] .vb-accordion-item { border: 0 !important; border-left: 3px solid var(--vb-border) !important; margin-bottom: .4em; transition: border-color .3s; }
+.vb-accordion[data-vb-variant="line"] .vb-accordion-item.vb-is-open { border-left-color: var(--vb-c) !important; background: color-mix(in srgb, var(--vb-c) 5%, transparent); }
+.vb-accordion[data-vb-variant="plus"] .vb-accordion-header::after, .vb-accordion[data-vb-variant="plus"] .vb-accordion-header::before { content: ""; position: absolute; right: 1.2em; top: 50%; width: .9em; height: 2px; margin: 0; border: 0; background: currentColor; transform: none; transition: transform .35s var(--vb-ease); opacity: .8; }
+.vb-accordion[data-vb-variant="plus"] .vb-accordion-header::before { transform: rotate(90deg); }
+.vb-accordion[data-vb-variant="plus"] .vb-accordion-item.vb-is-open > .vb-accordion-header::before { transform: rotate(180deg); }
+.vb-accordion[data-vb-variant="plus"] .vb-accordion-item.vb-is-open > .vb-accordion-header::after { transform: rotate(180deg); margin: 0; }
+.vb-accordion[data-vb-variant="numbered"] .vb-accordion-header::before { content: counter(vb-acc, decimal-leading-zero); display: inline-grid; place-items: center; width: 2.1em; height: 2.1em; flex: none; border-radius: 50%; font-size: .8em; color: var(--vb-c); background: color-mix(in srgb, var(--vb-c) 12%, transparent); transition: background-color .3s, color .3s; }
+.vb-accordion[data-vb-variant="numbered"] .vb-accordion-item.vb-is-open > .vb-accordion-header::before { background: var(--vb-c); color: var(--vb-on); }
+.vb-accordion[data-vb-variant="numbered"] .vb-accordion-body > * { padding-left: 3.85em; }
+.vb-accordion[data-vb-variant="glow"] { border: 0; background: transparent; overflow: visible; display: flex; flex-direction: column; gap: .5em; }
+.vb-accordion[data-vb-variant="glow"] .vb-accordion-item { border: 0 !important; border-radius: var(--vb-radius); background: var(--vb-surface-2); transition: box-shadow .4s, background-color .4s; }
+.vb-accordion[data-vb-variant="glow"] .vb-accordion-item.vb-is-open { background: var(--vb-surface); box-shadow: 0 0 0 1.5px var(--vb-c), 0 .6em 2em -.6em var(--vb-c); }
+.vb-accordion[data-vb-variant="timeline"] { border: 0; background: transparent; border-radius: 0; padding-left: 1.4em; position: relative; }
+.vb-accordion[data-vb-variant="timeline"]::before { content: ""; position: absolute; left: .45em; top: .6em; bottom: .6em; width: 2px; background: var(--vb-border); }
+.vb-accordion[data-vb-variant="timeline"] .vb-accordion-item { position: relative; border: 0 !important; }
+.vb-accordion[data-vb-variant="timeline"] .vb-accordion-item::before { content: ""; position: absolute; left: -1.3em; top: 1.15em; width: .85em; height: .85em; border-radius: 50%; background: var(--vb-surface); border: 2px solid var(--vb-border); transition: border-color .3s, background-color .3s, transform .3s var(--vb-bounce); }
+.vb-accordion[data-vb-variant="timeline"] .vb-accordion-item.vb-is-open::before { border-color: var(--vb-c); background: var(--vb-c); transform: scale(1.2); }
+
+/* ==========================================================================
+   Page transitions -- <div class="vb-pages" id="pg" data-vb-variant="cube"><section class="vb-page vb-is-current">..</section>...</div>
+   Navigate: <button data-vb-toggle="page" data-vb-target="#pg" data-vb-go="next|prev|N">  or  VB.pages('#pg').go('next')
+   data-vb-variant : slide (default) | fade | move-fade | scale-down | scale-up | push |
+                     cube | carousel | flip | fold | room | newspaper | fall | sides
+   ========================================================================== */
+.vb-pages { position: relative; width: 100%; height: var(--vb-pages-h, 20em); overflow: hidden; overflow: clip; perspective: 1200px; border-radius: var(--vb-radius); background: var(--vb-surface-2); }
+.vb-page { position: absolute; inset: 0; overflow: auto; visibility: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform-style: preserve-3d; }
+.vb-page.vb-is-current, .vb-page.vb-is-in, .vb-page.vb-is-out { visibility: visible; }
+.vb-page.vb-is-in { z-index: 2; }
+.vb-page.vb-is-out, .vb-page.vb-is-in { animation-duration: .7s; animation-fill-mode: both; animation-timing-function: var(--vb-ease); }
+/* --vb-d is +1 going forward, -1 going back (set by the JS); data-vb-axis="y" turns every variant vertical.
+   One page-length along the axis (--vb-t ahead, --vb-tb behind) and the quarter turn around it (--vb-r / --vb-rb)
+   are written once here; each variant combines them in the shared vb-in / vb-out keyframes. */
+.vb-pages { --vb-ax: 1; --vb-ay: 0; }
+.vb-pages[data-vb-axis="y"] { --vb-ax: 0; --vb-ay: 1; }
+.vb-page {
+  --vb-t: translate(calc(var(--vb-d, 1) * 100% * var(--vb-ax)), calc(var(--vb-d, 1) * 100% * var(--vb-ay)));
+  --vb-tb: translate(calc(var(--vb-d, 1) * -100% * var(--vb-ax)), calc(var(--vb-d, 1) * -100% * var(--vb-ay)));
+  --vb-r: rotate3d(calc(-1 * var(--vb-ay)), var(--vb-ax), 0, calc(var(--vb-d, 1) * 90deg));
+  --vb-rb: rotate3d(calc(-1 * var(--vb-ay)), var(--vb-ax), 0, calc(var(--vb-d, 1) * -90deg));
+  /* an edge of the page on the axis: lead = the side it leaves by, trail = the side it comes in from */
+  --vb-lead: calc(50% - var(--vb-d, 1) * 50% * var(--vb-ax)) calc(50% - var(--vb-d, 1) * 50% * var(--vb-ay));
+  --vb-trail: calc(50% + var(--vb-d, 1) * 50% * var(--vb-ax)) calc(50% + var(--vb-d, 1) * 50% * var(--vb-ay));
+}
+.vb-page.vb-is-out { animation-name: vb-out; --vb-out-o: 1; --vb-out: var(--vb-tb); }
+.vb-page.vb-is-in { animation-name: vb-in; --vb-in-o: 1; --vb-in: var(--vb-t); }
+/* slide is the default above */
+.vb-pages:is([data-vb-variant="fade"], [data-vb-variant="move-fade"], [data-vb-variant="center"], [data-vb-variant="scale-down"], [data-vb-variant="newspaper"], [data-vb-variant="scale-down-up"], [data-vb-variant="scale-up"], [data-vb-variant="scale-up-down"], [data-vb-variant="push"], [data-vb-variant="pull"], [data-vb-variant="fold"], [data-vb-variant="sides"], [data-vb-variant="slide-fade"], [data-vb-variant="unfold"]) .vb-page.vb-is-out { --vb-out-o: 0; }
+.vb-pages:is([data-vb-variant="fade"], [data-vb-variant="center"], [data-vb-variant="scale-up"], [data-vb-variant="fall"], [data-vb-variant="newspaper"], [data-vb-variant="scale-down-up"], [data-vb-variant="scale-up-down"], [data-vb-variant="move-scale"], [data-vb-variant="pull"], [data-vb-variant="sides"], [data-vb-variant="slide-fade"], [data-vb-variant="unfold"]) .vb-page.vb-is-in { --vb-in-o: 0; }
+.vb-pages[data-vb-variant="fade"] .vb-page.vb-is-out { --vb-out: none; }
+.vb-pages[data-vb-variant="fade"] .vb-page.vb-is-in { --vb-in: none; }
+.vb-pages[data-vb-variant="move-fade"] .vb-page.vb-is-out { --vb-out: none; }
+.vb-pages:is([data-vb-variant="scale-down"], [data-vb-variant="newspaper"], [data-vb-variant="scale-down-up"]) .vb-page.vb-is-out { --vb-out: scale(.8); }
+.vb-pages[data-vb-variant="scale-down"] .vb-page.vb-is-in { animation-delay: .1s; }
+.vb-pages:is([data-vb-variant="scale-up"], [data-vb-variant="scale-up-down"]) .vb-page.vb-is-out { --vb-out: scale(1.2); }
+.vb-pages:is([data-vb-variant="scale-up"], [data-vb-variant="fall"], [data-vb-variant="scale-up-down"], [data-vb-variant="move-scale"]) .vb-page.vb-is-in { --vb-in: scale(.8); }
+.vb-pages[data-vb-variant="scale-up"] .vb-page.vb-is-in { animation-delay: .15s; }
+.vb-pages:is([data-vb-variant="push"], [data-vb-variant="fold"], [data-vb-variant="pull"]) .vb-page.vb-is-out { --vb-out: var(--vb-r); transform-origin: var(--vb-lead); }
+.vb-pages:is([data-vb-variant="push"], [data-vb-variant="pull"]) .vb-page.vb-is-out { animation-timing-function: ease-in; }
+.vb-pages[data-vb-variant="cube"] .vb-page.vb-is-out { animation-name: vb-pg-cube-out; transform-origin: var(--vb-lead); animation-timing-function: ease-in; }
+.vb-pages[data-vb-variant="cube"] .vb-page.vb-is-in { animation-name: vb-pg-cube-in; transform-origin: var(--vb-trail); animation-timing-function: ease-out; }
+@keyframes vb-pg-cube-out { 50% { animation-timing-function: ease-out; transform: translate(calc(var(--vb-d, 1) * -50% * var(--vb-ax)), calc(var(--vb-d, 1) * -50% * var(--vb-ay))) translateZ(-200px) rotate3d(calc(-1 * var(--vb-ay)), var(--vb-ax), 0, calc(var(--vb-d, 1) * -45deg)); } 100% { opacity: .3; transform: var(--vb-tb) var(--vb-rb); } }
+@keyframes vb-pg-cube-in { 0% { opacity: .3; transform: var(--vb-t) var(--vb-r); } 50% { animation-timing-function: ease-out; transform: translate(calc(var(--vb-d, 1) * 50% * var(--vb-ax)), calc(var(--vb-d, 1) * 50% * var(--vb-ay))) translateZ(-200px) rotate3d(calc(-1 * var(--vb-ay)), var(--vb-ax), 0, calc(var(--vb-d, 1) * 45deg)); } }
+.vb-pages[data-vb-variant="carousel"] .vb-page.vb-is-out { --vb-out-o: .3; --vb-out: translate(calc(var(--vb-d, 1) * -150% * var(--vb-ax)), calc(var(--vb-d, 1) * -150% * var(--vb-ay))) scale(.4) rotate3d(calc(-1 * var(--vb-ay)), var(--vb-ax), 0, calc(var(--vb-d, 1) * -65deg)); transform-origin: calc(50% - var(--vb-d, 1) * 150% * var(--vb-ax)) calc(50% - var(--vb-d, 1) * 150% * var(--vb-ay)); }
+.vb-pages[data-vb-variant="carousel"] .vb-page.vb-is-in { --vb-in-o: .3; --vb-in: translate(calc(var(--vb-d, 1) * 200% * var(--vb-ax)), calc(var(--vb-d, 1) * 200% * var(--vb-ay))) scale(.4) rotate3d(calc(-1 * var(--vb-ay)), var(--vb-ax), 0, calc(var(--vb-d, 1) * 65deg)); transform-origin: calc(50% + var(--vb-d, 1) * 150% * var(--vb-ax)) calc(50% + var(--vb-d, 1) * 150% * var(--vb-ay)); }
+.vb-pages[data-vb-variant="flip"] .vb-page.vb-is-out { --vb-out-o: .2; --vb-out: translateZ(-1000px) var(--vb-r); animation-duration: .5s; animation-timing-function: ease-in; transform-origin: 50% 50%; }
+.vb-pages[data-vb-variant="flip"] .vb-page.vb-is-in { --vb-in-o: .2; --vb-in: translateZ(-1000px) var(--vb-rb); animation-duration: .5s; animation-delay: .5s; animation-timing-function: ease-out; }
+.vb-pages[data-vb-variant="room"] .vb-page.vb-is-out { --vb-out-o: .3; --vb-out: var(--vb-tb) var(--vb-r); transform-origin: var(--vb-trail); animation-timing-function: ease-in; }
+.vb-pages[data-vb-variant="room"] .vb-page.vb-is-in { --vb-in-o: .3; --vb-in: var(--vb-t) var(--vb-rb); transform-origin: var(--vb-lead); animation-timing-function: ease-in; }
+.vb-pages[data-vb-variant="newspaper"] .vb-page.vb-is-out { animation-duration: .5s; }
+.vb-pages[data-vb-variant="newspaper"] .vb-page.vb-is-in { z-index: 3; --vb-in: scale(0) rotate(calc(var(--vb-d, 1) * 540deg)); animation-duration: .6s; animation-delay: .25s; }
+.vb-pages[data-vb-variant="fall"] .vb-page.vb-is-out { z-index: 3; animation-name: vb-pg-fall; animation-duration: 1s; transform-origin: 0 0; animation-timing-function: ease-in; }
+.vb-pages[data-vb-variant="fall"] .vb-page.vb-is-in { animation-duration: .6s; }
+@keyframes vb-pg-fall { 0% { transform: rotate(0); } 25% { transform: rotate(8deg); animation-timing-function: ease-out; } 45% { transform: rotate(14deg); } 100% { opacity: 0; transform: translateY(115%) rotate(14deg); } }
+.vb-pages[data-vb-variant="sides"] .vb-page.vb-is-out { --vb-out: translateZ(-500px) var(--vb-r); animation-timing-function: ease-in; transform-origin: calc(50% - var(--vb-d, 1) * 100% * var(--vb-ax)) calc(50% - var(--vb-d, 1) * 100% * var(--vb-ay)); }
+.vb-pages[data-vb-variant="sides"] .vb-page.vb-is-in { --vb-in: translateZ(-500px) var(--vb-rb); animation-delay: .2s; animation-timing-function: ease-out; transform-origin: calc(50% + var(--vb-d, 1) * 100% * var(--vb-ax)) calc(50% + var(--vb-d, 1) * 100% * var(--vb-ay)); }
+.vb-pages[data-vb-variant="cover"] .vb-page.vb-is-out { z-index: 3; animation-timing-function: cubic-bezier(.75, 0, .25, 1); }
+.vb-pages[data-vb-variant="cover"] .vb-page.vb-is-in { animation-duration: .9s; }
+.vb-pages[data-vb-variant="scale-down-up"] .vb-page.vb-is-in { --vb-in: scale(1.2); animation-delay: .3s; }
+.vb-pages[data-vb-variant="scale-up-down"] .vb-page.vb-is-in { animation-delay: .3s; }
+.vb-pages[data-vb-variant="move-scale"] .vb-page.vb-is-out { z-index: 3; }
+.vb-pages[data-vb-variant="center"] .vb-page.vb-is-out { --vb-out: scale(.7); animation-duration: .4s; }
+.vb-pages[data-vb-variant="center"] .vb-page.vb-is-in { --vb-in: scale(.7); animation-duration: .4s; animation-delay: .4s; }
+.vb-pages[data-vb-variant="side-first"] .vb-page.vb-is-out { animation-name: vb-pg-side-first; animation-duration: .8s; transform-origin: var(--vb-lead); }
+.vb-pages[data-vb-variant="side-first"] .vb-page.vb-is-in { z-index: 3; animation-delay: .2s; }
+@keyframes vb-pg-side-first { 0% { transform: none; } 40% { transform: var(--vb-rb); animation-timing-function: ease-out; } 100% { opacity: 0; transform: var(--vb-rb) translateZ(-300px); } }
+.vb-pages[data-vb-variant="pull"] .vb-page.vb-is-in { --vb-in: var(--vb-rb); animation-delay: .18s; animation-timing-function: ease-out; transform-origin: var(--vb-trail); }
+.vb-pages[data-vb-variant="unfold"] .vb-page.vb-is-in { --vb-in: var(--vb-t) var(--vb-r); transform-origin: var(--vb-trail); }
+.vb-pages[data-vb-variant="rotate-slide"] .vb-page.vb-is-out { animation-name: vb-pg-rslide-out; animation-duration: 1s; }
+.vb-pages[data-vb-variant="rotate-slide"] .vb-page.vb-is-in { animation-name: vb-pg-rslide-in; animation-duration: 1s; }
+@keyframes vb-pg-rslide-out { 25% { opacity: .5; transform: translateZ(-500px); } 75%, 100% { opacity: .5; transform: translateZ(-500px) translate(calc(var(--vb-d, 1) * -200% * var(--vb-ax)), calc(var(--vb-d, 1) * -200% * var(--vb-ay))); } }
+@keyframes vb-pg-rslide-in { 0%, 25% { opacity: .5; transform: translateZ(-500px) translate(calc(var(--vb-d, 1) * 200% * var(--vb-ax)), calc(var(--vb-d, 1) * 200% * var(--vb-ay))); } 75% { opacity: .5; transform: translateZ(-500px); } 100% { opacity: 1; transform: none; } }
+.vb-pages-dots { display: flex; justify-content: center; gap: .5em; margin-top: .8em; }
+.vb-pages-dots > button { width: .7em; height: .7em; padding: 0; border: 0; border-radius: 50%; background: var(--vb-border); cursor: pointer; transition: background-color .3s, transform .3s; }
+.vb-pages-dots > button.vb-is-active { background: var(--vb-c); transform: scale(1.3); }
+
+/* ==========================================================================
+   Animated text -- <h2 class="vb-text vb-primary" data-vb-variant="rise" data-vb-trigger="view">Hello world</h2>
+   data-vb-variant : rise | drop | flip | zoom | blur | wave | typewriter | scramble |
+                     fill | gradient | shine | outline | glitch | highlight
+   data-vb-trigger : view (default) | load | hover | loop      (JS splits letters)
+   ========================================================================== */
+.vb-text { --vb-stagger: 35ms; position: relative; }
+.vb-text .vb-ch { display: inline-block; white-space: pre; }
+.vb-text .vb-word { display: inline-block; white-space: nowrap; }
+.vb-text:is([data-vb-variant="rise"], [data-vb-variant="drop"], [data-vb-variant="flip"], [data-vb-variant="zoom"], [data-vb-variant="blur"]) .vb-ch { opacity: 0; transition: opacity .5s var(--vb-ease), transform .6s var(--vb-ease), filter .6s var(--vb-ease); transition-delay: calc(var(--vb-i, 0) * var(--vb-stagger)); }
+.vb-text[data-vb-variant="rise"] .vb-ch { transform: translateY(.6em); }
+.vb-text[data-vb-variant="drop"] .vb-ch { transform: translateY(-1em) rotate(-15deg); transition-timing-function: var(--vb-bounce); }
+.vb-text[data-vb-variant="flip"] { perspective: 600px; }
+.vb-text[data-vb-variant="flip"] .vb-ch { transform: rotateX(-90deg); transform-origin: 50% 100%; }
+.vb-text[data-vb-variant="zoom"] .vb-ch { transform: scale(2.5); }
+.vb-text[data-vb-variant="blur"] .vb-ch { filter: blur(12px); transform: scale(1.2); }
+.vb-text.vb-is-in:is([data-vb-variant="rise"], [data-vb-variant="drop"], [data-vb-variant="flip"], [data-vb-variant="zoom"], [data-vb-variant="blur"]) .vb-ch { opacity: 1; transform: none; filter: none; }
+.vb-text[data-vb-variant="wave"].vb-is-in .vb-ch { animation: vb-txt-wave 1.4s ease-in-out infinite; animation-delay: calc(var(--vb-i, 0) * 70ms); }
+@keyframes vb-txt-wave { 0%, 40%, 100% { transform: translateY(0); } 20% { transform: translateY(-.35em); color: var(--vb-c); } }
+.vb-text[data-vb-variant="typewriter"] .vb-ch { display: none; }
+.vb-text[data-vb-variant="typewriter"] .vb-ch.vb-is-typed { display: inline-block; }
+.vb-text[data-vb-variant="typewriter"]::after { content: ""; display: inline-block; width: .08em; height: 1em; margin-left: .05em; vertical-align: -.1em; background: var(--vb-c); animation: vb-txt-caret .8s steps(1) infinite; }
+@keyframes vb-txt-caret { 50% { opacity: 0; } }
+.vb-text[data-vb-variant="scramble"] .vb-ch.vb-is-scrambling { color: var(--vb-c); }
+.vb-text[data-vb-variant="fill"] { color: transparent; -webkit-text-stroke: 1px var(--vb-c); background: linear-gradient(var(--vb-c), var(--vb-c)) no-repeat 0 0 / 0 100%; -webkit-background-clip: text; background-clip: text; transition: background-size 1s var(--vb-ease); }
+.vb-text[data-vb-variant="fill"].vb-is-in { background-size: 100% 100%; }
+.vb-text[data-vb-variant="gradient"] { color: transparent; background: linear-gradient(90deg, var(--vb-c), var(--vb-accent), var(--vb-info), var(--vb-c)) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; }
+.vb-text[data-vb-variant="gradient"].vb-is-in { animation: vb-pan 4s linear infinite; --vb-pan: 300% 0; }
+.vb-text[data-vb-variant="shine"] { color: transparent; background: linear-gradient(110deg, var(--vb-c) 40%, color-mix(in srgb, var(--vb-c) 20%, #fff) 50%, var(--vb-c) 60%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; background-position: 100% 0; }
+.vb-text[data-vb-variant="shine"].vb-is-in { animation: vb-txt-shine 2.2s linear infinite; }
+@keyframes vb-txt-shine { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+.vb-text[data-vb-variant="outline"] { color: transparent; -webkit-text-stroke: 1.5px var(--vb-c); transition: color .6s, -webkit-text-stroke-color .6s; }
+.vb-text[data-vb-variant="outline"].vb-is-in { color: var(--vb-c); }
+.vb-text[data-vb-variant="glitch"] { color: var(--vb-text); }
+.vb-text[data-vb-variant="glitch"]::before, .vb-text[data-vb-variant="glitch"]::after { content: attr(data-vb-text); position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.vb-text[data-vb-variant="glitch"].vb-is-in::before { opacity: .8; color: #ff2d75; animation: vb-txt-glitch 2.2s infinite steps(1); }
+.vb-text[data-vb-variant="glitch"].vb-is-in::after { opacity: .8; color: #22d3ee; animation: vb-txt-glitch 2.2s infinite steps(1) reverse; }
+@keyframes vb-txt-glitch { 0% { clip-path: inset(0 0 85% 0); transform: translate(-3px); } 10% { clip-path: inset(40% 0 40% 0); transform: translate(3px); } 20% { clip-path: inset(75% 0 5% 0); transform: translate(-2px); } 30%, 100% { clip-path: inset(100% 0 0 0); transform: none; } }
+.vb-text[data-vb-variant="highlight"] { background: linear-gradient(color-mix(in srgb, var(--vb-c) 35%, transparent), color-mix(in srgb, var(--vb-c) 35%, transparent)) no-repeat 0 85% / 0 .45em; transition: background-size 1s var(--vb-ease); display: inline; }
+.vb-text[data-vb-variant="highlight"].vb-is-in { background-size: 100% .45em; }
+
+/* ==========================================================================
+   Step form (one question at a time)
+   <form class="vb-stepform" data-vb-variant="slide-up">
+     <ol class="vb-steps">
+       <li class="vb-step"><label for="q1">What's your name?</label><input id="q1" name="name" required></li>
+       ...
+     </ol>
+   </form>
+   data-vb-variant : slide-up (default) | slide-left | fade | zoom
+   JS adds the next button, counter, progress bar; fires "vb:complete" with FormData.
+   ========================================================================== */
+.vb-stepform { position: relative; max-width: 40rem; font-size: 1rem; color: var(--vb-text); }
+.vb-steps { position: relative; list-style: none; margin: 0; padding: 0; min-height: 7.5em; overflow: hidden; overflow: clip; }
+.vb-step { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; opacity: 0; transition: transform .5s var(--vb-ease), opacity .4s, visibility 0s .5s; }
+.vb-step.vb-is-current { position: relative; visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.vb-step > label { display: block; margin: 0 0 .5em; font-size: 1.4em; font-weight: 600; color: var(--vb-text); }
+.vb-step > :is(input, textarea, select) { display: block; width: 100%; padding: .4em 3.2em .4em 0; font: inherit; font-size: 1.6em; color: var(--vb-c); background: transparent; border: 0; border-bottom: 2px solid var(--vb-border); border-radius: 0; outline: 0; transition: border-color .3s; }
+.vb-step > :is(input, textarea, select):focus { border-bottom-color: var(--vb-c); }
+.vb-stepform:is(:not([data-vb-variant]), [data-vb-variant="slide-up"], [data-vb-variant=""]) .vb-step { transform: translateY(100%); }
+.vb-stepform:is(:not([data-vb-variant]), [data-vb-variant="slide-up"], [data-vb-variant=""]) .vb-step.vb-is-past { transform: translateY(-100%); }
+.vb-stepform[data-vb-variant="slide-left"] .vb-step { transform: translateX(100%); }
+.vb-stepform[data-vb-variant="slide-left"] .vb-step.vb-is-past { transform: translateX(-100%); }
+.vb-stepform[data-vb-variant="zoom"] .vb-step { transform: scale(1.3); }
+.vb-stepform[data-vb-variant="zoom"] .vb-step.vb-is-past { transform: scale(.7); }
+.vb-stepform .vb-step.vb-is-current { transform: none; }
+.vb-stepform-next { position: absolute; right: 0; top: calc(var(--vb-next-top, 2.6em)); display: grid; place-items: center; width: 2.6em; height: 2.6em; padding: 0; border: 0; border-radius: 50%; color: var(--vb-on); background: var(--vb-c); font-size: 1.1em; cursor: pointer; opacity: 0; transform: translateX(-.6em); transition: opacity .3s, transform .3s var(--vb-ease); z-index: 2; }
+.vb-stepform-next.vb-is-visible { opacity: 1; transform: none; }
+.vb-stepform-nav { display: flex; align-items: center; gap: 1em; margin-top: 1.4em; color: var(--vb-muted); font-size: .9em; }
+.vb-stepform-count { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vb-stepform-progress { flex: 1; height: 4px; border-radius: 4px; background: var(--vb-border); overflow: hidden; overflow: clip; }
+.vb-stepform-progress > i { display: block; height: 100%; width: calc(var(--vb-p, 0) * 100%); background: var(--vb-c); transition: width .5s var(--vb-ease); }
+.vb-stepform-error { min-height: 1.4em; margin-top: .4em; color: var(--vb-danger); font-size: .9em; }
+.vb-stepform-message { display: none; font-size: 1.5em; font-weight: 600; color: var(--vb-c); animation: vb-in .6s var(--vb-ease); --vb-in: translateY(1.5em); }
+.vb-stepform.vb-is-complete .vb-steps, .vb-stepform.vb-is-complete .vb-stepform-nav, .vb-stepform.vb-is-complete .vb-stepform-next, .vb-stepform.vb-is-complete .vb-stepform-error { display: none; }
+.vb-stepform.vb-is-complete .vb-stepform-message { display: block; }

@@ -1,0 +1,106 @@
+/* ==========================================================================
+   Modals, round 2 -- push-back | make-room | slip-top (the page moves too when it is wrapped in .vb-pusher)
+   ========================================================================== */
+.vb-modal[data-vb-variant="push-back"] .vb-modal-dialog { transform: translateY(-15%) scale(.92); }
+.vb-modal[data-vb-variant="make-room"] .vb-modal-dialog { transform: translateX(60%) scale(.9); }
+.vb-modal[data-vb-variant="slip-top"] { align-items: flex-start; }
+.vb-modal[data-vb-variant="slip-top"] .vb-modal-dialog { margin-top: 0; transform: translateY(-120%); transition-duration: .6s; }
+.vb-modal[data-vb-variant="slip-top"] .vb-modal-content { border-radius: 0 0 var(--vb-radius-lg) var(--vb-radius-lg); }
+html.vb-md-push-back .vb-pusher { transform: perspective(1200px) translateZ(-160px) rotateX(8deg); transform-origin: 50% var(--vb-oc-oy, 50%); }
+html.vb-md-make-room .vb-pusher { transform: perspective(1200px) translateX(-22%) rotateY(18deg) scale(.85); transform-origin: 0 var(--vb-oc-oy, 50%); }
+html.vb-md-slip-top .vb-pusher { transform: translateY(6rem) scale(.97); }
+html:is(.vb-md-push-back, .vb-md-make-room) .vb-pusher { filter: brightness(.9); }
+
+/* ==========================================================================
+   Off-canvas, round 2
+   panel-only : fall-down | bubble | wave | border-frame
+   page       : slide-along | reverse-slide | rotate-out | delayed-rotate |
+                perspective-down | perspective-top | perspective-lay | perspective-left
+   ========================================================================== */
+.vb-offcanvas[data-vb-variant="fall-down"] { transform: perspective(1200px) translateY(-30%) rotateX(70deg); transform-origin: 50% 0; opacity: 0; transition: transform .6s var(--vb-ease), opacity .4s, visibility 0s .6s; }
+.vb-offcanvas[data-vb-variant="fall-down"].vb-is-open { opacity: 1; transition-delay: 0s; }
+.vb-offcanvas[data-vb-variant="bubble"] { transform: none; clip-path: circle(0 at var(--vb-bx, 0) var(--vb-by, 100%)); transition: clip-path .7s cubic-bezier(.65, -0.3, .35, 1.3), visibility 0s .7s; }
+.vb-offcanvas[data-vb-variant="bubble"][data-vb-placement="end"] { --vb-bx: 100%; }
+.vb-offcanvas[data-vb-variant="bubble"].vb-is-open { clip-path: circle(160% at var(--vb-bx, 0) var(--vb-by, 100%)); transition-delay: 0s; }
+.vb-offcanvas[data-vb-variant="wave"] { transform: none; clip-path: polygon(0 0, 0 0, 0 25%, 0 50%, 0 75%, 0 100%, 0 100%); transition: clip-path .7s cubic-bezier(.3, .6, .3, 1.1), visibility 0s .7s; }
+.vb-offcanvas[data-vb-variant="wave"].vb-is-open { clip-path: polygon(0 0, 100% 0, 100% 25%, 100% 50%, 100% 75%, 100% 100%, 0 100%); transition-delay: 0s; animation: vb-oc-wave .7s cubic-bezier(.3, .6, .3, 1); }
+@keyframes vb-oc-wave { 0% { clip-path: polygon(0 0, 0 0, 0 25%, 0 50%, 0 75%, 0 100%, 0 100%); } 50% { clip-path: polygon(0 0, 60% 0, 85% 25%, 70% 50%, 95% 75%, 65% 100%, 0 100%); } 100% { clip-path: polygon(0 0, 100% 0, 100% 25%, 100% 50%, 100% 75%, 100% 100%, 0 100%); } }
+.vb-offcanvas[data-vb-variant="wave"][data-vb-placement="end"] { clip-path: polygon(100% 0, 100% 0, 100% 25%, 100% 50%, 100% 75%, 100% 100%, 100% 100%); animation: none; }
+.vb-offcanvas[data-vb-variant="wave"][data-vb-placement="end"].vb-is-open { clip-path: polygon(100% 0, 0 0, 0 25%, 0 50%, 0 75%, 0 100%, 100% 100%); }
+/* border-frame: a full-screen menu whose frame is drawn around the window */
+.vb-offcanvas[data-vb-variant="border-frame"] { inset: 0; width: auto; max-width: none; height: auto; transform: none; opacity: 0; box-shadow: none; background: color-mix(in srgb, var(--vb-surface) 96%, transparent); align-items: center; justify-content: center; text-align: center; font-size: 1.25rem;
+  background-image: linear-gradient(var(--vb-c), var(--vb-c)), linear-gradient(var(--vb-c), var(--vb-c)), linear-gradient(var(--vb-c), var(--vb-c)), linear-gradient(var(--vb-c), var(--vb-c)); background-repeat: no-repeat;
+  background-position: left 1.2rem top 1.2rem, right 1.2rem bottom 1.2rem, left 1.2rem bottom 1.2rem, right 1.2rem top 1.2rem; background-size: 0 3px, 0 3px, 3px 0, 3px 0; transition: opacity .3s, background-size .5s var(--vb-ease), visibility 0s .5s; }
+.vb-offcanvas[data-vb-variant="border-frame"].vb-is-open { opacity: 1; background-size: calc(100% - 2.4rem) 3px, calc(100% - 2.4rem) 3px, 3px calc(100% - 2.4rem), 3px calc(100% - 2.4rem); transition-delay: 0s; }
+.vb-offcanvas[data-vb-variant="border-frame"] .vb-offcanvas-header { position: absolute; top: 1.5rem; right: 1.5rem; border: 0; }
+.vb-offcanvas[data-vb-variant="border-frame"] .vb-offcanvas-header > :not(.vb-close) { display: none; }
+.vb-offcanvas[data-vb-variant="border-frame"] .vb-offcanvas-body { flex: 0 1 auto; }
+.vb-offcanvas[data-vb-variant="border-frame"] .vb-oc-menu a { justify-content: center; border: 0; font-size: 1.4em; opacity: 0; transform: translateY(1em); transition: opacity .3s, transform .4s var(--vb-ease), color .2s; }
+.vb-offcanvas[data-vb-variant="border-frame"].vb-is-open .vb-oc-menu a { opacity: 1; transform: none; transition-delay: calc(.35s + var(--vb-i, 0) * 60ms); }
+.vb-offcanvas[data-vb-variant="border-frame"] .vb-oc-menu > li { --vb-i: inherit; }
+/* page variants (with .vb-pusher) */
+.vb-offcanvas[data-vb-variant="slide-along"] { transform: translateX(calc(-50% * var(--vb-oc-dir, 1))); }
+.vb-offcanvas[data-vb-variant="slide-along"][data-vb-placement="end"] { transform: translateX(50%); }
+.vb-offcanvas[data-vb-variant="reverse-slide"] { transform: translateX(calc(50% * var(--vb-oc-dir, 1))); z-index: calc(var(--vb-z-offcanvas) - 2); }
+.vb-offcanvas[data-vb-variant="reverse-slide"][data-vb-placement="end"] { transform: translateX(-50%); }
+.vb-offcanvas[data-vb-variant="delayed-rotate"] { transform: perspective(1500px) rotateY(calc(90deg * var(--vb-oc-dir, 1))); transform-origin: 100% 50%; transition: transform .5s var(--vb-ease) .1s, visibility 0s .6s; }
+.vb-offcanvas[data-vb-variant="delayed-rotate"][data-vb-placement="end"] { transform: perspective(1500px) rotateY(-90deg); transform-origin: 0 50%; }
+.vb-offcanvas[data-vb-variant="delayed-rotate"].vb-is-open { transition: transform .5s var(--vb-ease) .1s; }
+html:is(.vb-oc-slide-along, .vb-oc-reverse-slide, .vb-oc-delayed-rotate) .vb-pusher { transform: translateX(calc(var(--vb-oc-dir, 1) * var(--vb-oc-w))); }
+html.vb-oc-rotate-out .vb-pusher { transform: perspective(1500px) translateX(calc(var(--vb-oc-dir, 1) * var(--vb-oc-w))) rotateY(calc(var(--vb-oc-dir, 1) * 15deg)); transform-origin: calc(50% + var(--vb-oc-dir, 1) * 50%) var(--vb-oc-oy, 50%); }
+html.vb-oc-perspective-down .vb-pusher { transform: perspective(1500px) translateY(45%) translateZ(-260px) rotateX(-12deg); transform-origin: 50% var(--vb-oc-oy, 50%); border-radius: 1rem; box-shadow: var(--vb-shadow-lg); }
+html.vb-oc-perspective-top .vb-pusher { transform: perspective(1500px) translateY(30%) rotateX(-55deg); transform-origin: 50% var(--vb-oc-oy, 50%); border-radius: 1rem; box-shadow: var(--vb-shadow-lg); }
+html.vb-oc-perspective-lay .vb-pusher { transform: perspective(1500px) translateZ(-300px) translateX(calc(var(--vb-oc-dir, 1) * 35%)) rotateY(calc(var(--vb-oc-dir, 1) * -30deg)) rotateX(30deg); transform-origin: 50% var(--vb-oc-oy, 50%); border-radius: 1rem; box-shadow: var(--vb-shadow-lg); }
+html.vb-oc-perspective-left .vb-pusher { transform: perspective(1500px) translateZ(-200px) translateX(calc(var(--vb-oc-dir, 1) * 60%)); transform-origin: 50% var(--vb-oc-oy, 50%); border-radius: 1rem; box-shadow: var(--vb-shadow-lg); }
+html:is(.vb-oc-rotate-out, .vb-oc-perspective-down, .vb-oc-perspective-top, .vb-oc-perspective-lay, .vb-oc-perspective-left) .vb-offcanvas-backdrop { background: transparent; }
+html:is(.vb-oc-perspective-down, .vb-oc-perspective-top, .vb-oc-perspective-lay, .vb-oc-perspective-left), html:is(.vb-oc-perspective-down, .vb-oc-perspective-top, .vb-oc-perspective-lay, .vb-oc-perspective-left) body { background: color-mix(in srgb, var(--vb-c) 85%, #000); }
+.vb-offcanvas:is([data-vb-variant="perspective-down"], [data-vb-variant="perspective-top"]) { top: 0; bottom: auto; left: 0; right: 0; width: auto; max-width: none; height: auto; max-height: 45vh; transform: translateY(-100%); background: transparent; color: #fff; box-shadow: none; }
+.vb-offcanvas:is([data-vb-variant="perspective-down"], [data-vb-variant="perspective-top"]) .vb-oc-menu { display: flex; flex-wrap: wrap; justify-content: center; gap: .5em 1.5em; }
+.vb-offcanvas:is([data-vb-variant="perspective-down"], [data-vb-variant="perspective-top"]) .vb-oc-menu a { border: 0; }
+.vb-offcanvas:is([data-vb-variant="perspective-down"], [data-vb-variant="perspective-top"], [data-vb-variant="perspective-lay"], [data-vb-variant="perspective-left"]) .vb-offcanvas-header { border-color: rgba(255, 255, 255, .2); }
+.vb-offcanvas:is([data-vb-variant="perspective-lay"], [data-vb-variant="perspective-left"]) { background: transparent; color: #fff; box-shadow: none; }
+
+/* ==========================================================================
+   Tooltip, round 2 -- comic: a speech bubble with a hand-drawn edge
+   ========================================================================== */
+.vb-tooltip[data-vb-variant="comic"] { --vb-tt-bg: var(--vb-surface); --vb-tt-fg: var(--vb-text); border: 3px solid var(--vb-text); border-radius: 55% 45% 60% 40% / 45% 60% 40% 55%; padding: .8em 1.2em; font-weight: 700; box-shadow: 4px 4px 0 var(--vb-text); transform: scale(.3) rotate(-8deg); transition: opacity .2s, transform .45s var(--vb-elastic); }
+.vb-tooltip[data-vb-variant="comic"]::after { width: 1em; height: 1em; border-right: 3px solid var(--vb-text); border-bottom: 3px solid var(--vb-text); background: var(--vb-surface); }
+.vb-tooltip[data-vb-variant="comic"][data-vb-placement="top"]::after { bottom: -.6em; transform: rotate(45deg) skewX(15deg); }
+.vb-tooltip[data-vb-variant="comic"].vb-is-open { transform: rotate(-2deg); }
+
+/* ==========================================================================
+   Dropdowns, round 2 -- pointer | inline | lined | scatter
+   ========================================================================== */
+.vb-dropdown[data-vb-variant="pointer"] > .vb-dropdown-menu { top: calc(100% + .8em); transform: translateY(.5em); }
+.vb-dropdown[data-vb-variant="pointer"] > .vb-dropdown-menu::before { content: ""; position: absolute; left: 1.4em; top: -.5em; width: 1em; height: 1em; background: var(--vb-surface); border: 1px solid var(--vb-border); border-width: 1px 0 0 1px; transform: rotate(45deg); }
+.vb-dropdown[data-vb-variant="pointer"][data-vb-placement$="end"] > .vb-dropdown-menu::before { left: auto; right: 1.4em; }
+.vb-dropdown[data-vb-variant="pointer"] > .vb-dropdown-menu .vb-dropdown-item:hover { background: var(--vb-c); color: var(--vb-on); }
+.vb-dropdown[data-vb-variant="inline"] { display: block; }
+.vb-dropdown[data-vb-variant="inline"] > .vb-dropdown-menu { position: static; display: grid; grid-template-rows: 0fr; padding: 0; margin-top: .4em; border-width: 0; box-shadow: none; opacity: 1; transform: none; visibility: visible; background: color-mix(in srgb, var(--vb-c) 6%, var(--vb-surface)); transition: grid-template-rows .4s var(--vb-ease), padding .4s, border-width .4s; }
+.vb-dropdown[data-vb-variant="inline"] > .vb-dropdown-menu > li { overflow: hidden; overflow: clip; min-height: 0; }
+.vb-dropdown[data-vb-variant="inline"].vb-is-open > .vb-dropdown-menu { grid-template-rows: repeat(var(--vb-n, 6), 1fr); padding: .4em; border-width: 1px; }
+.vb-dropdown[data-vb-variant="lined"] > .vb-dropdown-menu { padding: .4em 0 .4em 2.2em; border-radius: .2em; background: var(--vb-surface) linear-gradient(90deg, transparent 1.6em, color-mix(in srgb, var(--vb-danger) 45%, transparent) 1.6em, color-mix(in srgb, var(--vb-danger) 45%, transparent) calc(1.6em + 1px), transparent calc(1.6em + 1px)); }
+.vb-dropdown[data-vb-variant="lined"] > .vb-dropdown-menu .vb-dropdown-item { border-radius: 0; border-bottom: 1px solid color-mix(in srgb, var(--vb-info) 30%, transparent); font-style: italic; }
+.vb-dropdown[data-vb-variant="lined"] > .vb-dropdown-menu .vb-dropdown-item:hover { padding-left: .85em; background: transparent; text-decoration: underline wavy color-mix(in srgb, var(--vb-c) 60%, transparent); }
+.vb-dropdown[data-vb-variant="scatter"] > .vb-dropdown-menu { background: transparent; border: 0; box-shadow: none; padding: 0; opacity: 1; transform: none; }
+.vb-dropdown[data-vb-variant="scatter"] > .vb-dropdown-menu > li { margin-bottom: .3em; }
+.vb-dropdown[data-vb-variant="scatter"] > .vb-dropdown-menu .vb-dropdown-item { background: var(--vb-surface); border: 1px solid var(--vb-border); box-shadow: var(--vb-shadow-sm); opacity: 0; transform: translate(var(--vb-sx, 0), calc(var(--vb-i, 0) * -100%)) rotate(var(--vb-sr, 0deg)); transition: transform .5s var(--vb-bounce), opacity .3s, padding .25s, background-color .2s; transition-delay: calc(var(--vb-i, 0) * 40ms); }
+.vb-dropdown[data-vb-variant="scatter"].vb-is-open > .vb-dropdown-menu .vb-dropdown-item { opacity: 1; transform: translate(var(--vb-sx2, 0), 0) rotate(var(--vb-sr2, 0deg)); }
+.vb-dropdown[data-vb-variant="scatter"] > .vb-dropdown-menu .vb-dropdown-item:hover { transform: none; background: var(--vb-c); color: var(--vb-on); }
+.vb-dropdown[data-vb-variant="scatter"] > .vb-dropdown-menu .vb-dropdown-divider { display: none; }
+
+/* ==========================================================================
+   Multi-level menu, round 2 -- cover: a level covers the previous one, which stays put
+   ========================================================================== */
+.vb-mlmenu[data-vb-variant="cover"] .vb-mlmenu-level { background: var(--vb-surface); transform: translateX(100%); box-shadow: -12px 0 24px -14px rgba(0, 0, 0, .35); }
+.vb-mlmenu[data-vb-variant="cover"] .vb-mlmenu-level.vb-is-past { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.vb-mlmenu[data-vb-variant="cover"] .vb-mlmenu-level.vb-is-current { z-index: 2; }
+
+/* ==========================================================================
+   Progress, round 2 -- cuboid: a 3D glass bar with a filled volume
+   ========================================================================== */
+.vb-progress[data-vb-variant="cuboid"] { --vb-ph: 2.2em; margin: 1.2em .6em; overflow: visible; border-radius: 0; background: color-mix(in srgb, var(--vb-c) 8%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vb-c) 30%, transparent); transform: perspective(900px) rotateX(-18deg) rotateY(18deg); transform-style: preserve-3d; }
+.vb-progress[data-vb-variant="cuboid"]::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--vb-ph); background: color-mix(in srgb, var(--vb-c) 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vb-c) 25%, transparent); transform-origin: 50% 0; transform: rotateX(90deg); }
+.vb-progress[data-vb-variant="cuboid"] .vb-progress-bar { position: relative; overflow: visible; border-radius: 0; transform-style: preserve-3d; background: linear-gradient(180deg, color-mix(in srgb, var(--vb-c) 70%, #fff), var(--vb-c)); }
+.vb-progress[data-vb-variant="cuboid"] .vb-progress-bar::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--vb-ph); background: color-mix(in srgb, var(--vb-c) 55%, #fff); transform-origin: 50% 0; transform: rotateX(90deg); }
+.vb-progress[data-vb-variant="cuboid"] .vb-progress-bar::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: var(--vb-ph); background: color-mix(in srgb, var(--vb-c) 75%, #000); transform-origin: 100% 50%; transform: rotateY(-90deg); }

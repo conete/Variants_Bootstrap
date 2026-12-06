@@ -1,0 +1,78 @@
+/* ==========================================================================
+   Progress buttons -- <button class="vb-pbtn vb-primary" data-vb-variant="fill">Submit</button>
+   data-vb-variant : fill | shrink | top-line | lateral-lines | move-up |
+                     slide-down | flip-open | rotate-back | circle
+   JS: VB.progressButton(el).start() / .set(0..1) / .done(true|false)
+       data-vb-demo  -> clicking it simulates a 2 second job (for previews)
+   ========================================================================== */
+.vb-pbtn {
+  --vb-p: 0;
+  --vb-track: color-mix(in srgb, #000 22%, transparent);
+  position: relative; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; overflow: clip;
+  min-width: 10em; padding: .95em 2.2em; margin: 0; border: 0; border-radius: var(--vb-radius);
+  font-family: var(--vb-font); font-size: 1rem; font-weight: 600; line-height: 1.2; letter-spacing: .02em;
+  color: var(--vb-on); background: var(--vb-c); cursor: pointer; vertical-align: middle;
+  transition: background-color .3s, transform .45s var(--vb-ease), width .4s var(--vb-ease), border-radius .4s var(--vb-ease), clip-path .4s var(--vb-ease), box-shadow .3s;
+}
+.vb-pbtn:hover { background: color-mix(in srgb, var(--vb-c) 85%, #000); }
+.vb-pbtn:focus-visible { outline: 0; box-shadow: 0 0 0 .22em color-mix(in srgb, var(--vb-c) 40%, transparent); }
+.vb-pbtn.vb-is-loading { pointer-events: none; }
+.vb-pbtn-content { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: .5em; transition: transform .4s var(--vb-ease), opacity .3s; }
+.vb-pbtn-progress { position: absolute; z-index: 1; inset: 0; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.vb-pbtn-inner { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--vb-p) * 100%); background: var(--vb-track); transition: width .3s linear, height .3s linear; }
+.vb-pbtn.vb-is-loading .vb-pbtn-progress { opacity: 1; }
+
+/* states shared by every variant */
+.vb-pbtn::after { content: ""; position: absolute; z-index: 3; left: 50%; top: 50%; font-size: 1.3em; line-height: 1; transform: translate(-50%, -50%) scale(0); transition: transform .4s var(--vb-bounce); }
+.vb-pbtn.vb-is-success { background: var(--vb-success); }
+.vb-pbtn.vb-is-error { background: var(--vb-danger); animation: vb-shake .45s; --vb-sx: 6px; }
+.vb-pbtn.vb-is-success::after { content: "\2713"; transform: translate(-50%, -50%) scale(1); }
+.vb-pbtn.vb-is-error::after { content: "\2715"; transform: translate(-50%, -50%) scale(1); }
+.vb-pbtn:is(.vb-is-success, .vb-is-error) .vb-pbtn-content { opacity: 0; transform: scale(.6); }
+
+/* fill: the background fills left to right, label stays */
+.vb-pbtn[data-vb-variant="fill"] .vb-pbtn-inner { background: color-mix(in srgb, #000 25%, transparent); }
+
+/* shrink: the button collapses into a thin progress line */
+.vb-pbtn[data-vb-variant="shrink"] { clip-path: inset(0 round var(--vb-radius)); }
+.vb-pbtn[data-vb-variant="shrink"].vb-is-loading { clip-path: inset(calc(50% - 4px) 0 round 4px); background: color-mix(in srgb, var(--vb-c) 35%, var(--vb-surface)); }
+.vb-pbtn[data-vb-variant="shrink"].vb-is-loading .vb-pbtn-content { opacity: 0; }
+.vb-pbtn[data-vb-variant="shrink"] .vb-pbtn-inner { background: var(--vb-c); }
+
+/* top-line: a line runs along the top edge */
+.vb-pbtn[data-vb-variant="top-line"] .vb-pbtn-progress { bottom: auto; height: 4px; }
+.vb-pbtn[data-vb-variant="top-line"] .vb-pbtn-inner { background: color-mix(in srgb, #fff 85%, var(--vb-c)); }
+
+/* lateral-lines: two bars rise on both sides */
+.vb-pbtn[data-vb-variant="lateral-lines"] .vb-pbtn-inner { top: auto; width: 4px; height: calc(var(--vb-p) * 100%); background: color-mix(in srgb, #fff 85%, var(--vb-c)); }
+.vb-pbtn[data-vb-variant="lateral-lines"] .vb-pbtn-progress::after { content: ""; position: absolute; right: 0; bottom: 0; width: 4px; height: calc(var(--vb-p) * 100%); background: color-mix(in srgb, #fff 85%, var(--vb-c)); transition: height .3s linear; }
+
+/* move-up: the label leaves, a centred bar fills */
+.vb-pbtn[data-vb-variant="move-up"].vb-is-loading .vb-pbtn-content { transform: translateY(-160%); opacity: 0; }
+.vb-pbtn[data-vb-variant="move-up"] .vb-pbtn-progress { inset: calc(50% - 3px) 14%; border-radius: 3px; background: color-mix(in srgb, #fff 28%, transparent); }
+.vb-pbtn[data-vb-variant="move-up"] .vb-pbtn-inner { border-radius: 3px; background: #fff; }
+
+/* slide-down: the label drops out, the progress pours in from the top */
+.vb-pbtn[data-vb-variant="slide-down"].vb-is-loading .vb-pbtn-content { transform: translateY(160%); opacity: 0; }
+.vb-pbtn[data-vb-variant="slide-down"] .vb-pbtn-inner { width: 100%; bottom: auto; height: calc(var(--vb-p) * 100%); background: color-mix(in srgb, #000 25%, transparent); }
+
+/* flip-open: the label flips open like a lid */
+.vb-pbtn[data-vb-variant="flip-open"] { overflow: visible; perspective: 600px; }
+.vb-pbtn[data-vb-variant="flip-open"] .vb-pbtn-content { transform-origin: 50% 0; backface-visibility: hidden; }
+.vb-pbtn[data-vb-variant="flip-open"].vb-is-loading { background: color-mix(in srgb, var(--vb-c) 30%, var(--vb-surface)); }
+.vb-pbtn[data-vb-variant="flip-open"].vb-is-loading .vb-pbtn-content { transform: rotateX(-110deg); opacity: 0; }
+.vb-pbtn[data-vb-variant="flip-open"] .vb-pbtn-progress { border-radius: inherit; overflow: hidden; overflow: clip; }
+.vb-pbtn[data-vb-variant="flip-open"] .vb-pbtn-inner { background: var(--vb-c); }
+
+/* rotate-back: the button tilts back to show a progress edge */
+.vb-pbtn[data-vb-variant="rotate-back"] { overflow: visible; }
+.vb-pbtn[data-vb-variant="rotate-back"].vb-is-loading { transform: perspective(500px) rotateX(28deg) scale(.96); box-shadow: 0 10px 0 color-mix(in srgb, var(--vb-c) 35%, var(--vb-surface)); }
+.vb-pbtn[data-vb-variant="rotate-back"] .vb-pbtn-progress { top: auto; bottom: -10px; height: 10px; overflow: hidden; overflow: clip; border-radius: 0 0 var(--vb-radius) var(--vb-radius); }
+.vb-pbtn[data-vb-variant="rotate-back"] .vb-pbtn-inner { background: color-mix(in srgb, var(--vb-c) 70%, #000); }
+
+/* circle: morphs into a circular progress ring (the JS fixes the width first) */
+.vb-pbtn[data-vb-variant="circle"].vb-is-loading { width: var(--vb-h, 3.2em) !important; min-width: 0; padding: 0; border-radius: 50%; background: conic-gradient(var(--vb-c) calc(var(--vb-p) * 360deg), color-mix(in srgb, var(--vb-c) 22%, transparent) 0); }
+.vb-pbtn[data-vb-variant="circle"].vb-is-loading .vb-pbtn-content { opacity: 0; transform: scale(.4); }
+.vb-pbtn[data-vb-variant="circle"] .vb-pbtn-progress { inset: 5px; border-radius: 50%; background: var(--vb-surface); }
+.vb-pbtn[data-vb-variant="circle"] .vb-pbtn-inner { display: none; }
+.vb-pbtn[data-vb-variant="circle"]:is(.vb-is-success, .vb-is-error) { width: var(--vb-h, 3.2em) !important; min-width: 0; padding: 0; border-radius: 50%; }

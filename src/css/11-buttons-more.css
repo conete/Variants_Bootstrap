@@ -1,0 +1,173 @@
+/* ==========================================================================
+   Buttons, round 2
+   data-vb-variant : fade-fill blob swing-text frame-pop letters-drop letters-flip halo inset-rise hollow
+                     slide-down grow-box diamond center-out 3d-raise 3d-left 3d-right
+                     tilt-up tilt-down tilt-left tilt-right click-fill click-pop click-empty liquid static
+                     icon-rise icon-swoop icon-left icon-right icon-fade icon-swap-down icon-swap-side icon-box
+   data-vb-icon    : an icon name from VB.icons (the icon-* variants need one; others show it after the text)
+   data-vb-border  : solid (default) | dashed | dotted | double
+   data-vb-fill    : ... | glossy
+   ========================================================================== */
+.vb-btn[data-vb-border="dashed"] { border-style: dashed; }
+.vb-btn[data-vb-border="dotted"] { border-style: dotted; }
+.vb-btn[data-vb-border="double"] { border-style: double; border-width: 4px; }
+.vb-btn[data-vb-border]:hover { background: transparent; color: var(--vb-c); }
+.vb-btn[data-vb-fill="glossy"] { --vb-btn-bd: color-mix(in srgb, var(--vb-c) 70%, #000); background: linear-gradient(180deg, color-mix(in srgb, var(--vb-c) 55%, #fff) 0, var(--vb-c) 50%, color-mix(in srgb, var(--vb-c) 85%, #000) 51%, var(--vb-c) 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 2px 4px rgba(0, 0, 0, .25); text-shadow: 0 -1px 0 rgba(0, 0, 0, .25); }
+
+/* the icon of a button (data-vb-icon) -- after the text unless an icon-* variant moves it */
+.vb-btn > .vb-btn-icon { display: inline-flex; width: 1.1em; height: 1.1em; order: 2; pointer-events: none; transition: transform var(--vb-dur) var(--vb-ease), opacity var(--vb-dur); }
+.vb-btn > .vb-btn-icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* layer variants share the fill layer */
+.vb-btn:is([data-vb-variant="fade-fill"], [data-vb-variant="slide-down"], [data-vb-variant="grow-box"], [data-vb-variant="diamond"], [data-vb-variant="center-out"], [data-vb-variant="blob"], [data-vb-variant="inset-rise"], [data-vb-variant="click-fill"], [data-vb-variant="click-empty"])::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; background: var(--vb-fx); transition: transform calc(var(--vb-dur) * 1.2) var(--vb-ease), opacity var(--vb-dur), clip-path calc(var(--vb-dur) * 1.4) var(--vb-ease);
+}
+.vb-btn[data-vb-variant="fade-fill"]::before { opacity: 0; transform: scaleX(.6); }
+.vb-btn[data-vb-variant="fade-fill"]:hover::before { opacity: 1; transform: none; }
+.vb-btn[data-vb-variant="slide-down"]::before { transform: scaleY(0); transform-origin: top; }
+.vb-btn[data-vb-variant="slide-down"]:hover::before { transform: scaleY(1); }
+.vb-btn[data-vb-variant="grow-box"]::before { opacity: 0; transform: scale(.2, .5); }
+.vb-btn[data-vb-variant="grow-box"]:hover::before { opacity: 1; transform: none; }
+.vb-btn[data-vb-variant="diamond"]::before { inset: auto; left: 50%; top: 50%; width: 140%; aspect-ratio: 1; translate: -50% -50%; transform: rotate(45deg) scale(0); }
+.vb-btn[data-vb-variant="diamond"]:hover::before { transform: rotate(45deg) scale(1); }
+.vb-btn[data-vb-variant="center-out"]::before { transform: scaleX(0); }
+.vb-btn[data-vb-variant="center-out"]:hover::before { transform: scaleX(1); }
+/* blob: a disc swells from the right edge */
+.vb-btn[data-vb-variant="blob"]::before { inset: auto; left: 100%; top: 50%; width: 2em; height: 2em; margin: -1em 0 0 -1em; border-radius: 50%; transform: scale(0); transition-duration: .6s; }
+.vb-btn[data-vb-variant="blob"]:hover::before { transform: scale(14); }
+/* inset-rise: an inner panel keeps a frame while the colour rises behind it */
+.vb-btn[data-vb-variant="inset-rise"] { --vb-btn-bg: var(--vb-c); --vb-btn-fg: var(--vb-c); }
+.vb-btn[data-vb-variant="inset-rise"]::after { content: ""; position: absolute; z-index: -2; inset: 3px; border-radius: calc(var(--vb-radius) - 3px); background: var(--vb-surface); }
+.vb-btn[data-vb-variant="inset-rise"]::before { z-index: -1; inset: 3px; border-radius: calc(var(--vb-radius) - 3px); background: var(--vb-c); transform: translateY(105%); }
+.vb-btn[data-vb-variant="inset-rise"]:hover { color: var(--vb-on); }
+.vb-btn[data-vb-variant="inset-rise"]:hover::before { transform: none; }
+/* frame-pop: an inner frame zooms in */
+.vb-btn[data-vb-variant="frame-pop"]::after { content: ""; position: absolute; inset: .3em; border: 2px solid var(--vb-on); border-radius: calc(var(--vb-radius) - .2em); opacity: 0; transform: scale(.6); transition: transform var(--vb-dur) var(--vb-bounce), opacity var(--vb-dur); }
+.vb-btn[data-vb-variant="frame-pop"]:hover { background: var(--vb-fx); }
+.vb-btn[data-vb-variant="frame-pop"]:hover::after { opacity: .9; transform: none; }
+/* halo: a soft panel spreads around the button */
+.vb-btn[data-vb-variant="halo"] { overflow: visible; }
+.vb-btn[data-vb-variant="halo"]::before { content: ""; position: absolute; z-index: -1; inset: -5px; border-radius: calc(var(--vb-radius) + 5px); background: var(--vb-c); opacity: .2; transform: scaleX(.75); transition: transform var(--vb-dur) var(--vb-ease), opacity var(--vb-dur); }
+.vb-btn[data-vb-variant="halo"]:hover::before { opacity: .35; transform: none; }
+.vb-btn[data-vb-variant="halo"]:hover { background: var(--vb-fx); }
+/* hollow: a solid button empties into an outline */
+.vb-btn[data-vb-variant="hollow"] { --vb-btn-bg: transparent; box-shadow: inset 0 0 0 3em var(--vb-c); transition: box-shadow .4s var(--vb-ease), color .4s; }
+.vb-btn[data-vb-variant="hollow"]:hover { box-shadow: inset 0 0 0 2px var(--vb-c); color: var(--vb-c); }
+/* swing-text: a copy of the text swings in around the left edge */
+.vb-btn[data-vb-variant="swing-text"]::after { content: attr(data-vb-text); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transform-origin: -20% 50%; transform: rotate(40deg); opacity: 0; transition: transform .35s ease-out, opacity .25s; }
+.vb-btn[data-vb-variant="swing-text"]:hover { background: var(--vb-fx); }
+.vb-btn[data-vb-variant="swing-text"]:hover::after { transform: none; opacity: 1; }
+.vb-btn[data-vb-variant="swing-text"]:hover .vb-btn-label { opacity: 0; transform: translateY(-60%); }
+/* letters-drop / letters-flip (the JS splits the label into .vb-ch letters) */
+.vb-btn:is([data-vb-variant="letters-drop"], [data-vb-variant="letters-flip"]) .vb-ch { display: inline-block; white-space: pre; }
+.vb-btn[data-vb-variant="letters-drop"]:hover { background: var(--vb-fx); }
+.vb-btn[data-vb-variant="letters-drop"]:hover .vb-ch { animation: vb-btn-drop .45s var(--vb-bounce) calc(var(--vb-i) * 40ms) both; }
+@keyframes vb-btn-drop { 0% { transform: translateY(0); opacity: 1; } 45% { transform: translateY(.8em); opacity: 0; } 46% { transform: translateY(-.8em); } 100% { transform: none; opacity: 1; } }
+.vb-btn[data-vb-variant="letters-flip"]:hover { background: var(--vb-fx); }
+.vb-btn[data-vb-variant="letters-flip"] .vb-word { perspective: 300px; }
+.vb-btn[data-vb-variant="letters-flip"]:hover .vb-ch:nth-child(odd) { animation: vb-flip .5s var(--vb-ease) calc(var(--vb-i) * 35ms); }
+.vb-btn[data-vb-variant="letters-flip"]:hover .vb-ch:nth-child(even) { animation: vb-flip .5s var(--vb-ease) calc(var(--vb-i) * 35ms) reverse; }
+
+/* 3D: raised / sideways presses */
+.vb-btn:is([data-vb-variant="3d-raise"], [data-vb-variant="3d-left"], [data-vb-variant="3d-right"]) { overflow: visible; transition-duration: .12s; --vb-edge: color-mix(in srgb, var(--vb-c) 60%, #000); }
+.vb-btn[data-vb-variant="3d-raise"] { box-shadow: 0 .3em 0 var(--vb-edge); margin-bottom: .3em; }
+.vb-btn[data-vb-variant="3d-raise"]:hover { transform: translateY(-.15em); box-shadow: 0 .45em 0 var(--vb-edge); }
+.vb-btn[data-vb-variant="3d-raise"]:active { transform: translateY(.3em); box-shadow: 0 0 0 var(--vb-edge); }
+.vb-btn[data-vb-variant="3d-left"] { box-shadow: -.35em 0 0 var(--vb-edge); margin-left: .35em; }
+.vb-btn[data-vb-variant="3d-left"]:hover { transform: translateX(-.12em); box-shadow: -.23em 0 0 var(--vb-edge); }
+.vb-btn[data-vb-variant="3d-left"]:active { transform: translateX(-.35em); box-shadow: 0 0 0 var(--vb-edge); }
+.vb-btn[data-vb-variant="3d-right"] { box-shadow: .35em 0 0 var(--vb-edge); margin-right: .35em; }
+.vb-btn[data-vb-variant="3d-right"]:hover { transform: translateX(.12em); box-shadow: .23em 0 0 var(--vb-edge); }
+.vb-btn[data-vb-variant="3d-right"]:active { transform: translateX(.35em); box-shadow: 0 0 0 var(--vb-edge); }
+/* tilt: the button turns to show a side face */
+.vb-btn:is([data-vb-variant="tilt-up"], [data-vb-variant="tilt-down"], [data-vb-variant="tilt-left"], [data-vb-variant="tilt-right"]) { overflow: visible; transform-style: preserve-3d; transition: transform .35s var(--vb-ease); }
+.vb-btn:is([data-vb-variant="tilt-up"], [data-vb-variant="tilt-down"], [data-vb-variant="tilt-left"], [data-vb-variant="tilt-right"])::after { content: ""; position: absolute; background: color-mix(in srgb, var(--vb-c) 70%, #000); border-radius: 2px; }
+.vb-btn[data-vb-variant="tilt-up"]::after { left: -2px; right: -2px; bottom: 100%; height: .7em; transform-origin: 50% 100%; transform: rotateX(90deg); }
+.vb-btn[data-vb-variant="tilt-up"]:hover { transform: perspective(500px) rotateX(-18deg); }
+.vb-btn[data-vb-variant="tilt-down"]::after { left: -2px; right: -2px; top: 100%; height: .7em; transform-origin: 50% 0; transform: rotateX(-90deg); }
+.vb-btn[data-vb-variant="tilt-down"]:hover { transform: perspective(500px) rotateX(18deg); }
+.vb-btn[data-vb-variant="tilt-left"]::after { top: -2px; bottom: -2px; right: 100%; width: .7em; transform-origin: 100% 50%; transform: rotateY(-90deg); }
+.vb-btn[data-vb-variant="tilt-left"]:hover { transform: perspective(500px) rotateY(18deg); }
+.vb-btn[data-vb-variant="tilt-right"]::after { top: -2px; bottom: -2px; left: 100%; width: .7em; transform-origin: 0 50%; transform: rotateY(90deg); }
+.vb-btn[data-vb-variant="tilt-right"]:hover { transform: perspective(500px) rotateY(-18deg); }
+
+/* click effects (the JS adds .vb-is-clicked for a moment) */
+.vb-btn[data-vb-variant="click-fill"]::before { transform: scaleX(0); transform-origin: left; transition: none; }
+.vb-btn[data-vb-variant="click-fill"].vb-is-clicked::before { animation: vb-btn-fillx .7s var(--vb-ease) forwards; }
+@keyframes vb-btn-fillx { 0% { transform: scaleX(0); } 60% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.vb-btn[data-vb-variant="click-empty"]::before { background: color-mix(in srgb, var(--vb-c) 55%, #fff); transform: scaleY(0); transform-origin: bottom; transition: none; }
+.vb-btn[data-vb-variant="click-empty"].vb-is-clicked::before { animation: vb-btn-empty .8s var(--vb-ease); }
+@keyframes vb-btn-empty { 0%, 100% { transform: scaleY(0); } 40%, 60% { transform: scaleY(1); } }
+.vb-btn[data-vb-variant="click-pop"] { overflow: visible; }
+.vb-btn[data-vb-variant="click-pop"]::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid var(--vb-c); opacity: 0; pointer-events: none; }
+.vb-btn[data-vb-variant="click-pop"].vb-is-clicked::after { animation: vb-btn-pop .55s ease-out; }
+.vb-btn[data-vb-variant="click-pop"].vb-is-clicked { animation: vb-beat .3s; --vb-beat: .94; }
+@keyframes vb-btn-pop { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5, 1.9); } }
+
+/* SVG-filter distortions (the JS adds the filter to the button's own root and animates it on hover) */
+.vb-btn:is([data-vb-variant="liquid"], [data-vb-variant="static"]):hover { background: var(--vb-fx); border-color: var(--vb-fx); }
+
+/* icon variants: the icon (data-vb-icon) is a separate layer the text makes room for */
+.vb-btn[data-vb-variant^="icon-"] > .vb-btn-icon { position: absolute; order: 0; }
+.vb-btn[data-vb-variant="icon-rise"] > .vb-btn-icon { left: 50%; top: 50%; translate: -50% -50%; transform: translateY(2.4em); }
+.vb-btn[data-vb-variant="icon-rise"]:hover > .vb-btn-icon { transform: none; transition-delay: .1s; }
+.vb-btn[data-vb-variant="icon-rise"]:hover .vb-btn-label { transform: translateY(-2.4em); opacity: 0; }
+.vb-btn[data-vb-variant="icon-rise"]:hover { background: var(--vb-fx); }
+.vb-btn[data-vb-variant="icon-swoop"]::before { content: ""; position: absolute; z-index: -1; left: -20%; right: -20%; top: -60%; height: 220%; background: var(--vb-fx); transform: translateY(-100%) rotate(-10deg); transition: transform .45s var(--vb-ease); }
+.vb-btn[data-vb-variant="icon-swoop"]:hover::before { transform: translateY(0) rotate(0); }
+.vb-btn[data-vb-variant="icon-swoop"] > .vb-btn-icon { left: 50%; top: 50%; translate: -50% -50%; transform: translateY(-2.4em); }
+.vb-btn[data-vb-variant="icon-swoop"]:hover > .vb-btn-icon { transform: none; }
+.vb-btn[data-vb-variant="icon-swoop"]:hover .vb-btn-label { transform: translateY(2.4em); }
+.vb-btn[data-vb-variant="icon-left"] > .vb-btn-icon { left: 1em; top: 50%; translate: 0 -50%; transform: translate(-2.5em, 1.5em); }
+.vb-btn[data-vb-variant="icon-left"]:hover > .vb-btn-icon { transform: none; }
+.vb-btn[data-vb-variant="icon-left"]:hover .vb-btn-label { transform: translateX(.9em); }
+.vb-btn[data-vb-variant="icon-left"]:hover { background: var(--vb-fx); }
+.vb-btn[data-vb-variant="icon-right"] > .vb-btn-icon { right: 1em; top: 50%; translate: 0 -50%; transform: translateX(2.5em); }
+.vb-btn[data-vb-variant="icon-right"]:hover > .vb-btn-icon { transform: none; }
+.vb-btn[data-vb-variant="icon-right"]:hover .vb-btn-label { transform: translateX(-.9em); }
+.vb-btn[data-vb-variant="icon-right"]:hover { background: var(--vb-fx); }
+.vb-btn[data-vb-variant="icon-fade"] > .vb-btn-icon { right: 1em; top: 50%; translate: 0 -50%; opacity: 0; transform: translateX(-.8em); }
+.vb-btn[data-vb-variant="icon-fade"]:hover > .vb-btn-icon { opacity: 1; transform: none; }
+.vb-btn[data-vb-variant="icon-fade"]:hover .vb-btn-label { transform: translateX(-.9em); }
+.vb-btn[data-vb-variant="icon-fade"]:hover { background: var(--vb-fx); }
+.vb-btn[data-vb-variant="icon-swap-down"] > .vb-btn-icon { left: 50%; top: 50%; translate: -50% -50%; transform: translateY(-2.4em); }
+.vb-btn[data-vb-variant="icon-swap-down"]:hover > .vb-btn-icon { transform: none; }
+.vb-btn[data-vb-variant="icon-swap-down"]:hover .vb-btn-label { transform: translateY(2.4em); }
+.vb-btn[data-vb-variant="icon-swap-down"]:hover { background: var(--vb-fx); }
+.vb-btn[data-vb-variant="icon-swap-side"] > .vb-btn-icon { left: 50%; top: 50%; translate: -50% -50%; transform: translateX(-200%); }
+.vb-btn[data-vb-variant="icon-swap-side"]:hover > .vb-btn-icon { transform: none; }
+.vb-btn[data-vb-variant="icon-swap-side"]:hover .vb-btn-label { transform: translateX(200%); }
+.vb-btn[data-vb-variant="icon-swap-side"]:hover { background: var(--vb-fx); }
+/* icon-box: a fixed icon cell with a divider */
+.vb-btn[data-vb-variant="icon-box"] { padding-left: 3.4em; }
+.vb-btn[data-vb-variant="icon-box"] > .vb-btn-icon { left: 0; top: 0; bottom: 0; width: 2.6em; height: auto; padding: 0 .75em; background: rgba(0, 0, 0, .12); box-shadow: 1px 0 0 rgba(255, 255, 255, .35); }
+.vb-btn[data-vb-variant="icon-box"]:hover { background: var(--vb-fx); }
+.vb-btn[data-vb-variant="icon-box"]:hover > .vb-btn-icon { transform: scale(1.15); }
+
+/* progress buttons, round 2: 3D turns and a centre line */
+.vb-pbtn:is([data-vb-variant^="rotate-angle"], [data-vb-variant^="rotate-side"]) { overflow: visible; transform-style: preserve-3d; }
+.vb-pbtn:is([data-vb-variant^="rotate-angle"], [data-vb-variant^="rotate-side"]) .vb-pbtn-progress { background: color-mix(in srgb, var(--vb-c) 35%, var(--vb-surface)); border-radius: inherit; overflow: hidden; overflow: clip; backface-visibility: hidden; }
+.vb-pbtn:is([data-vb-variant^="rotate-angle"], [data-vb-variant^="rotate-side"]) .vb-pbtn-inner { background: var(--vb-c); }
+.vb-pbtn[data-vb-variant="rotate-angle-bottom"].vb-is-loading { transform: perspective(600px) rotateX(-22deg); transform-origin: 50% 100%; }
+.vb-pbtn[data-vb-variant="rotate-angle-top"].vb-is-loading { transform: perspective(600px) rotateX(22deg); transform-origin: 50% 0; }
+.vb-pbtn[data-vb-variant="rotate-angle-left"].vb-is-loading { transform: perspective(600px) rotateY(22deg); transform-origin: 0 50%; }
+.vb-pbtn[data-vb-variant="rotate-angle-right"].vb-is-loading { transform: perspective(600px) rotateY(-22deg); transform-origin: 100% 50%; }
+.vb-pbtn[data-vb-variant^="rotate-angle"] .vb-pbtn-progress { top: auto; height: 6px; }
+.vb-pbtn[data-vb-variant^="rotate-side"] .vb-pbtn-content { backface-visibility: hidden; }
+.vb-pbtn[data-vb-variant^="rotate-side"].vb-is-loading .vb-pbtn-content { opacity: 0; }
+.vb-pbtn[data-vb-variant="rotate-side-down"].vb-is-loading { transform: perspective(600px) rotateX(-180deg); }
+.vb-pbtn[data-vb-variant="rotate-side-down"] .vb-pbtn-progress { transform: rotateX(180deg); }
+.vb-pbtn[data-vb-variant="rotate-side-up"].vb-is-loading { transform: perspective(600px) rotateX(180deg); }
+.vb-pbtn[data-vb-variant="rotate-side-up"] .vb-pbtn-progress { transform: rotateX(-180deg); }
+.vb-pbtn[data-vb-variant="rotate-side-left"].vb-is-loading { transform: perspective(600px) rotateY(180deg); }
+.vb-pbtn[data-vb-variant="rotate-side-left"] .vb-pbtn-progress { transform: rotateY(-180deg); }
+.vb-pbtn[data-vb-variant="rotate-side-right"].vb-is-loading { transform: perspective(600px) rotateY(-180deg); }
+.vb-pbtn[data-vb-variant="rotate-side-right"] .vb-pbtn-progress { transform: rotateY(180deg); }
+.vb-pbtn[data-vb-variant^="rotate-side"]:is(.vb-is-success, .vb-is-error) { transform: none; }
+.vb-pbtn[data-vb-variant="center-line"] .vb-pbtn-progress { inset: auto 0 0; height: 4px; }
+.vb-pbtn[data-vb-variant="center-line"] .vb-pbtn-inner { left: 50%; width: calc(var(--vb-p) * 100%); translate: -50% 0; background: color-mix(in srgb, #fff 85%, var(--vb-c)); }
+/* elastic: a download button that stretches into a springy line */
+.vb-pbtn[data-vb-variant="elastic"] { clip-path: inset(0 round var(--vb-radius)); transition: clip-path .6s var(--vb-elastic), background-color .3s; }
+.vb-pbtn[data-vb-variant="elastic"].vb-is-loading { clip-path: inset(calc(50% - 3px) -4% round 3px); background: color-mix(in srgb, var(--vb-c) 30%, var(--vb-surface)); }
+.vb-pbtn[data-vb-variant="elastic"].vb-is-loading .vb-pbtn-content { opacity: 0; }
+.vb-pbtn[data-vb-variant="elastic"] .vb-pbtn-inner { background: var(--vb-c); transition: width .45s var(--vb-elastic); }

@@ -1,0 +1,105 @@
+/* ==========================================================================
+   Checkboxes, radios & switches
+   <label class="vb-check vb-primary" data-vb-variant="circle">
+     <input class="vb-check-input" type="checkbox"> <span class="vb-check-label">Remember me</span>
+   </label>
+   data-vb-variant : check (default) | cross | circle | scribble | swirl | diagonal |
+                     strike | heart | bounce | dot (radio default) | ring |
+                     switch | switch-ios | switch-material | switch-text
+   The JS inserts <span class="vb-check-box"> with the hand-drawn SVG; the draw
+   animation itself is pure CSS (pathLength="1" + stroke-dashoffset).
+   ========================================================================== */
+.vb-check {
+  position: relative; display: inline-flex; align-items: center; gap: .65em; margin: 0;
+  font-size: 1rem; line-height: 1.4; color: var(--vb-text); cursor: pointer; user-select: none;
+  -webkit-tap-highlight-color: transparent; vertical-align: middle;
+}
+.vb-check + .vb-check { margin-left: 1.2em; }
+.vb-check-stack .vb-check { display: flex; margin: 0 0 .75em; }
+.vb-check-input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.vb-check-box {
+  position: relative; flex: none; width: 1.35em; height: 1.35em;
+  border: 2px solid var(--vb-border); border-radius: .32em; background: var(--vb-surface);
+  transition: background-color .25s, border-color .25s, box-shadow .25s, transform .3s var(--vb-bounce);
+}
+.vb-check-input[type="radio"] ~ .vb-check-box { border-radius: 50%; }
+.vb-check:hover .vb-check-box { border-color: color-mix(in srgb, var(--vb-c) 55%, var(--vb-border)); }
+.vb-check-input:focus-visible ~ .vb-check-box { box-shadow: 0 0 0 .22em color-mix(in srgb, var(--vb-c) 35%, transparent); }
+.vb-check-input:checked ~ .vb-check-box { border-color: var(--vb-c); }
+.vb-check-input:disabled ~ * { opacity: .5; cursor: not-allowed; }
+.vb-check-label { position: relative; transition: color .3s, opacity .3s; }
+
+.vb-check-box svg, .vb-check-label > svg { position: absolute; overflow: visible; pointer-events: none; fill: none; stroke: var(--vb-c); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.vb-check-box svg { inset: -15%; width: 130%; height: 130%; }
+.vb-check-box svg path, .vb-check-label > svg path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .3s ease-in-out, fill-opacity .3s; }
+.vb-check-box svg path + path { transition-delay: .18s; }
+.vb-check-input:checked ~ .vb-check-box svg path, .vb-check-input:checked ~ .vb-check-label > svg path { stroke-dashoffset: 0; }
+
+/* check (checkbox default): box fills, white tick drawn */
+.vb-check:is(:not([data-vb-variant]), [data-vb-variant="check"], [data-vb-variant=""]) .vb-check-input:checked ~ .vb-check-box { background: var(--vb-c); }
+.vb-check:is(:not([data-vb-variant]), [data-vb-variant="check"], [data-vb-variant=""]) .vb-check-box svg { inset: 8%; width: 84%; height: 84%; stroke: var(--vb-on); stroke-width: 12; }
+/* cross */
+.vb-check[data-vb-variant="cross"] .vb-check-box svg { stroke-width: 10; }
+/* circle: a loop is drawn around the box */
+.vb-check[data-vb-variant="circle"] .vb-check-box svg { inset: -55%; width: 210%; height: 210%; stroke-width: 6; }
+.vb-check[data-vb-variant="circle"] .vb-check-box svg path { transition-duration: .45s; }
+.vb-check[data-vb-variant="circle"] .vb-check-input:checked ~ .vb-check-box { background: color-mix(in srgb, var(--vb-c) 18%, var(--vb-surface)); }
+/* scribble: the box is coloured in */
+.vb-check[data-vb-variant="scribble"] .vb-check-box svg { inset: 0; width: 100%; height: 100%; stroke-width: 14; }
+.vb-check[data-vb-variant="scribble"] .vb-check-box { overflow: hidden; overflow: clip; }
+.vb-check[data-vb-variant="scribble"] .vb-check-box svg path { transition-duration: .7s; transition-timing-function: ease-in; }
+/* swirl */
+.vb-check[data-vb-variant="swirl"] .vb-check-box svg { inset: -35%; width: 170%; height: 170%; stroke-width: 6; }
+.vb-check[data-vb-variant="swirl"] .vb-check-box svg path { transition-duration: .8s; transition-timing-function: ease-in; }
+/* diagonal */
+.vb-check[data-vb-variant="diagonal"] .vb-check-box svg { stroke-width: 10; }
+/* strike: the label is crossed out like a to-do item */
+.vb-check[data-vb-variant="strike"] .vb-check-label::after { content: ""; position: absolute; left: -.2em; right: -.2em; top: 54%; height: 2px; border-radius: 2px; background: var(--vb-c); transform: scaleX(0) rotate(-1.5deg); transform-origin: 0 50%; transition: transform .35s var(--vb-ease); }
+.vb-check[data-vb-variant="strike"] .vb-check-input:checked ~ .vb-check-label::after { transform: scaleX(1) rotate(-1.5deg); }
+.vb-check[data-vb-variant="strike"] .vb-check-input:checked ~ .vb-check-label { color: var(--vb-muted); }
+.vb-check[data-vb-variant="strike"] .vb-check-input:checked ~ .vb-check-box { background: var(--vb-c); }
+.vb-check[data-vb-variant="strike"] .vb-check-box svg { inset: 8%; width: 84%; height: 84%; stroke: var(--vb-on); stroke-width: 12; }
+/* heart */
+.vb-check[data-vb-variant="heart"] .vb-check-box { border-color: transparent !important; background: transparent !important; }
+.vb-check[data-vb-variant="heart"] .vb-check-box svg { inset: -10%; width: 120%; height: 120%; stroke-width: 7; }
+.vb-check[data-vb-variant="heart"] .vb-check-box svg .vb-check-ghost { stroke: var(--vb-border); stroke-dashoffset: 0; }
+.vb-check[data-vb-variant="heart"] .vb-check-box svg path:not(.vb-check-ghost) { fill: var(--vb-c); fill-opacity: 0; transition-delay: 0s; }
+.vb-check[data-vb-variant="heart"] .vb-check-input:checked ~ .vb-check-box svg path:not(.vb-check-ghost) { fill-opacity: 1; transition: stroke-dashoffset .4s ease-in-out, fill-opacity .3s .35s; }
+.vb-check[data-vb-variant="heart"] .vb-check-input:checked ~ .vb-check-box { animation: vb-heart .6s .3s; }
+@keyframes vb-heart { 30% { transform: scale(1.35); } 60% { transform: scale(.9); } }
+/* bounce: pops in */
+.vb-check[data-vb-variant="bounce"] .vb-check-input:checked ~ .vb-check-box { background: var(--vb-c); animation: vb-check-pop .45s var(--vb-bounce); }
+.vb-check[data-vb-variant="bounce"] .vb-check-box svg { inset: 8%; width: 84%; height: 84%; stroke: var(--vb-on); stroke-width: 12; }
+@keyframes vb-check-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+/* dot (radio default) / ring */
+.vb-check-box::after { content: ""; position: absolute; inset: 22%; border-radius: inherit; background: var(--vb-c); transform: scale(0); transition: transform .3s var(--vb-bounce); }
+.vb-check:is([data-vb-variant="dot"], :not([data-vb-variant]):has(.vb-check-input[type="radio"])) .vb-check-input:checked ~ .vb-check-box::after { transform: scale(1); }
+.vb-check:not([data-vb-variant]):has(.vb-check-input[type="radio"]) .vb-check-box svg { display: none; }
+.vb-check[data-vb-variant="ring"] .vb-check-box::after { inset: -2px; background: transparent; border: .28em solid var(--vb-c); transform: scale(1.6); opacity: 0; transition: transform .35s var(--vb-ease), opacity .35s; }
+.vb-check[data-vb-variant="ring"] .vb-check-input:checked ~ .vb-check-box::after { transform: scale(1); opacity: 1; }
+.vb-check:is([data-vb-variant="dot"], [data-vb-variant="ring"]) .vb-check-box svg { display: none; }
+
+/* --- switches ---------------------------------------------------------- */
+.vb-check[data-vb-variant^="switch"] .vb-check-box { width: 2.6em; height: 1.45em; border-radius: 999px; background: color-mix(in srgb, var(--vb-muted) 35%, var(--vb-surface)); border-color: transparent; }
+.vb-check[data-vb-variant^="switch"] .vb-check-box svg { display: none; }
+.vb-check[data-vb-variant^="switch"] .vb-check-box::after { inset: auto; top: 50%; left: .17em; width: 1.05em; height: 1.05em; border-radius: 50%; background: #fff; transform: translateY(-50%); box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: left .3s var(--vb-bounce), width .2s, background-color .3s; }
+.vb-check[data-vb-variant^="switch"] .vb-check-input:checked ~ .vb-check-box { background: var(--vb-c); }
+.vb-check[data-vb-variant^="switch"] .vb-check-input:checked ~ .vb-check-box::after { left: calc(100% - 1.22em); }
+/* ios: the knob stretches while pressed */
+.vb-check[data-vb-variant="switch-ios"] .vb-check-box { width: 2.9em; height: 1.7em; }
+.vb-check[data-vb-variant="switch-ios"] .vb-check-box::after { width: 1.35em; height: 1.35em; }
+.vb-check[data-vb-variant="switch-ios"]:active .vb-check-box::after { width: 1.7em; }
+.vb-check[data-vb-variant="switch-ios"] .vb-check-input:checked ~ .vb-check-box::after { left: calc(100% - 1.52em); }
+.vb-check[data-vb-variant="switch-ios"]:active .vb-check-input:checked ~ .vb-check-box::after { left: calc(100% - 1.87em); }
+/* material: a thin track, a big knob */
+.vb-check[data-vb-variant="switch-material"] .vb-check-box { height: .9em; width: 2.3em; }
+.vb-check[data-vb-variant="switch-material"] .vb-check-box::after { width: 1.3em; height: 1.3em; left: -.2em; background: var(--vb-surface); box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+.vb-check[data-vb-variant="switch-material"] .vb-check-input:checked ~ .vb-check-box { background: color-mix(in srgb, var(--vb-c) 45%, var(--vb-surface)); }
+.vb-check[data-vb-variant="switch-material"] .vb-check-input:checked ~ .vb-check-box::after { left: calc(100% - 1.1em); background: var(--vb-c); }
+.vb-check[data-vb-variant="switch-material"] .vb-check-input:focus-visible ~ .vb-check-box::after { box-shadow: 0 0 0 .5em color-mix(in srgb, var(--vb-c) 20%, transparent); }
+/* text: ON / OFF written in the track (data-vb-on / data-vb-off change the words) */
+.vb-check[data-vb-variant="switch-text"] .vb-check-box { width: 3.6em; height: 1.6em; }
+.vb-check[data-vb-variant="switch-text"] .vb-check-box::before { content: attr(data-vb-off); position: absolute; right: .55em; top: 50%; transform: translateY(-50%); font-size: .62em; font-weight: 700; letter-spacing: .06em; color: var(--vb-text); opacity: .7; }
+.vb-check[data-vb-variant="switch-text"] .vb-check-input:checked ~ .vb-check-box::before { content: attr(data-vb-on); right: auto; left: .65em; color: var(--vb-on); opacity: 1; }
+.vb-check[data-vb-variant="switch-text"] .vb-check-box::after { width: 1.2em; height: 1.2em; }
+.vb-check[data-vb-variant="switch-text"] .vb-check-input:checked ~ .vb-check-box::after { left: calc(100% - 1.37em); }

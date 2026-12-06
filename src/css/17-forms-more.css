@@ -1,0 +1,166 @@
+/* ==========================================================================
+   Number input -- a stepper around a native <input type="number">
+   <div class="vb-number vb-primary" data-vb-variant="split">
+     <input class="vb-number-input" type="number" min="0" max="10" step="1" value="0" aria-label="Quantity">
+   </div>
+   The JS adds the - / + buttons when they are missing (or reuse your own
+   <button class="vb-number-btn" data-vb-step="down|up">), keeps min / max / step,
+   disables a button at its limit, repeats while a button is held and fires the
+   input's own "input" + "change" events.
+   data-vb-variant : split (default) | pill | solid | underline | stacked | round
+   ========================================================================== */
+.vb-number {
+  --vb-nb: 2.4em;
+  position: relative; display: inline-flex; align-items: stretch; vertical-align: middle; max-width: 100%;
+  font-size: 1rem; line-height: 1.4; color: var(--vb-text);
+  border: 1px solid var(--vb-border); border-radius: var(--vb-radius-sm); background: var(--vb-surface);
+  overflow: hidden; overflow: clip; transition: border-color .25s, box-shadow .25s;
+}
+.vb-number:focus-within { border-color: var(--vb-c); box-shadow: 0 0 0 .2em color-mix(in srgb, var(--vb-c) 18%, transparent); }
+.vb-number-input {
+  flex: 1 1 auto; width: 4em; min-width: 0; margin: 0; padding: .45em .3em; border: 0; border-radius: 0; background: transparent;
+  font: inherit; color: inherit; text-align: center; font-variant-numeric: tabular-nums; outline: 0; box-shadow: none;
+  -moz-appearance: textfield; appearance: textfield;
+}
+.vb-number-input::-webkit-inner-spin-button, .vb-number-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.vb-number-btn {
+  position: relative; flex: none; width: var(--vb-nb); margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent;
+  color: var(--vb-text); font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: background-color .2s, color .2s, transform .15s, box-shadow .2s;
+}
+.vb-number-btn[data-vb-step="down"] { box-shadow: inset -1px 0 var(--vb-border); }
+.vb-number-btn[data-vb-step="up"] { box-shadow: inset 1px 0 var(--vb-border); }
+/* the - and + are two bars, the second one turned for the + */
+.vb-number-btn::before, .vb-number-btn::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: .75em; height: 2px; margin: -1px 0 0 -.375em; border-radius: 1px;
+  background: currentColor; transition: transform .25s var(--vb-ease);
+}
+.vb-number-btn[data-vb-step="down"]::after { opacity: 0; }
+.vb-number-btn[data-vb-step="up"]::after { transform: rotate(90deg); }
+.vb-number-btn:hover { background-color: color-mix(in srgb, var(--vb-c) 10%, transparent); color: var(--vb-c); }
+.vb-number-btn:active:not(:disabled) { transform: scale(.88); }
+.vb-number-btn[data-vb-step="up"]:active:not(:disabled)::after { transform: rotate(180deg); }
+.vb-number-btn:focus-visible { outline: 2px solid color-mix(in srgb, var(--vb-c) 55%, transparent); outline-offset: -3px; }
+.vb-number-btn:disabled { opacity: .35; cursor: not-allowed; background-color: transparent; color: var(--vb-text); }
+.vb-number:has(.vb-number-input:disabled) { opacity: .55; }
+/* the value rolls in the direction it moved */
+.vb-number.vb-is-up .vb-number-input { animation: vb-in .28s var(--vb-ease); --vb-in-o: .15; --vb-in: translateY(.6em); }
+.vb-number.vb-is-down .vb-number-input { animation: vb-in .28s var(--vb-ease); --vb-in-o: .15; --vb-in: translateY(-.6em); }
+.vb-number.vb-is-invalid { --vb-c: var(--vb-danger); border-color: var(--vb-danger); }
+
+/* pill: rounded box, round tinted buttons inside */
+.vb-number[data-vb-variant="pill"] { border-radius: 999px; padding: .2em; }
+.vb-number[data-vb-variant="pill"] .vb-number-btn { width: 2.1em; height: 2.1em; align-self: center; border-radius: 50%; box-shadow: none; color: var(--vb-c); background-color: color-mix(in srgb, var(--vb-c) 12%, transparent); }
+.vb-number[data-vb-variant="pill"] .vb-number-btn:hover:not(:disabled) { background-color: var(--vb-c); color: var(--vb-on); }
+/* solid: coloured buttons */
+.vb-number[data-vb-variant="solid"] { border-color: var(--vb-c); }
+.vb-number[data-vb-variant="solid"] .vb-number-btn { background-color: var(--vb-c); color: var(--vb-on); box-shadow: none; }
+.vb-number[data-vb-variant="solid"] .vb-number-btn:hover:not(:disabled) { background-color: color-mix(in srgb, var(--vb-c) 82%, #000); color: var(--vb-on); }
+.vb-number[data-vb-variant="solid"] .vb-number-btn:disabled { background-color: color-mix(in srgb, var(--vb-c) 35%, var(--vb-surface)); color: var(--vb-on); opacity: 1; }
+/* underline: material line, a coloured line grows from the centre on focus */
+.vb-number[data-vb-variant="underline"] { border-width: 0 0 1px; border-radius: 0; background: transparent; overflow: visible; box-shadow: none; }
+.vb-number[data-vb-variant="underline"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--vb-c); transform: scaleX(0); transition: transform .3s var(--vb-ease); }
+.vb-number[data-vb-variant="underline"]:focus-within::after { transform: none; }
+.vb-number[data-vb-variant="underline"] .vb-number-btn { width: 1.9em; height: 1.9em; align-self: center; border-radius: 50%; box-shadow: none; color: var(--vb-muted); }
+.vb-number[data-vb-variant="underline"] .vb-number-btn:hover:not(:disabled) { color: var(--vb-c); }
+/* stacked: the value, then small up / down arrows on the right */
+.vb-number[data-vb-variant="stacked"] { display: inline-grid; grid-template-columns: 1fr auto; grid-template-rows: 1fr 1fr; }
+.vb-number[data-vb-variant="stacked"] .vb-number-input { grid-row: 1 / 3; grid-column: 1; padding-inline: .8em; text-align: left; }
+.vb-number[data-vb-variant="stacked"] .vb-number-btn { grid-column: 2; width: 1.9em; box-shadow: inset 1px 0 var(--vb-border); }
+.vb-number[data-vb-variant="stacked"] .vb-number-btn[data-vb-step="up"] { grid-row: 1; box-shadow: inset 1px 0 var(--vb-border), inset 0 -1px var(--vb-border); }
+.vb-number[data-vb-variant="stacked"] .vb-number-btn[data-vb-step="down"] { grid-row: 2; }
+.vb-number[data-vb-variant="stacked"] .vb-number-btn::after { display: none; }
+.vb-number[data-vb-variant="stacked"] .vb-number-btn::before { width: .42em; height: .42em; margin: -.1em 0 0 -.21em; border: solid currentColor; border-width: 2px 0 0 2px; border-radius: 0; background: none; transform: rotate(45deg); }
+.vb-number[data-vb-variant="stacked"] .vb-number-btn[data-vb-step="down"]::before { margin-top: -.32em; transform: rotate(225deg); }
+.vb-number[data-vb-variant="stacked"] .vb-number-btn:active:not(:disabled) { transform: none; background-color: color-mix(in srgb, var(--vb-c) 22%, transparent); }
+/* round: no box, separate outlined round buttons that fill on hover */
+.vb-number[data-vb-variant="round"] { gap: .35em; border: 0; background: transparent; overflow: visible; box-shadow: none; }
+.vb-number[data-vb-variant="round"] .vb-number-input { width: 3em; border-radius: var(--vb-radius-sm); }
+.vb-number[data-vb-variant="round"] .vb-number-input:focus { box-shadow: 0 0 0 .15em color-mix(in srgb, var(--vb-c) 30%, transparent); }
+.vb-number[data-vb-variant="round"] .vb-number-btn { width: 2.2em; height: 2.2em; align-self: center; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--vb-c); color: var(--vb-c); }
+.vb-number[data-vb-variant="round"] .vb-number-btn:hover:not(:disabled) { background-color: var(--vb-c); color: var(--vb-on); }
+
+/* ==========================================================================
+   Field options (any variant of .vb-field)
+   Any input type works: text email password number tel url search date time
+   datetime-local month week color file -- and <select class="vb-field-input">.
+   Types that always show something (date, time, colour, file, select) keep the label raised.
+   data-vb-counter        shows "used / maxlength" under the field
+   data-vb-reveal         eye button on a password field
+   data-vb-clear          x button that empties the field
+   data-vb-validate       (on the field or on its <form>) native constraint checks drive
+                          .vb-is-valid / .vb-is-invalid; texts from data-vb-valid / data-vb-invalid,
+                          else the browser's own message; a <form data-vb-validate> refuses to submit
+   disabled / readonly    on the input, as usual
+   ========================================================================== */
+.vb-field:has(.vb-field-input:disabled) { opacity: .55; }
+.vb-field:has(.vb-field-input:disabled) .vb-field-input { cursor: not-allowed; }
+.vb-field:has(.vb-field-input[readonly]) { --vb-fbg: var(--vb-surface-2); }
+.vb-field:has(.vb-field-input[readonly]) .vb-field-input { cursor: default; }
+input.vb-field-input[type="color"] { min-height: 3.4em; padding-block: 1.3em .35em; cursor: pointer; }
+input.vb-field-input[type="file"] { cursor: pointer; }
+input.vb-field-input[type="file"]::file-selector-button { margin-right: .8em; padding: .25em .8em; border: 0; border-radius: var(--vb-radius-sm); font: inherit; font-size: .9em; color: var(--vb-on); background: var(--vb-c); cursor: pointer; }
+select.vb-field-input { cursor: pointer; }
+select.vb-field-input option { color: var(--vb-text); background: var(--vb-surface); }
+/* buttons / caret placed over the right end of the input (the JS sets their top / height to the input's) */
+.vb-field-actions { position: absolute; z-index: 4; right: .35em; top: 0; height: 3em; display: flex; align-items: center; gap: .1em; pointer-events: none; }
+.vb-field.vb-has-actions .vb-field-input { padding-right: calc(var(--vb-acts, 1) * 2em + .6em) !important; }
+.vb-field-action { display: grid; place-items: center; width: 1.9em; height: 1.9em; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--vb-muted); font: inherit; cursor: pointer; pointer-events: auto; transition: color .2s, background-color .2s, opacity .2s, transform .2s; }
+.vb-field-action:hover { color: var(--vb-c); background: color-mix(in srgb, var(--vb-c) 10%, transparent); }
+.vb-field-action:focus-visible { outline: 2px solid color-mix(in srgb, var(--vb-c) 55%, transparent); outline-offset: 0; }
+.vb-field-action > .vb-i { font-size: 1.05em; }
+.vb-field-action[data-vb-act="clear"] { opacity: 0; transform: scale(.6); pointer-events: none; }
+.vb-field.vb-is-filled .vb-field-action[data-vb-act="clear"] { opacity: 1; transform: none; pointer-events: auto; }
+.vb-field-caret { width: 1.9em; height: 1.9em; display: grid; place-items: center; color: var(--vb-muted); pointer-events: none; }
+.vb-field-caret::before { content: ""; width: .45em; height: .45em; margin-top: -.2em; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.vb-field:focus-within .vb-field-caret { color: var(--vb-c); }
+/* help text + counter share one line under the field */
+.vb-field-foot { display: flex; align-items: flex-start; gap: 1em; margin-top: .35em; }
+.vb-field-foot > .vb-field-help { flex: 1; margin-top: 0; }
+.vb-field-counter { margin-left: auto; font-size: .8em; color: var(--vb-muted); font-variant-numeric: tabular-nums; white-space: nowrap; transition: color .2s; }
+.vb-field-counter.vb-is-full { color: var(--vb-warning, #d97706); font-weight: 600; }
+.vb-field:focus-within .vb-field-counter:not(.vb-is-full) { color: var(--vb-c); }
+
+/* ==========================================================================
+   Input group -- text, fields and buttons joined in one row
+   <div class="vb-input-group"><span class="vb-input-group-text">$</span><span class="vb-field">...</span><button class="vb-btn">Go</button></div>
+   ========================================================================== */
+.vb-input-group { position: relative; display: flex; align-items: stretch; width: 100%; }
+.vb-input-group > * { margin: 0 !important; }
+.vb-input-group > .vb-field, .vb-input-group > .vb-number, .vb-input-group > .vb-input { flex: 1 1 auto; width: 1%; min-width: 0; }
+.vb-input-group > :not(:first-child) { margin-left: -1.5px !important; }
+.vb-input-group > :focus-within { z-index: 2; }
+.vb-input-group-text { display: flex; align-items: center; padding: 0 .9em; font-weight: 500; color: var(--vb-muted); white-space: nowrap; background: var(--vb-surface-2); border: 1.5px solid var(--vb-border); border-radius: var(--vb-radius); }
+.vb-input-group > :not(:last-child), .vb-input-group > :not(:last-child) :is(.vb-field-input, .vb-input) { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+.vb-input-group > :not(:first-child), .vb-input-group > :not(:first-child) :is(.vb-field-input, .vb-input) { border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; }
+.vb-input-group > .vb-btn { flex: none; }
+
+/* ==========================================================================
+   Material looks: select / dropdown (flat list on a raised sheet, the current option filled)
+   <select class="vb-select" data-vb-variant="material">   <div class="vb-dropdown" data-vb-variant="material">
+   ========================================================================== */
+.vb-sel[data-vb-variant="material"] .vb-sel-toggle { border-width: 0 0 1px; border-radius: 0; padding-left: 0; background: transparent; box-shadow: none !important; }
+.vb-sel[data-vb-variant="material"]:is(:focus-visible, .vb-is-open) .vb-sel-toggle { border-color: var(--vb-c); box-shadow: 0 1px 0 0 var(--vb-c) !important; }
+.vb-sel[data-vb-variant="material"] .vb-sel-toggle::after { width: 0; height: 0; margin-top: -.12em; border: .32em solid transparent; border-top-color: currentColor; border-bottom-width: 0; transform: none; }
+.vb-sel[data-vb-variant="material"].vb-is-open .vb-sel-toggle::after { margin-top: -.12em; transform: rotate(180deg); }
+.vb-sel[data-vb-variant="material"] .vb-sel-panel { top: 0; border: 0; border-radius: .15rem; transform: scaleY(.55); transform-origin: 50% 0; box-shadow: 0 1px 4px rgba(0, 0, 0, .14), 0 3px 9px rgba(0, 0, 0, .1); }
+.vb-sel[data-vb-variant="material"].vb-is-open .vb-sel-panel { transform: none; }
+.vb-sel[data-vb-variant="material"] .vb-sel-list { padding: 0; }
+.vb-sel[data-vb-variant="material"] .vb-sel-opt { border-radius: 0; padding: .75em 1em; color: var(--vb-c); }
+.vb-sel[data-vb-variant="material"] .vb-sel-opt:is(:hover, .vb-is-focus) { background: color-mix(in srgb, var(--vb-text) 7%, transparent); }
+.vb-sel[data-vb-variant="material"] .vb-sel-opt.vb-is-selected { background: var(--vb-c); color: var(--vb-on); font-weight: 500; box-shadow: 0 1px 4px rgba(0, 0, 0, .14), 0 3px 9px rgba(0, 0, 0, .1); }
+.vb-sel[data-vb-variant="material"] .vb-sel-opt.vb-is-selected::after { content: none; }
+
+.vb-dropdown[data-vb-variant="material"] > .vb-dropdown-menu { padding: .45em 0; border: 0; border-radius: .15rem; transform: scaleY(.6); transform-origin: 50% 0; box-shadow: 0 1px 4px rgba(0, 0, 0, .14), 0 3px 9px rgba(0, 0, 0, .1); }
+.vb-dropdown[data-vb-variant="material"].vb-is-open > .vb-dropdown-menu { transform: none; }
+.vb-dropdown[data-vb-variant="material"] .vb-dropdown-item { border-radius: .15rem; padding: .55em 1.3em; font-size: .92em; transition: background-color .15s, color .15s, box-shadow .15s; }
+.vb-dropdown[data-vb-variant="material"] .vb-dropdown-item:is(:hover, :focus-visible) { background: var(--vb-c); color: var(--vb-on); box-shadow: 0 4px 10px rgba(0, 0, 0, .17), 0 6px 18px rgba(0, 0, 0, .12); }
+
+/* ==========================================================================
+   Buttons: material "raised" fill (elevation that deepens on hover) and capitals for any fill
+   <button class="vb-btn" data-vb-fill="raised">   <button class="vb-btn" data-vb-fill="outline" data-vb-caps>
+   ========================================================================== */
+.vb-btn[data-vb-fill="raised"] { --vb-btn-bd: transparent; text-transform: uppercase; letter-spacing: .04em; box-shadow: 0 1px 4px rgba(0, 0, 0, .14), 0 3px 9px rgba(0, 0, 0, .1); transition: box-shadow .25s, background-color .25s, color .25s, transform .3s var(--vb-ease); }
+.vb-btn[data-vb-fill="raised"]:is(:hover, :focus-visible) { box-shadow: 0 4px 10px rgba(0, 0, 0, .17), 0 6px 18px rgba(0, 0, 0, .12); }
+.vb-btn[data-vb-fill="raised"]:active { box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
+.vb-btn[data-vb-caps] { text-transform: uppercase; letter-spacing: .05em; }

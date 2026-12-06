@@ -1,0 +1,283 @@
+/* ==========================================================================
+   Range -- a styled native slider
+   <div class="vb-range vb-primary" data-vb-variant="bubble"><input type="range" min="0" max="100" value="40" aria-label="Volume"></div>
+   data-vb-variant : fill (default) | bubble | ticks | ring
+   The JS keeps --vb-p (0..1) in sync with the value; bubble shows the value over the thumb while it moves.
+   ========================================================================== */
+.vb-range { --vb-p: .5; --vb-thumb: 1.15em; --vb-track: .35em; position: relative; display: block; width: 100%; padding: .6em 0; font-size: 1rem; }
+.vb-range input[type="range"] { display: block; width: 100%; height: var(--vb-thumb); margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; outline: 0; }
+.vb-range input[type="range"]::-webkit-slider-runnable-track { height: var(--vb-track); border-radius: 99px; background: linear-gradient(var(--vb-c), var(--vb-c)) no-repeat 0 0 / calc(var(--vb-p) * 100%) 100%, var(--vb-border); }
+.vb-range input[type="range"]::-moz-range-track { height: var(--vb-track); border-radius: 99px; background: var(--vb-border); }
+.vb-range input[type="range"]::-moz-range-progress { height: var(--vb-track); border-radius: 99px; background: var(--vb-c); }
+.vb-range input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: var(--vb-thumb); height: var(--vb-thumb); margin-top: calc((var(--vb-track) - var(--vb-thumb)) / 2); border: 0; border-radius: 50%; background: var(--vb-c); box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .2s var(--vb-ease), box-shadow .2s; }
+.vb-range input[type="range"]::-moz-range-thumb { width: var(--vb-thumb); height: var(--vb-thumb); border: 0; border-radius: 50%; background: var(--vb-c); box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .2s var(--vb-ease), box-shadow .2s; }
+.vb-range input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 .35em color-mix(in srgb, var(--vb-c) 25%, transparent); }
+.vb-range input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 .35em color-mix(in srgb, var(--vb-c) 25%, transparent); }
+.vb-range input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.2); }
+.vb-range input[type="range"]:active::-moz-range-thumb { transform: scale(1.2); }
+.vb-range input[type="range"]:disabled { cursor: not-allowed; opacity: .5; }
+.vb-range-value { position: absolute; z-index: 2; bottom: calc(100% - .5em); left: calc(var(--vb-thumb) / 2 + var(--vb-p) * (100% - var(--vb-thumb))); display: none; pointer-events: none; font-size: .78em; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--vb-on); }
+/* bubble: a drop that rises out of the thumb while it is moved */
+.vb-range[data-vb-variant="bubble"] .vb-range-value { display: grid; place-items: center; min-width: 2.4em; height: 2.4em; padding: 0 .3em; margin-left: -1.2em; border-radius: 50% 50% 50% 0; background: var(--vb-c); transform: translateY(.9em) rotate(-45deg) scale(0); transform-origin: 0 100%; transition: transform .25s var(--vb-ease); }
+.vb-range[data-vb-variant="bubble"] .vb-range-value > span { transform: rotate(45deg); }
+.vb-range[data-vb-variant="bubble"]:is(.vb-is-moving, :focus-within) .vb-range-value { transform: translateY(0) rotate(-45deg) scale(1); }
+/* ticks: a mark for every step (data-vb-ticks="10" sets how many), the value written on the right */
+.vb-range[data-vb-variant="ticks"] { padding-bottom: 1.1em; }
+.vb-range[data-vb-variant="ticks"]::after { content: ""; position: absolute; left: calc(var(--vb-thumb) / 2); right: calc(var(--vb-thumb) / 2); bottom: .35em; height: .45em; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--vb-muted) 0 1px, transparent 1px calc(100% / var(--vb-ticks, 10))); opacity: .55; border-right: 1px solid var(--vb-muted); }
+/* ring: slim track, hollow thumb */
+.vb-range[data-vb-variant="ring"] { --vb-track: 2px; --vb-thumb: 1.3em; }
+.vb-range[data-vb-variant="ring"] input[type="range"]::-webkit-slider-thumb { background: var(--vb-surface); border: 3px solid var(--vb-c); box-shadow: none; }
+.vb-range[data-vb-variant="ring"] input[type="range"]::-moz-range-thumb { background: var(--vb-surface); border: 3px solid var(--vb-c); box-shadow: none; }
+.vb-range[data-vb-variant="ring"] input[type="range"]:active::-webkit-slider-thumb { background: var(--vb-c); }
+
+/* ==========================================================================
+   Rating -- <div class="vb-rating vb-warning" data-vb-value="3" data-vb-max="5" data-vb-name="score"></div>
+   data-vb-variant : stars (default) | hearts | circles | bars       data-vb-readonly
+   ========================================================================== */
+.vb-rating { display: inline-flex; align-items: center; gap: .15em; font-size: 1.35rem; color: var(--vb-border); vertical-align: middle; }
+.vb-rating-item { position: relative; display: grid; place-items: center; width: 1.2em; height: 1.2em; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; transition: color .15s, transform .25s var(--vb-bounce); }
+.vb-rating-item > svg { width: 1em; height: 1em; fill: currentColor; stroke: currentColor; stroke-width: 1; }
+.vb-rating-item.vb-is-on { color: var(--vb-c); }
+.vb-rating-item.vb-is-hot { color: color-mix(in srgb, var(--vb-c) 70%, var(--vb-surface)); transform: scale(1.15); }
+.vb-rating-item.vb-is-pop { animation: vb-rate-pop .4s var(--vb-bounce); }
+@keyframes vb-rate-pop { 40% { transform: scale(1.45) rotate(-12deg); } }
+.vb-rating-item:focus-visible { outline: 2px solid color-mix(in srgb, var(--vb-c) 55%, transparent); outline-offset: 1px; border-radius: 4px; }
+.vb-rating[data-vb-readonly] .vb-rating-item { cursor: default; transform: none; }
+.vb-rating[data-vb-variant="circles"] .vb-rating-item::before, .vb-rating[data-vb-variant="bars"] .vb-rating-item::before { content: ""; width: .7em; height: .7em; border-radius: 50%; background: currentColor; }
+.vb-rating[data-vb-variant="bars"] { gap: .2em; }
+.vb-rating[data-vb-variant="bars"] .vb-rating-item { width: 1.1em; }
+.vb-rating[data-vb-variant="bars"] .vb-rating-item::before { width: 100%; height: .45em; border-radius: 2px; }
+.vb-rating-count { margin-left: .4em; font-size: .7em; font-weight: 600; color: var(--vb-muted); }
+
+/* ==========================================================================
+   Popover -- <button data-vb-toggle="popover" data-vb-title="Title" data-vb-content="Text">
+   (or data-vb-target="#template-id" for rich content)
+   data-vb-placement : top (default) | bottom | left | right
+   data-vb-variant   : fade (default) | scale | flip | slide
+   ========================================================================== */
+.vb-popover { position: fixed; z-index: var(--vb-z-tooltip, 1080); max-width: 18rem; min-width: 10rem; font-size: .9rem; color: var(--vb-text); background: var(--vb-surface); border: 1px solid var(--vb-border); border-radius: var(--vb-radius); box-shadow: var(--vb-shadow);
+  opacity: 0; visibility: hidden; transform-origin: var(--vb-po, 50% 100%); transition: opacity .2s, transform .3s var(--vb-ease), visibility 0s .3s; }
+.vb-popover.vb-is-open { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.vb-popover-title { padding: .6em .9em; font-weight: 700; border-bottom: 1px solid var(--vb-border); border-radius: var(--vb-radius) var(--vb-radius) 0 0; background: var(--vb-surface-2); }
+.vb-popover-body { padding: .7em .9em; line-height: 1.45; }
+.vb-popover::after { content: ""; position: absolute; width: .7em; height: .7em; background: inherit; border: inherit; border-width: 0 1px 1px 0; }
+.vb-popover[data-vb-placement="top"]::after { left: calc(var(--vb-ax, 50%) - .35em); top: 100%; margin-top: -.34em; transform: rotate(45deg); }
+.vb-popover[data-vb-placement="bottom"]::after { left: calc(var(--vb-ax, 50%) - .35em); bottom: 100%; margin-bottom: -.34em; transform: rotate(-135deg); background: var(--vb-surface-2); }
+.vb-popover[data-vb-placement="left"]::after { top: calc(var(--vb-ay, 50%) - .35em); left: 100%; margin-left: -.34em; transform: rotate(-45deg); }
+.vb-popover[data-vb-placement="right"]::after { top: calc(var(--vb-ay, 50%) - .35em); right: 100%; margin-right: -.34em; transform: rotate(135deg); }
+.vb-popover[data-vb-variant="scale"]:not(.vb-is-open) { transform: scale(.6); }
+.vb-popover[data-vb-variant="flip"] { transform-style: preserve-3d; }
+.vb-popover[data-vb-variant="flip"]:not(.vb-is-open) { transform: perspective(600px) rotateX(-70deg); }
+.vb-popover[data-vb-variant="slide"][data-vb-placement="top"]:not(.vb-is-open) { transform: translateY(.8em); }
+.vb-popover[data-vb-variant="slide"][data-vb-placement="bottom"]:not(.vb-is-open) { transform: translateY(-.8em); }
+.vb-popover[data-vb-variant="slide"][data-vb-placement="left"]:not(.vb-is-open) { transform: translateX(.8em); }
+.vb-popover[data-vb-variant="slide"][data-vb-placement="right"]:not(.vb-is-open) { transform: translateX(-.8em); }
+
+/* ==========================================================================
+   Skeleton placeholders -- <div class="vb-skeleton" data-vb-variant="wave">
+     <span class="vb-skeleton-circle"></span><span class="vb-skeleton-line"></span><span class="vb-skeleton-line vb-w-60"></span></div>
+   data-vb-variant : glow (default) | wave | pulse | shimmer
+   ========================================================================== */
+.vb-skeleton { --vb-sk: color-mix(in srgb, var(--vb-text) 10%, transparent); display: grid; gap: .6em; }
+.vb-skeleton-line, .vb-skeleton-circle, .vb-skeleton-block { display: block; background: var(--vb-sk); border-radius: .35em; }
+.vb-skeleton-line { height: .85em; width: 100%; }
+.vb-skeleton-line.vb-w-75 { width: 75%; } .vb-skeleton-line.vb-w-60 { width: 60%; } .vb-skeleton-line.vb-w-40 { width: 40%; }
+.vb-skeleton-circle { width: 3em; height: 3em; border-radius: 50%; }
+.vb-skeleton-block { height: 8em; border-radius: var(--vb-radius); }
+.vb-skeleton:is(:not([data-vb-variant]), [data-vb-variant="glow"]) > * { animation: vb-sk-glow 1.6s ease-in-out infinite; }
+@keyframes vb-sk-glow { 50% { opacity: .45; } }
+.vb-skeleton[data-vb-variant="pulse"] > * { animation: vb-sk-pulse 1.2s ease-in-out infinite; }
+@keyframes vb-sk-pulse { 50% { transform: scaleX(.97); opacity: .6; } }
+.vb-skeleton:is([data-vb-variant="wave"], [data-vb-variant="shimmer"]) > * { position: relative; overflow: hidden; overflow: clip; }
+.vb-skeleton:is([data-vb-variant="wave"], [data-vb-variant="shimmer"]) > *::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); animation: vb-slide 1.5s linear infinite; --vb-from: translateX(-100%); --vb-to: translateX(100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--vb-surface) 70%, transparent), transparent); }
+.vb-skeleton[data-vb-variant="shimmer"] > *::after { background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--vb-c) 22%, transparent) 50%, transparent 70%); animation-duration: 1.1s; }
+
+/* ==========================================================================
+   Collapse -- <button data-vb-toggle="collapse" data-vb-target="#more">More</button>  <div class="vb-collapse" id="more">...</div>
+   ========================================================================== */
+.vb-collapse { overflow: hidden; overflow: clip; transition: height .35s var(--vb-ease); }
+.vb-collapse:not(.vb-is-open) { height: 0; }
+.vb-collapse.vb-is-open:not(.vb-is-moving) { height: auto; }
+.vb-collapse[hidden] { display: block; }
+
+/* ==========================================================================
+   Chips input -- <div class="vb-chips vb-primary" data-vb-name="tags" data-vb-value="EV,SUV"><input class="vb-chips-input" placeholder="Add a tag"></div>
+   Enter or comma adds a chip, Backspace on an empty box removes the last one; a hidden input keeps "a,b,c".
+   data-vb-variant : soft (default) | filled | outline  (the chip look)
+   ========================================================================== */
+.vb-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .1em; min-height: 3em; padding: .35em .5em .1em; border: 1.5px solid var(--vb-border); border-radius: var(--vb-radius); background: var(--vb-surface); cursor: text; transition: border-color .25s, box-shadow .25s; }
+.vb-chips:focus-within { border-color: var(--vb-c); box-shadow: 0 0 0 .2em color-mix(in srgb, var(--vb-c) 18%, transparent); }
+.vb-chips > .vb-chip { margin: 0 .3em .25em 0; animation: vb-in .25s var(--vb-bounce); --vb-in: scale(.4); }
+.vb-chips-input { flex: 1 1 6em; min-width: 6em; margin: 0 0 .25em; padding: .35em .2em; border: 0; outline: 0; background: transparent; font: inherit; color: var(--vb-text); }
+.vb-chips > .vb-chip.vb-is-doomed { outline: 2px solid var(--vb-danger); }
+
+/* ==========================================================================
+   Drop zone -- <label class="vb-dropzone vb-primary"><input type="file" multiple> Drop files here or <u>browse</u></label>
+   data-vb-variant : dashed (default) | solid | compact
+   ========================================================================== */
+.vb-dropzone { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4em; min-height: 9em; padding: 1.2em; text-align: center; color: var(--vb-muted);
+  border: 2px dashed var(--vb-border); border-radius: var(--vb-radius); background: var(--vb-surface); cursor: pointer; transition: border-color .25s, background-color .25s, color .25s, transform .25s var(--vb-ease); }
+.vb-dropzone > input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.vb-dropzone:hover, .vb-dropzone:focus-within { border-color: var(--vb-c); color: var(--vb-text); }
+.vb-dropzone.vb-is-over { border-color: var(--vb-c); background: color-mix(in srgb, var(--vb-c) 8%, var(--vb-surface)); color: var(--vb-c); transform: scale(1.015); }
+.vb-dropzone-icon { font-size: 2em; color: var(--vb-c); transition: transform .3s var(--vb-bounce); }
+.vb-dropzone.vb-is-over .vb-dropzone-icon { transform: translateY(-.25em) scale(1.1); }
+.vb-dropzone[data-vb-variant="solid"] { border-style: solid; background: var(--vb-surface-2); }
+.vb-dropzone[data-vb-variant="compact"] { flex-direction: row; min-height: 0; padding: .7em 1em; }
+.vb-dropzone[data-vb-variant="compact"] .vb-dropzone-icon { font-size: 1.3em; }
+.vb-dropzone-list { list-style: none; margin: .6em 0 0; padding: 0; display: grid; gap: .35em; }
+.vb-dropzone-file { display: flex; align-items: center; gap: .6em; padding: .45em .7em; border: 1px solid var(--vb-border); border-radius: var(--vb-radius-sm); background: var(--vb-surface); font-size: .9em; animation: vb-in .25s var(--vb-ease); --vb-in: scale(.4); }
+.vb-dropzone-file > .vb-i { color: var(--vb-c); }
+.vb-dropzone-file > span { flex: 1; min-width: 0; overflow: hidden; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
+.vb-dropzone-file > small { color: var(--vb-muted); font-variant-numeric: tabular-nums; }
+
+/* ==========================================================================
+   Floating action button with a speed dial
+   <div class="vb-fab vb-primary" data-vb-variant="up"><button class="vb-fab-btn" aria-label="Actions"></button>
+     <div class="vb-fab-actions"><a class="vb-fab-action" href="#" data-vb-tooltip="Share" data-vb-tooltip-placement="left">...icon...</a>...</div></div>
+   data-vb-variant : up (default) | left | radial        data-vb-fixed  -> pinned to the bottom-right corner
+   ========================================================================== */
+.vb-fab { position: relative; display: inline-flex; flex-direction: column-reverse; align-items: center; gap: .6em; z-index: 20; font-size: 1rem; }
+.vb-fab[data-vb-fixed] { position: fixed; right: 1.5rem; bottom: 1.5rem; }
+.vb-fab-btn { position: relative; display: grid; place-items: center; width: 3.5em; height: 3.5em; margin: 0; padding: 0; border: 0; border-radius: 50%; color: var(--vb-on); background: var(--vb-c); cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .17), 0 6px 18px rgba(0, 0, 0, .12); transition: transform .3s var(--vb-ease), box-shadow .3s; }
+.vb-fab-btn:hover { box-shadow: 0 7px 16px rgba(0, 0, 0, .2), 0 10px 24px rgba(0, 0, 0, .14); }
+.vb-fab-btn::before, .vb-fab-btn::after { content: ""; position: absolute; width: 1.1em; height: 2px; border-radius: 1px; background: currentColor; transition: transform .35s var(--vb-ease); }
+.vb-fab-btn::after { transform: rotate(90deg); }
+.vb-fab.vb-is-open .vb-fab-btn::before { transform: rotate(135deg); }
+.vb-fab.vb-is-open .vb-fab-btn::after { transform: rotate(225deg); }
+.vb-fab-actions { display: flex; flex-direction: column-reverse; align-items: center; gap: .6em; pointer-events: none; }
+.vb-fab-action { display: grid; place-items: center; width: 2.6em; height: 2.6em; border-radius: 50%; color: var(--vb-c); background: var(--vb-surface); text-decoration: none; box-shadow: 0 1px 4px rgba(0, 0, 0, .18);
+  opacity: 0; transform: translateY(1em) scale(.4); transition: transform .3s var(--vb-bounce), opacity .2s, background-color .2s, color .2s; transition-delay: calc(var(--vb-i, 0) * 40ms); }
+.vb-fab-action:hover { background: var(--vb-c); color: var(--vb-on); }
+.vb-fab.vb-is-open .vb-fab-actions { pointer-events: auto; }
+.vb-fab.vb-is-open .vb-fab-action { opacity: 1; transform: none; }
+.vb-fab[data-vb-variant="left"], .vb-fab[data-vb-variant="left"] .vb-fab-actions { flex-direction: row-reverse; }
+.vb-fab[data-vb-variant="left"] .vb-fab-action { transform: translateX(1em) scale(.4); }
+.vb-fab[data-vb-variant="radial"] { display: inline-grid; place-items: center; }
+.vb-fab[data-vb-variant="radial"] > * { grid-area: 1 / 1; }
+.vb-fab[data-vb-variant="radial"] .vb-fab-actions { display: grid; place-items: center; }
+.vb-fab[data-vb-variant="radial"] .vb-fab-action { grid-area: 1 / 1; transform: scale(.3); }
+.vb-fab[data-vb-variant="radial"].vb-is-open .vb-fab-action { transform: rotate(calc(-90deg - var(--vb-i, 0) * 45deg)) translateX(4.6em) rotate(calc(90deg + var(--vb-i, 0) * 45deg)); }
+
+/* ==========================================================================
+   Autocomplete -- on a field: <span class="vb-field" data-vb-autocomplete="Sedan,SUV,Van"> (or the input's list="datalist-id")
+   ========================================================================== */
+.vb-ac-panel { position: absolute; z-index: var(--vb-z-dropdown, 1000); left: 0; right: 0; top: calc(100% + .3em); margin: 0; padding: .3em; list-style: none; max-height: 15em; overflow: auto;
+  background: var(--vb-surface); border: 1px solid var(--vb-border); border-radius: var(--vb-radius); box-shadow: var(--vb-shadow); opacity: 0; visibility: hidden; transform: translateY(-.4em); transition: opacity .2s, transform .25s var(--vb-ease), visibility 0s .25s; }
+.vb-field.vb-is-suggesting .vb-ac-panel { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.vb-ac-item { padding: .55em .8em; border-radius: var(--vb-radius-sm); cursor: pointer; }
+.vb-ac-item:hover, .vb-ac-item.vb-is-focus { background: color-mix(in srgb, var(--vb-c) 10%, transparent); }
+.vb-ac-item mark { padding: 0; color: var(--vb-c); font-weight: 700; background: none; }
+.vb-ac-empty { padding: .55em .8em; color: var(--vb-muted); font-style: italic; }
+
+/* ==========================================================================
+   Lightbox -- <div data-vb-lightbox="zoom"><a href="big.jpg"><img src="small.jpg" alt="Caption"></a>...</div>
+   data-vb-lightbox : zoom (default: grows out of the thumbnail) | fade
+   ========================================================================== */
+.vb-lb { position: fixed; z-index: var(--vb-z-modal, 1050); inset: 0; display: grid; place-items: center; background: rgba(8, 12, 20, .9); opacity: 0; transition: opacity .3s; }
+.vb-lb.vb-is-open { opacity: 1; }
+.vb-lb-img { max-width: min(92vw, 1400px); max-height: 82vh; border-radius: .3em; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); transition: transform .4s var(--vb-ease), opacity .3s; cursor: zoom-in; }
+.vb-lb.vb-is-zoomed .vb-lb-img { transform: scale(1.8); cursor: zoom-out; }
+.vb-lb-cap { position: absolute; left: 0; right: 0; bottom: 1.2rem; text-align: center; color: #e2e8f0; font-size: .95rem; }
+.vb-lb-btn { position: absolute; display: grid; place-items: center; width: 2.8rem; height: 2.8rem; margin: 0; padding: 0; border: 0; border-radius: 50%; color: #fff; background: rgba(255, 255, 255, .12); cursor: pointer; transition: background-color .2s; }
+.vb-lb-btn:hover { background: rgba(255, 255, 255, .25); }
+.vb-lb-btn > svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vb-lb-close { top: 1rem; right: 1rem; }
+.vb-lb-prev { left: 1rem; top: 50%; margin-top: -1.4rem; }
+.vb-lb-next { right: 1rem; top: 50%; margin-top: -1.4rem; }
+.vb-lb-count { position: absolute; top: 1.4rem; left: 1.4rem; color: #cbd5e1; font-size: .85rem; font-variant-numeric: tabular-nums; }
+[data-vb-lightbox] img { cursor: zoom-in; }
+
+/* ==========================================================================
+   Elevation, hover and mask utilities
+   .vb-shadow-0 ... .vb-shadow-5      .vb-hover-shadow  .vb-hover-lift  .vb-hover-zoom (scales the image inside)
+   .vb-hover-overlay + <span class="vb-mask"> (tinted with the current colour; .vb-mask-strong / .vb-mask-light)
+   .vb-gradient  (current colour -> accent)
+   ========================================================================== */
+.vb-shadow-0 { box-shadow: none !important; }
+.vb-shadow-1 { box-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 1px 3px rgba(0, 0, 0, .08); }
+.vb-shadow-2 { box-shadow: 0 1px 4px rgba(0, 0, 0, .14), 0 3px 9px rgba(0, 0, 0, .1); }
+.vb-shadow-3 { box-shadow: 0 6px 14px -2px rgba(0, 0, 0, .18), 0 4px 18px rgba(0, 0, 0, .12); }
+.vb-shadow-4 { box-shadow: 0 14px 28px -6px rgba(0, 0, 0, .25), 0 10px 22px rgba(0, 0, 0, .12); }
+.vb-shadow-5 { box-shadow: 0 26px 50px -12px rgba(0, 0, 0, .35), 0 16px 32px rgba(0, 0, 0, .14); }
+.vb-hover-shadow, .vb-hover-lift { transition: box-shadow .3s, transform .3s var(--vb-ease); }
+.vb-hover-shadow:hover { box-shadow: 0 14px 28px -6px rgba(0, 0, 0, .25), 0 10px 22px rgba(0, 0, 0, .12); }
+.vb-hover-lift:hover { transform: translateY(-.35em); box-shadow: 0 14px 28px -8px rgba(0, 0, 0, .3); }
+.vb-hover-zoom { overflow: hidden; overflow: clip; }
+.vb-hover-zoom img, .vb-hover-zoom > .vb-hover-zoom-target { display: block; transition: transform .6s var(--vb-ease); }
+.vb-hover-zoom:hover img, .vb-hover-zoom:hover > .vb-hover-zoom-target { transform: scale(1.1); }
+.vb-hover-overlay { position: relative; overflow: hidden; overflow: clip; }
+.vb-mask { position: absolute; inset: 0; display: grid; place-items: center; color: var(--vb-on); background: color-mix(in srgb, var(--vb-c) 45%, transparent); }
+.vb-mask.vb-mask-light { background: color-mix(in srgb, var(--vb-c) 20%, transparent); }
+.vb-mask.vb-mask-strong { background: color-mix(in srgb, var(--vb-c) 75%, transparent); }
+.vb-hover-overlay > .vb-mask { opacity: 0; transition: opacity .35s; }
+.vb-hover-overlay:hover > .vb-mask, .vb-hover-overlay:focus-within > .vb-mask { opacity: 1; }
+.vb-gradient { color: var(--vb-on); background: linear-gradient(135deg, var(--vb-c), color-mix(in srgb, var(--vb-c) 40%, var(--vb-accent))); }
+
+/* ==========================================================================
+   Motion -- one-shot / looping animations on any element
+   <div data-vb-motion="fade-in-up" data-vb-motion-on="scroll">   (on: scroll (default) | load | hover | click)
+   data-vb-motion-loop  repeats forever;  style="--vb-motion-delay:.2s; --vb-motion-time:1s"
+   attention: bounce flash pulse rubber shake-x shake-y swing tada wobble jello heartbeat spin
+   in:        fade-in fade-in-up fade-in-down fade-in-left fade-in-right zoom-in zoom-in-up slide-in-up slide-in-down
+              slide-in-left slide-in-right flip-in-x flip-in-y rotate-in speed-in roll-in back-in-up drop-in
+   out:       fade-out fade-out-down zoom-out slide-out-up slide-out-down flip-out-x hinge
+   ========================================================================== */
+[data-vb-motion].vb-motion-wait { opacity: 0; }
+[data-vb-motion].vb-motion-go { animation-duration: var(--vb-motion-time, .8s); animation-delay: var(--vb-motion-delay, 0s); animation-fill-mode: both; animation-timing-function: var(--vb-ease); }
+[data-vb-motion][data-vb-motion-loop].vb-motion-go { animation-iteration-count: infinite; }
+[data-vb-motion="bounce"].vb-motion-go { animation-name: vb-m-bounce; transform-origin: 50% 100%; animation-timing-function: ease-out; }
+[data-vb-motion="flash"].vb-motion-go { animation-name: vb-m-flash; }
+[data-vb-motion="pulse"].vb-motion-go { animation-name: vb-beat; animation-timing-function: ease-in-out; }
+[data-vb-motion="rubber"].vb-motion-go { animation-name: vb-m-rubber; }
+[data-vb-motion="shake-x"].vb-motion-go { animation-name: vb-shake; }
+[data-vb-motion="shake-y"].vb-motion-go { animation-name: vb-shake; --vb-sx: 0px; --vb-sy: .45em; }
+[data-vb-motion="swing"].vb-motion-go { animation-name: vb-m-swing; transform-origin: 50% 0; }
+[data-vb-motion="tada"].vb-motion-go { animation-name: vb-m-tada; }
+[data-vb-motion="wobble"].vb-motion-go { animation-name: vb-m-wobble; }
+[data-vb-motion="jello"].vb-motion-go { animation-name: vb-m-jello; }
+[data-vb-motion="heartbeat"].vb-motion-go { animation-name: vb-m-heartbeat; animation-timing-function: ease-in-out; }
+[data-vb-motion="spin"].vb-motion-go { animation-name: vb-spin; animation-timing-function: linear; }
+@keyframes vb-m-bounce { 0%, 22%, 55%, 80%, 100% { transform: none; } 40% { transform: translateY(-1.6em) scaleY(1.08); } 68% { transform: translateY(-.7em) scaleY(1.04); } 88% { transform: translateY(-.2em); } }
+@keyframes vb-m-flash { 0%, 50%, 100% { opacity: 1; } 25%, 75% { opacity: 0; } }
+@keyframes vb-m-rubber { 30% { transform: scale(1.22, .8); } 42% { transform: scale(.8, 1.2); } 55% { transform: scale(1.12, .9); } 68% { transform: scale(.96, 1.04); } 80% { transform: scale(1.03, .98); } }
+@keyframes vb-m-swing { 20% { transform: rotate(14deg); } 40% { transform: rotate(-9deg); } 60% { transform: rotate(5deg); } 80% { transform: rotate(-3deg); } }
+@keyframes vb-m-tada { 12%, 22% { transform: scale(.92) rotate(-4deg); } 32%, 52%, 72% { transform: scale(1.08) rotate(4deg); } 42%, 62%, 82% { transform: scale(1.08) rotate(-4deg); } }
+@keyframes vb-m-wobble { 18% { transform: translateX(-22%) rotate(-6deg); } 34% { transform: translateX(16%) rotate(4deg); } 50% { transform: translateX(-12%) rotate(-3deg); } 66% { transform: translateX(7%) rotate(2deg); } 82% { transform: translateX(-3%) rotate(-1deg); } }
+@keyframes vb-m-jello { 20% { transform: skew(-11deg, -11deg); } 35% { transform: skew(7deg, 7deg); } 50% { transform: skew(-4deg, -4deg); } 65% { transform: skew(2deg, 2deg); } 80% { transform: skew(-1deg, -1deg); } }
+@keyframes vb-m-heartbeat { 14%, 42% { transform: scale(1.2); } 28%, 70% { transform: scale(1); } }
+[data-vb-motion="fade-in"].vb-motion-go { animation-name: vb-in; }
+[data-vb-motion="fade-in-up"].vb-motion-go { animation-name: vb-in; --vb-in: translateY(2em); }
+[data-vb-motion="fade-in-down"].vb-motion-go { animation-name: vb-in; --vb-in: translateY(-2em); }
+[data-vb-motion="fade-in-left"].vb-motion-go { animation-name: vb-in; --vb-in: translateX(-2em); }
+[data-vb-motion="fade-in-right"].vb-motion-go { animation-name: vb-in; --vb-in: translateX(2em); }
+[data-vb-motion="zoom-in"].vb-motion-go { animation-name: vb-in; --vb-in: scale(.4); }
+[data-vb-motion="zoom-in-up"].vb-motion-go { animation-name: vb-in; --vb-in: translateY(3em) scale(.5); }
+[data-vb-motion="slide-in-up"].vb-motion-go { animation-name: vb-in; --vb-in-o: 1; --vb-in: translateY(100%); }
+[data-vb-motion="slide-in-down"].vb-motion-go { animation-name: vb-in; --vb-in-o: 1; --vb-in: translateY(-100%); }
+[data-vb-motion="slide-in-left"].vb-motion-go { animation-name: vb-in; --vb-in-o: 1; --vb-in: translateX(-100%); }
+[data-vb-motion="slide-in-right"].vb-motion-go { animation-name: vb-in; --vb-in-o: 1; --vb-in: translateX(100%); }
+[data-vb-motion="flip-in-x"].vb-motion-go { animation-name: vb-m-flip-in; --vb-in: perspective(500px) rotateX(85deg); }
+[data-vb-motion="flip-in-y"].vb-motion-go { animation-name: vb-m-flip-in; --vb-in: perspective(500px) rotateY(85deg); }
+[data-vb-motion="rotate-in"].vb-motion-go { animation-name: vb-in; --vb-in: rotate(-160deg) scale(.6); }
+[data-vb-motion="speed-in"].vb-motion-go { animation-name: vb-m-speed-in; animation-timing-function: ease-out; }
+[data-vb-motion="roll-in"].vb-motion-go { animation-name: vb-in; --vb-in: translateX(-90%) rotate(-100deg); }
+[data-vb-motion="back-in-up"].vb-motion-go { animation-name: vb-m-back-in; }
+[data-vb-motion="drop-in"].vb-motion-go { animation-name: vb-m-drop-in; animation-timing-function: linear; }
+@keyframes vb-m-flip-in { 0% { opacity: 0; transform: var(--vb-in); } 45% { transform: perspective(500px) rotateX(-12deg); } 75% { opacity: 1; transform: perspective(500px) rotateX(6deg); } }
+@keyframes vb-m-speed-in { 0% { opacity: 0; transform: translateX(70%) skewX(-28deg); } 60% { opacity: 1; transform: skewX(14deg); } 80% { transform: skewX(-4deg); } }
+@keyframes vb-m-back-in { 0% { opacity: .5; transform: translateY(80vh) scale(.6); } 75% { transform: translateY(0) scale(.6); } 100% { transform: none; } }
+@keyframes vb-m-drop-in { 0% { opacity: 0; transform: translateY(-120%); animation-timing-function: ease-in; } 55% { opacity: 1; transform: none; animation-timing-function: ease-out; } 72% { transform: translateY(-18%); animation-timing-function: ease-in; } 86% { transform: none; } 94% { transform: translateY(-4%); } }
+[data-vb-motion="fade-out"].vb-motion-go { animation-name: vb-out; }
+[data-vb-motion="fade-out-down"].vb-motion-go { animation-name: vb-out; --vb-out: translateY(2em); }
+[data-vb-motion="zoom-out"].vb-motion-go { animation-name: vb-out; --vb-out: scale(.4); }
+[data-vb-motion="slide-out-up"].vb-motion-go { animation-name: vb-m-slide-out; --vb-out: translateY(-100%); }
+[data-vb-motion="slide-out-down"].vb-motion-go { animation-name: vb-m-slide-out; --vb-out: translateY(100%); }
+[data-vb-motion="flip-out-x"].vb-motion-go { animation-name: vb-out; --vb-out: perspective(500px) rotateX(90deg); }
+[data-vb-motion="hinge"].vb-motion-go { animation-name: vb-m-hinge; transform-origin: 0 0; animation-duration: var(--vb-motion-time, 1.8s); animation-timing-function: ease-in-out; }
+@keyframes vb-m-slide-out { to { visibility: hidden; transform: var(--vb-out); } }
+@keyframes vb-m-hinge { 20%, 60% { transform: rotate(78deg); } 40%, 80% { opacity: 1; transform: rotate(62deg); } 100% { opacity: 0; transform: translateY(60vh) rotate(78deg); } }
+@media (prefers-reduced-motion: reduce) { [data-vb-motion].vb-motion-go { animation-duration: .01s !important; animation-iteration-count: 1 !important; } [data-vb-motion].vb-motion-wait { opacity: 1; } }

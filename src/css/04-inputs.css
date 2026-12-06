@@ -1,0 +1,197 @@
+/* ==========================================================================
+   Inputs -- floating-label fields
+   <span class="vb-field vb-primary" data-vb-variant="line-slide">
+     <input class="vb-field-input" id="f1" type="text">
+     <label class="vb-field-label" for="f1"><span class="vb-field-text">Name</span></label>
+   </span>
+   data-vb-variant : outline (default) | filled | underline | line-slide | rise-fill | panel-aside |
+                     lines-part | frame-draw | brackets | wave | flap | glow | frame-thin | spotlight |
+                     pencil | bar-shrink | skew-panel | tag
+   The JS keeps .vb-is-filled in sync with the value (label stays up), wraps a
+   bare label text in .vb-field-text and links label/input ids when missing.
+   States: .vb-is-valid / .vb-is-invalid on .vb-field, help text in .vb-field-help
+   ========================================================================== */
+.vb-field {
+  --vb-fbd: var(--vb-border);
+  --vb-fbg: var(--vb-surface);
+  position: relative; z-index: 0; display: block; width: 100%; margin: 0;
+  font-size: 1rem; color: var(--vb-text); text-align: left;
+}
+.vb-field.vb-is-invalid { --vb-c: var(--vb-danger); --vb-fbd: color-mix(in srgb, var(--vb-danger) 60%, var(--vb-border)); }
+.vb-field.vb-is-valid { --vb-c: var(--vb-success); --vb-fbd: color-mix(in srgb, var(--vb-success) 60%, var(--vb-border)); }
+.vb-field-input {
+  position: relative; z-index: 1; display: block; width: 100%; margin: 0;
+  padding: 1.4em .9em .55em; font: inherit; line-height: 1.4; color: var(--vb-text);
+  background: transparent; border: 0; border-radius: 0; outline: 0; box-shadow: none;
+  -webkit-appearance: none; appearance: none; transition: color .3s, background-color .3s, border-color .3s, box-shadow .3s, transform .4s var(--vb-ease), opacity .3s;
+}
+textarea.vb-field-input { min-height: 7em; resize: vertical; }
+.vb-field-input::placeholder { color: var(--vb-muted); opacity: .7; }
+.vb-field-label { position: absolute; z-index: 2; inset: 0; margin: 0; padding: 0; pointer-events: none; color: var(--vb-muted); font-weight: 500; user-select: none; }
+.vb-field-text { position: absolute; left: .9em; top: 1.4em; line-height: 1.4; max-width: calc(100% - 1.8em); overflow: hidden; overflow: clip; text-overflow: ellipsis; white-space: nowrap; transform-origin: 0 0; transition: top .3s var(--vb-ease), left .3s var(--vb-ease), transform .3s var(--vb-ease), color .3s, background-color .3s, opacity .3s, letter-spacing .3s, padding .3s; }
+.vb-field::before, .vb-field::after { pointer-events: none; }
+.vb-field-help { display: block; margin-top: .35em; font-size: .82em; color: var(--vb-muted); }
+.vb-field.vb-is-invalid .vb-field-help, .vb-field.vb-is-valid .vb-field-help { color: var(--vb-c); }
+.vb-field:focus-within .vb-field-text { color: var(--vb-c); }
+
+/* raised = focused, filled, or showing a placeholder */
+/* --- outline (default): bordered box, label rides on the top edge ------ */
+.vb-field:is(:not([data-vb-variant]), [data-vb-variant="outline"], [data-vb-variant=""]) .vb-field-input { padding: .95em .9em; border: 1.5px solid var(--vb-fbd); border-radius: var(--vb-radius); background: var(--vb-fbg); }
+.vb-field:is(:not([data-vb-variant]), [data-vb-variant="outline"], [data-vb-variant=""]) .vb-field-text { top: .95em; left: .7em; padding: 0 .25em; }
+.vb-field:is(:not([data-vb-variant]), [data-vb-variant="outline"], [data-vb-variant=""]):is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: 0; transform: translateY(-50%) scale(.8); background: var(--vb-fbg); }
+.vb-field:is(:not([data-vb-variant]), [data-vb-variant="outline"], [data-vb-variant=""]):focus-within .vb-field-input { border-color: var(--vb-c); box-shadow: 0 0 0 .2em color-mix(in srgb, var(--vb-c) 18%, transparent); }
+
+/* --- filled: material filled, underline grows from the centre ---------- */
+.vb-field[data-vb-variant="filled"] .vb-field-input { background: color-mix(in srgb, var(--vb-c) 5%, var(--vb-surface-2)); border-bottom: 1.5px solid var(--vb-fbd); border-radius: var(--vb-radius-sm) var(--vb-radius-sm) 0 0; }
+.vb-field[data-vb-variant="filled"]::after { content: ""; position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 2px; background: var(--vb-c); transform: scaleX(0); transition: transform .35s var(--vb-ease); }
+.vb-field[data-vb-variant="filled"]:focus-within::after { transform: scaleX(1); }
+.vb-field[data-vb-variant="filled"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: .4em; transform: scale(.75); }
+
+/* --- underline: minimal line ------------------------------------------- */
+.vb-field[data-vb-variant="underline"] .vb-field-input { padding-left: 0; padding-right: 0; border-bottom: 1.5px solid var(--vb-fbd); }
+.vb-field[data-vb-variant="underline"] .vb-field-text { left: 0; }
+.vb-field[data-vb-variant="underline"]::after { content: ""; position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 2px; background: var(--vb-c); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--vb-ease); }
+.vb-field[data-vb-variant="underline"]:focus-within::after { transform: scaleX(1); }
+.vb-field[data-vb-variant="underline"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: .2em; transform: scale(.78); }
+
+/* --- line-slide: a heavy coloured line slides over the grey one ------------- */
+.vb-field[data-vb-variant="line-slide"] { overflow: hidden; overflow: clip; }
+.vb-field[data-vb-variant="line-slide"] .vb-field-input { padding-left: .1em; padding-right: .1em; }
+.vb-field[data-vb-variant="line-slide"] .vb-field-label::before, .vb-field[data-vb-variant="line-slide"] .vb-field-label::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--vb-fbd); }
+.vb-field[data-vb-variant="line-slide"] .vb-field-label::after { background: var(--vb-c); transform: translateX(-100.5%); transition: transform .35s var(--vb-ease); }
+.vb-field[data-vb-variant="line-slide"]:is(:focus-within, .vb-is-filled) .vb-field-label::after { transform: translateX(0); }
+.vb-field[data-vb-variant="line-slide"] .vb-field-text { left: .1em; }
+.vb-field[data-vb-variant="line-slide"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: .15em; transform: scale(.72); text-transform: uppercase; letter-spacing: .12em; }
+
+/* --- rise-fill: label jumps up, the colour rises to fill the field ---------- */
+.vb-field[data-vb-variant="rise-fill"] { margin-top: 1.2em; }
+.vb-field[data-vb-variant="rise-fill"] .vb-field-input { padding: .95em .9em; }
+.vb-field[data-vb-variant="rise-fill"] .vb-field-label::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 100%; background: var(--vb-c); border-radius: var(--vb-radius-sm); transform: scaleY(.04); transform-origin: bottom; transition: transform .35s var(--vb-ease); }
+.vb-field[data-vb-variant="rise-fill"] .vb-field-label { z-index: 0; }
+.vb-field[data-vb-variant="rise-fill"] .vb-field-label::before { background: var(--vb-fbd); }
+.vb-field[data-vb-variant="rise-fill"] .vb-field-text { top: .95em; }
+.vb-field[data-vb-variant="rise-fill"]:is(:focus-within, .vb-is-filled) .vb-field-label::before { transform: scaleY(1); background: var(--vb-c); }
+.vb-field[data-vb-variant="rise-fill"]:is(:focus-within, .vb-is-filled) .vb-field-input { color: var(--vb-on); }
+.vb-field[data-vb-variant="rise-fill"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: -1.35em; transform: scale(.8); left: .2em; }
+
+/* --- panel-aside: the label panel slides aside to let the input in ----------- */
+.vb-field[data-vb-variant="panel-aside"] { overflow: hidden; overflow: clip; background: var(--vb-surface-2); border-radius: var(--vb-radius-sm); }
+.vb-field[data-vb-variant="panel-aside"] .vb-field-input { width: 62%; padding: .95em .9em; background: var(--vb-surface); transform: translateX(-100%); }
+.vb-field[data-vb-variant="panel-aside"] .vb-field-label { pointer-events: auto; cursor: text; background: var(--vb-surface-2); transition: transform .4s var(--vb-ease); }
+.vb-field[data-vb-variant="panel-aside"] .vb-field-text { top: .95em; font-weight: 700; }
+.vb-field[data-vb-variant="panel-aside"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-input { transform: translateX(0); box-shadow: inset 0 0 0 1.5px var(--vb-c); }
+.vb-field[data-vb-variant="panel-aside"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-label { transform: translateX(62%); }
+
+/* --- lines-part: top and bottom lines part to open the field --------------- */
+.vb-field[data-vb-variant="lines-part"] { margin: .9em 0; }
+.vb-field[data-vb-variant="lines-part"] .vb-field-input { padding: .95em .9em; background: color-mix(in srgb, var(--vb-c) 6%, transparent); }
+.vb-field[data-vb-variant="lines-part"]::before, .vb-field[data-vb-variant="lines-part"]::after { content: ""; position: absolute; z-index: 3; left: 0; right: 0; height: 3px; background: var(--vb-fbd); transition: transform .35s var(--vb-ease), background-color .35s; }
+.vb-field[data-vb-variant="lines-part"]::before { top: 0; }
+.vb-field[data-vb-variant="lines-part"]::after { bottom: 0; }
+.vb-field[data-vb-variant="lines-part"]:focus-within::before { transform: translateY(-.45em); background: var(--vb-c); }
+.vb-field[data-vb-variant="lines-part"]:focus-within::after { transform: translateY(.45em); background: var(--vb-c); }
+.vb-field[data-vb-variant="lines-part"] .vb-field-text { top: .95em; }
+.vb-field[data-vb-variant="lines-part"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: -1.55em; transform: scale(.75); left: 0; }
+
+/* --- frame-draw: the frame is drawn around the field ----------------------- */
+.vb-field[data-vb-variant="frame-draw"] { margin-top: 1.3em; }
+.vb-field[data-vb-variant="frame-draw"] .vb-field-input { padding: .95em .9em; border-bottom: 2px solid var(--vb-fbd); }
+.vb-field[data-vb-variant="frame-draw"] .vb-field-label::before, .vb-field[data-vb-variant="frame-draw"] .vb-field-label::after { content: ""; position: absolute; width: 0; height: 0; border: 2px solid transparent; }
+.vb-field[data-vb-variant="frame-draw"] .vb-field-label::before { left: 0; bottom: 0; }
+.vb-field[data-vb-variant="frame-draw"] .vb-field-label::after { right: 0; top: 0; }
+.vb-field[data-vb-variant="frame-draw"]:focus-within .vb-field-label::before { width: 100%; height: 100%; border-left-color: var(--vb-c); border-top-color: var(--vb-c); transition: height .2s linear, width .2s linear .2s; }
+.vb-field[data-vb-variant="frame-draw"]:focus-within .vb-field-label::after { width: 100%; height: 100%; border-right-color: var(--vb-c); border-bottom-color: var(--vb-c); transition: border-color 0s .4s, height .2s linear .4s, width .2s linear .6s; }
+.vb-field[data-vb-variant="frame-draw"] .vb-field-text { top: .95em; }
+.vb-field[data-vb-variant="frame-draw"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: -1.45em; left: 0; transform: scale(.8); }
+
+/* --- brackets: brackets close in around the field -------------------------- */
+.vb-field[data-vb-variant="brackets"] { margin-top: 1.3em; }
+.vb-field[data-vb-variant="brackets"] .vb-field-input { padding: .95em .9em; text-align: center; }
+.vb-field[data-vb-variant="brackets"]::before, .vb-field[data-vb-variant="brackets"]::after { content: ""; position: absolute; z-index: 3; top: 0; bottom: 0; width: .8em; border: 2px solid var(--vb-fbd); transition: width .4s var(--vb-ease), border-color .4s; }
+.vb-field[data-vb-variant="brackets"]::before { left: 0; border-right: 0; }
+.vb-field[data-vb-variant="brackets"]::after { right: 0; border-left: 0; }
+.vb-field[data-vb-variant="brackets"]:focus-within::before, .vb-field[data-vb-variant="brackets"]:focus-within::after { width: 50%; border-color: var(--vb-c); }
+.vb-field[data-vb-variant="brackets"] .vb-field-text { top: .95em; left: 50%; transform: translateX(-50%); transform-origin: 50% 0; }
+.vb-field[data-vb-variant="brackets"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: -1.45em; transform: translateX(-50%) scale(.8); }
+
+/* --- wave: the underline turns into a moving wave ----------------------- */
+.vb-field[data-vb-variant="wave"] { overflow: hidden; overflow: clip; padding-bottom: .5em; }
+.vb-field[data-vb-variant="wave"] .vb-field-input { padding-left: 0; padding-right: 0; }
+.vb-field[data-vb-variant="wave"] .vb-field-text { left: 0; }
+.vb-field[data-vb-variant="wave"]::before { content: ""; position: absolute; left: 0; right: 0; bottom: .45em; height: 2px; background: var(--vb-fbd); transition: opacity .3s; }
+.vb-field[data-vb-variant="wave"]::after { content: ""; position: absolute; left: 0; width: 200%; bottom: 0; height: .9em; background: var(--vb-c); opacity: 0;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 12'%3E%3Cpath d='M0 6 Q10 0 20 6 T40 6' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") repeat-x 0 0 / 2.2em 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 12'%3E%3Cpath d='M0 6 Q10 0 20 6 T40 6' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") repeat-x 0 0 / 2.2em 100%;
+  transition: opacity .3s; }
+.vb-field[data-vb-variant="wave"]:focus-within::before { opacity: 0; }
+.vb-field[data-vb-variant="wave"]:focus-within::after { opacity: 1; animation: vb-slide 1s linear infinite; --vb-to: translateX(-2.2em); }
+.vb-field[data-vb-variant="wave"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: .2em; transform: scale(.78); }
+
+/* --- flap: the label is a flap that falls open ------------------------- */
+.vb-field[data-vb-variant="flap"] { perspective: 600px; margin-bottom: .9em; }
+.vb-field[data-vb-variant="flap"] .vb-field-input { padding: .95em .9em; background: var(--vb-surface-2); border-radius: var(--vb-radius-sm); }
+.vb-field[data-vb-variant="flap"] .vb-field-label { background: var(--vb-c); color: var(--vb-on); border-radius: var(--vb-radius-sm); transform-origin: 50% 100%; transition: transform .45s var(--vb-ease), border-radius .45s; }
+.vb-field[data-vb-variant="flap"] .vb-field-text { top: .95em; }
+.vb-field[data-vb-variant="flap"]:focus-within .vb-field-text { color: var(--vb-on); }
+.vb-field[data-vb-variant="flap"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-label { transform: translateY(.9em) rotateX(-90deg) translateY(.0em); }
+.vb-field[data-vb-variant="flap"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-input { box-shadow: 0 .45em 0 -.2em var(--vb-c); }
+
+/* --- glow: a glowing box, the label sits underneath ------------------ */
+.vb-field[data-vb-variant="glow"] { padding-bottom: 1.6em; }
+.vb-field[data-vb-variant="glow"] .vb-field-input { padding: .95em .9em; border-radius: var(--vb-radius-sm); background: var(--vb-surface); box-shadow: 0 0 0 1.5px var(--vb-fbd); }
+.vb-field[data-vb-variant="glow"]:focus-within .vb-field-input { box-shadow: 0 0 0 2px var(--vb-c), 0 0 1.4em color-mix(in srgb, var(--vb-c) 45%, transparent); animation: vb-field-glow 1.4s ease-in-out infinite; }
+@keyframes vb-field-glow { 50% { box-shadow: 0 0 0 2px var(--vb-c), 0 0 .5em color-mix(in srgb, var(--vb-c) 20%, transparent); } }
+.vb-field[data-vb-variant="glow"] .vb-field-text { top: auto; bottom: 0; left: .2em; font-size: .85em; transform: none; }
+
+/* --- frame-thin: a heavy frame thins out as the label moves up -------------- */
+.vb-field[data-vb-variant="frame-thin"] { margin-top: 1.3em; }
+.vb-field[data-vb-variant="frame-thin"] .vb-field-input { padding: .95em .9em; text-align: center; }
+.vb-field[data-vb-variant="frame-thin"] .vb-field-label::before { content: ""; position: absolute; inset: 0; border: .55em solid color-mix(in srgb, var(--vb-c) 22%, var(--vb-surface-2)); border-radius: var(--vb-radius-sm); transition: border-width .35s var(--vb-ease), border-color .35s; }
+.vb-field[data-vb-variant="frame-thin"] .vb-field-text { top: .95em; left: 50%; transform: translateX(-50%); transform-origin: 50% 0; }
+.vb-field[data-vb-variant="frame-thin"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-label::before { border-width: 2px; border-color: var(--vb-c); }
+.vb-field[data-vb-variant="frame-thin"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: -1.45em; transform: translateX(-50%) scale(.8); }
+
+/* --- spotlight: focusing dims everything else ------------------------------- */
+.vb-field[data-vb-variant="spotlight"] { margin-top: 1.3em; }
+.vb-field[data-vb-variant="spotlight"]::before { content: ""; position: fixed; z-index: -1; inset: 0; background: var(--vb-overlay); opacity: 0; transition: opacity .35s; }
+.vb-field[data-vb-variant="spotlight"]:focus-within { z-index: var(--vb-z-modal); }
+.vb-field[data-vb-variant="spotlight"]:focus-within::before { opacity: 1; }
+.vb-field[data-vb-variant="spotlight"] .vb-field-input { padding: .95em 1.3em; border-radius: 999px; background: var(--vb-surface); box-shadow: 0 0 0 1.5px var(--vb-fbd); }
+.vb-field[data-vb-variant="spotlight"]:focus-within .vb-field-input { box-shadow: 0 0 0 3px var(--vb-c), var(--vb-shadow-lg); }
+.vb-field[data-vb-variant="spotlight"] .vb-field-text { top: .95em; left: 1.3em; }
+.vb-field[data-vb-variant="spotlight"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: -1.5em; transform: scale(.8); left: 1em; }
+.vb-field[data-vb-variant="spotlight"]:focus-within .vb-field-text { color: #fff; }
+
+/* --- pencil: underline with a pencil that rolls in ------------------------ */
+.vb-field[data-vb-variant="pencil"] { overflow: hidden; overflow: clip; }
+.vb-field[data-vb-variant="pencil"] .vb-field-input { padding-left: 0; padding-right: 1.8em; border-bottom: 1.5px solid var(--vb-fbd); }
+.vb-field[data-vb-variant="pencil"] .vb-field-text { left: 0; }
+.vb-field[data-vb-variant="pencil"]::after { content: ""; position: absolute; z-index: 3; right: .2em; bottom: .55em; width: 1.1em; height: 1.1em; background: var(--vb-c); transform: translateX(-30em) rotate(-200deg); transition: transform .6s var(--vb-ease);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 21l3.75-1L19 7.75 16.25 5 4 17.25 3 21zm17.71-14.96a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.13 1.13 3.75 3.75 1.13-1.13z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 21l3.75-1L19 7.75 16.25 5 4 17.25 3 21zm17.71-14.96a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.13 1.13 3.75 3.75 1.13-1.13z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.vb-field[data-vb-variant="pencil"]:is(:focus-within, .vb-is-filled)::after { transform: translateX(0) rotate(0); }
+.vb-field[data-vb-variant="pencil"]:focus-within .vb-field-input { border-bottom-color: var(--vb-c); }
+.vb-field[data-vb-variant="pencil"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: .2em; transform: scale(.78); }
+
+/* --- bar-shrink: a tinted block shrinks down into the underline ------------ */
+.vb-field[data-vb-variant="bar-shrink"] .vb-field-label::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 100%; background: color-mix(in srgb, var(--vb-c) 12%, transparent); border-radius: var(--vb-radius-sm); transition: height .4s var(--vb-ease), background-color .4s, border-radius .4s; }
+.vb-field[data-vb-variant="bar-shrink"] .vb-field-label { z-index: 0; }
+.vb-field[data-vb-variant="bar-shrink"]:is(:focus-within, .vb-is-filled) .vb-field-label::before { height: 3px; border-radius: 0; background: var(--vb-c); }
+.vb-field[data-vb-variant="bar-shrink"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: .2em; transform: scale(.75); }
+
+/* --- skew-panel: a slanted panel sweeps behind the text ------------------ */
+.vb-field[data-vb-variant="skew-panel"] { overflow: hidden; overflow: clip; margin-top: 1.3em; padding-top: 1.4em; }
+.vb-field[data-vb-variant="skew-panel"] .vb-field-input { padding: .95em .9em; border-bottom: 2px solid var(--vb-fbd); }
+.vb-field[data-vb-variant="skew-panel"] .vb-field-label::before { content: ""; position: absolute; z-index: -1; left: -10%; right: -10%; top: 1.4em; bottom: 0; background: var(--vb-c); transform: translateX(-105%) skewX(-18deg); transition: transform .45s var(--vb-ease); }
+.vb-field[data-vb-variant="skew-panel"] .vb-field-label { z-index: 0; }
+.vb-field[data-vb-variant="skew-panel"]:focus-within .vb-field-label::before { transform: translateX(0) skewX(-18deg); }
+.vb-field[data-vb-variant="skew-panel"]:focus-within .vb-field-input { color: var(--vb-on); border-bottom-color: var(--vb-c); }
+.vb-field[data-vb-variant="skew-panel"] .vb-field-text { top: 2.35em; }
+.vb-field[data-vb-variant="skew-panel"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: .1em; transform: scale(.8); left: .2em; }
+
+/* --- tag: the label turns into a coloured tag on the border -------- */
+.vb-field[data-vb-variant="tag"] { margin-top: .6em; }
+.vb-field[data-vb-variant="tag"] .vb-field-input { padding: 1.05em .9em .85em; border: 2px solid var(--vb-fbd); border-radius: var(--vb-radius-sm); }
+.vb-field[data-vb-variant="tag"]:focus-within .vb-field-input { border-color: var(--vb-c); }
+.vb-field[data-vb-variant="tag"] .vb-field-text { top: 1.05em; }
+.vb-field[data-vb-variant="tag"]:is(:focus-within, .vb-is-filled, .vb-has-placeholder) .vb-field-text { top: 0; transform: translateY(-50%) scale(.78); padding: .15em .7em; border-radius: 999px; background: var(--vb-c); color: var(--vb-on); }

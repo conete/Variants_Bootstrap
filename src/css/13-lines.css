@@ -1,0 +1,421 @@
+/* ==========================================================================
+   Strip styles -- ONE set of styles for nav menus AND tab strips. Every value below works as
+     <nav class="vb-nav" data-vb-variant="lift-tab">...</nav>      and      <div class="vb-tabs" data-vb-variant="lift-tab">
+   "Current" = .vb-is-active (tabs), or hover / focus / .vb-is-active (nav links, for the nav-born styles).
+   Line styles  : frame lift-box lift-tab lift-rail lift-round lift-fill drop-pass late-pass swoop glide-box
+                  glide crossing thick-grow frame-thick frame-trace frame-center frame-open squash scribble drop
+                  late-line ticks corners converge slash swirl bounce-double box-rise preview run chase
+                  fade-frame pointer circle-box corners-fly
+   Tab-born     : bar iconbox line-triangle topline falling slider line circle shape linebox flip circlefill
+                  fillup pills folder segmented classic colored colored-pill steps steps-line steps-arrow
+   Nav-born     : slide-line overline dot strike bracket box fill skew double glow spread follow bubble
+   (each component keeps its own default "underline", in 07-navigation.css)
+   The selectors are written with build.py macros (item / strip / moving indicator / nav-only / tab-only /
+   current item) -- see the comment above LINE_NAMES in build.py.
+   Frames are four background-image lines whose sizes animate, each from its own origin.
+   ========================================================================== */
+/* the moving indicator (one per strip, added by the JS): hidden unless the variant uses it.
+   It sits on the current tab / the hovered nav link; while it travels it carries .vb-is-moving. */
+:is(.vb-tab-ink, .vb-nav-ink) { position: absolute; z-index: -1; left: 0; top: 0; width: 0; height: 0; display: none; pointer-events: none; opacity: 0;
+  transition: transform .4s var(--vb-ease), width .4s var(--vb-ease), height .4s var(--vb-ease), opacity .3s; }
+%INK(slider|segmented|follow|bubble|glide|glide-box) { display: block; }
+
+%LALL { --vb-lw: 2px; position: relative; transition: color .3s; }
+%LALL:hover { color: var(--vb-text); }
+%LALL.vb-is-active { color: var(--vb-c); }
+/* the four-line frame used by the frame* styles */
+%LFRAME { padding: .55em 1em; background-image: linear-gradient(var(--vb-c), var(--vb-c)), linear-gradient(var(--vb-c), var(--vb-c)), linear-gradient(var(--vb-c), var(--vb-c)), linear-gradient(var(--vb-c), var(--vb-c)); background-repeat: no-repeat;
+  background-position: left top, right bottom, left bottom, right top; background-size: 0 var(--vb-lw), 0 var(--vb-lw), var(--vb-lw) 0, var(--vb-lw) 0; transition: color .3s, background-size .4s var(--vb-ease); }
+%LFRAME.vb-is-active { background-size: 100% var(--vb-lw), 100% var(--vb-lw), var(--vb-lw) 100%, var(--vb-lw) 100%; }
+
+/* glide: one short bar glides under the current item */
+%INK(glide) { height: 2px !important; top: auto; bottom: 0; background: var(--vb-c); clip-path: inset(0 32%); z-index: 1; }
+/* crossing: top line from the left, bottom line from the right */
+%L(crossing) { padding-block: .55em; background-image: linear-gradient(var(--vb-c), var(--vb-c)), linear-gradient(var(--vb-c), var(--vb-c)); background-repeat: no-repeat; background-position: left top, right bottom; background-size: 0 2px, 0 2px; transition: color .3s, background-size .35s cubic-bezier(.2, .6, .35, 1); }
+%L(crossing).vb-is-active { background-size: 100% 2px, 100% 2px; }
+/* thick-grow: a heavy bar grows from the left */
+%L(thick-grow)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--vb-c); transform: scaleX(0); transform-origin: left; transition: transform .1s; }
+%L(thick-grow).vb-is-active::after { transform: none; transition: transform .3s cubic-bezier(.35, 0, .25, 1); }
+/* frame: all four sides at once, each from a different end */
+/* frame-thick: heavier, the sides come first */
+%L(frame-thick) { --vb-lw: 4px; }
+%L(frame-thick).vb-is-active { animation: vb-line-sides-first .5s var(--vb-ease) both; }
+@keyframes vb-line-sides-first { 0% { background-size: 0 var(--vb-lw), 0 var(--vb-lw), var(--vb-lw) 0, var(--vb-lw) 0; } 50% { background-size: 0 var(--vb-lw), 0 var(--vb-lw), var(--vb-lw) 100%, var(--vb-lw) 100%; } 100% { background-size: 100% var(--vb-lw), 100% var(--vb-lw), var(--vb-lw) 100%, var(--vb-lw) 100%; } }
+/* frame-trace: drawn one side after another, around */
+%L(frame-trace).vb-is-active { animation: vb-line-trace .6s linear both; }
+@keyframes vb-line-trace { 0% { background-size: 0 var(--vb-lw), 0 var(--vb-lw), var(--vb-lw) 0, var(--vb-lw) 0; } 25% { background-size: 100% var(--vb-lw), 0 var(--vb-lw), var(--vb-lw) 0, var(--vb-lw) 0; } 50% { background-size: 100% var(--vb-lw), 0 var(--vb-lw), var(--vb-lw) 0, var(--vb-lw) 100%; } 75% { background-size: 100% var(--vb-lw), 100% var(--vb-lw), var(--vb-lw) 0, var(--vb-lw) 100%; } 100% { background-size: 100% var(--vb-lw), 100% var(--vb-lw), var(--vb-lw) 100%, var(--vb-lw) 100%; } }
+/* frame-center: every side grows out of its middle */
+%L(frame-center) { --vb-lw: 3px; background-position: center top, center bottom, left center, right center; }
+/* frame-open: the sides grow from their middles, then top and bottom from the left */
+%L(frame-open) { background-position: left top, left bottom, left center, right center; }
+%L(frame-open).vb-is-active { animation: vb-line-sides-first .45s ease-out both; }
+/* squash: a fat line slims down as it stretches */
+%L(squash)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--vb-c); transform: scale(0, 5); transform-origin: 0 50%; transition: transform .2s; }
+%L(squash).vb-is-active::after { transform: none; transition: transform .45s cubic-bezier(.35, 0, .2, 1); }
+/* scribble: a wavy stroke sweeps in and settles under the word, which shivers */
+%L(scribble) { overflow: hidden; overflow: clip; padding-bottom: .8em; }
+%L(scribble)::after { content: ""; position: absolute; left: 0; bottom: 0; width: 300%; height: .7em; background: var(--vb-c); opacity: 0; transform: translateX(0);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'%3E%3Cpath d='M0 7 C25 1 40 13 70 7 S110 2 140 7 S180 12 200 7 L300 7' fill='none' stroke='%23000' stroke-width='2.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'%3E%3Cpath d='M0 7 C25 1 40 13 70 7 S110 2 140 7 S180 12 200 7 L300 7' fill='none' stroke='%23000' stroke-width='2.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+%L(scribble).vb-is-active::after { opacity: 1; transform: translateX(-66.66%); transition: transform .6s var(--vb-ease), opacity .1s; }
+%L(scribble).vb-is-active { animation: vb-line-shiver .35s; }
+@keyframes vb-line-shiver { 25% { transform: translateX(-2px) rotate(-1deg); } 50% { transform: translateX(2px); } 75% { transform: translateX(-1px) rotate(1deg); } }
+/* drop: the line falls into place from above, the word hops */
+%L(drop) { overflow: hidden; overflow: clip; }
+%L(drop)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--vb-c); opacity: 0; transform: translateY(-3em); transition: transform .2s, opacity .2s; }
+%L(drop).vb-is-active::after { opacity: 1; transform: none; transition: transform .3s cubic-bezier(.35, 0, .2, 1), opacity .1s; }
+%L(drop).vb-is-active { animation: vb-line-hop .3s; }
+@keyframes vb-line-hop { 50% { transform: translateY(-.25em); } }
+/* late-line: the word bounces, then the line arrives from the right */
+%L(late-line)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--vb-c); opacity: 0; transform: scaleX(0); transform-origin: right; }
+%L(late-line).vb-is-active::after { opacity: 1; transform: none; transition: transform .25s cubic-bezier(.2, .9, .3, 1) .35s, opacity .1s .35s; }
+%L(late-line).vb-is-active { animation: vb-line-bounce .6s; }
+@keyframes vb-line-bounce { 20% { transform: translateY(-.35em); } 40% { transform: translateY(0); } 55% { transform: translateY(-.15em); } 70% { transform: translateY(0); } }
+/* ticks: the line rises and its ends tick up */
+%L(ticks) { padding-inline: .6em; }
+%L(ticks)::before, %L(ticks)::after { content: ""; position: absolute; bottom: 0; width: .65em; height: 2px; background: var(--vb-c); opacity: 0; transform: translateY(.6em); transition: transform .3s, opacity .3s; }
+%L(ticks)::before { left: 0; transform-origin: 0 0; }
+%L(ticks)::after { right: 0; transform-origin: 100% 0; }
+%L(ticks).vb-is-active::before { opacity: 1; transform: rotate(-90deg); }
+%L(ticks).vb-is-active::after { opacity: 1; transform: rotate(90deg); }
+%L(ticks) { background: linear-gradient(var(--vb-c), var(--vb-c)) no-repeat 50% 100% / 100% 0; transition: color .3s, background-size .3s; }
+%L(ticks).vb-is-active { background-size: 100% 2px; }
+/* corners: two corner marks slide into opposite corners */
+%L(corners) { padding: .45em .9em; }
+%L(corners)::before, %L(corners)::after { content: ""; position: absolute; width: .6em; height: .6em; opacity: 0; border: 2px solid var(--vb-c); transition: transform .3s var(--vb-ease), opacity .3s; }
+%L(corners)::before { left: 0; top: 0; border-width: 2px 0 0 2px; transform: translate(.6em, .6em); }
+%L(corners)::after { right: 0; bottom: 0; border-width: 0 2px 2px 0; transform: translate(-.6em, -.6em); }
+%L(corners).vb-is-active::before, %L(corners).vb-is-active::after { opacity: 1; transform: none; }
+/* lift-box family: the underline climbs to the top while the sides draw down after it.
+   The climbing line is a full-height layer, so it lands exactly on the sides' first pixel.
+   lift-box   only the current item has lines
+   lift-tab   every other item keeps its underline: the current one becomes an open-bottomed tab
+   lift-rail  a grey rail runs under the whole strip; the current item opens it (--vb-lift-bg = page colour)
+   lift-round lift-tab with rounded top corners
+   lift-fill  lift-tab plus a tint that rises with the line */
+%L(lift-box|lift-tab|lift-rail|lift-round|lift-fill) { padding: .55em 1em; }
+%L(lift-box|lift-tab|lift-rail|lift-fill) { background: linear-gradient(var(--vb-c), var(--vb-c)) no-repeat left top / var(--vb-lw) 0, linear-gradient(var(--vb-c), var(--vb-c)) no-repeat right top / var(--vb-lw) 0; transition: color .3s, background-size 0s .1s, background-color .3s; }
+%L(lift-box|lift-tab|lift-rail|lift-round|lift-fill)::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(var(--vb-c), var(--vb-c)) no-repeat left bottom / 100% var(--vb-lw); opacity: 0; transition: transform .3s cubic-bezier(.65, 0, .35, 1), opacity .2s; }
+%L(lift-tab|lift-round|lift-fill)::after { opacity: 1; }
+%L(lift-box|lift-tab|lift-rail|lift-round|lift-fill).vb-is-active::after { opacity: 1; transform: translateY(calc(var(--vb-lw) - 100%)); }
+%L(lift-box|lift-tab|lift-rail|lift-fill).vb-is-active { background-size: var(--vb-lw) 100%, var(--vb-lw) 100%; transition: color .3s, background-size .3s cubic-bezier(.2, .9, .3, 1) .3s, background-color .4s .25s; }
+%S(lift-tab|lift-rail|lift-round|lift-fill) { gap: 0; }
+%S(lift-rail) { box-shadow: inset 0 calc(-1 * var(--vb-lw, 2px)) var(--vb-border); }
+%L(lift-rail).vb-is-active { background-color: var(--vb-lift-bg, var(--vb-surface)); }
+%L(lift-fill).vb-is-active { background-color: color-mix(in srgb, var(--vb-c) 10%, transparent); }
+%L(lift-round)::before { content: ""; position: absolute; inset: 0; pointer-events: none; border: var(--vb-lw) solid var(--vb-c); border-bottom: 0; border-radius: .55em .55em 0 0; clip-path: inset(0 0 100% 0); transition: clip-path 0s .1s; }
+%L(lift-round).vb-is-active::before { clip-path: inset(0); transition: clip-path .32s cubic-bezier(.2, .9, .3, 1) .28s; }
+%L(lift-round).vb-is-active::after { opacity: 0; transition: transform .3s cubic-bezier(.65, 0, .35, 1), opacity .1s .3s; }
+/* converge: four lines slide in from inside and fade on */
+%L(converge) { padding: .55em 1em; }
+%L(converge)::before, %L(converge)::after { content: ""; position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: transform .3s var(--vb-ease), opacity .3s; }
+%L(converge)::before { border-block: 2px solid var(--vb-c); transform: scaleY(.55); }
+%L(converge)::after { border-inline: 2px solid var(--vb-c); transform: scaleX(.75); }
+%L(converge).vb-is-active::before, %L(converge).vb-is-active::after { opacity: 1; transform: none; }
+/* slash: a diagonal stroke under the item */
+%L(slash)::after { content: ""; position: absolute; left: 50%; top: 100%; width: 60%; height: 3px; margin-left: -30%; background: var(--vb-c); transform: rotate(-20deg) scaleX(0); transform-origin: 0 50%; transition: transform .3s var(--vb-ease); }
+%L(slash).vb-is-active::after { transform: rotate(-20deg) scaleX(1); }
+/* swirl: the frame swings in around a far-away pivot */
+%L(swirl) { padding: .55em 1em; }
+%S(swoop|swirl) { overflow: clip; overflow-clip-margin: 6px; }   /* the waiting lines sit far outside: never let them widen the page */
+%L(swirl)::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--vb-c); opacity: 0; transform: rotate(-25deg) scale(.4); transform-origin: 250% 250%; transition: transform .5s cubic-bezier(0, 0, .2, 1), opacity .3s; pointer-events: none; }
+%L(swirl).vb-is-active::after { opacity: 1; transform: none; }
+/* bounce-double: a thick and a thin line spring out */
+%L(bounce-double) { padding-bottom: .7em; }
+%L(bounce-double)::before, %L(bounce-double)::after { content: ""; position: absolute; left: 0; right: 0; background: var(--vb-c); transform: scaleX(0); transition: transform .2s; }
+%L(bounce-double)::before { bottom: -.35em; height: 2px; transition-delay: .1s; }
+%L(bounce-double)::after { bottom: 0; height: 6px; }
+%L(bounce-double).vb-is-active::before, %L(bounce-double).vb-is-active::after { transform: none; transition: transform .8s cubic-bezier(0, 1.6, .35, 1); }
+/* glide-box: a framed box glides to the current item; its sides fold away while it travels and
+   unfold once it has arrived (the JS puts .vb-is-moving on the indicator during the trip) */
+%INK(glide-box) { border-block: 2px solid var(--vb-c); background: transparent; z-index: 1; transition: transform .55s cubic-bezier(.7, 0, .25, 1.15), width .55s cubic-bezier(.7, 0, .25, 1.15), height .4s, opacity .3s; }
+%INK(glide-box)::before, %INK(glide-box)::after { content: ""; position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--vb-c); transform-origin: 50% 0; transition: transform .22s ease-out .1s; }
+%INK(glide-box)::before { left: 0; }
+%INK(glide-box)::after { right: 0; transform-origin: 50% 100%; }
+%INK(glide-box).vb-is-moving::before, %INK(glide-box).vb-is-moving::after { transform: scaleY(0); transition: transform .14s ease-in; }
+%L(glide-box) { padding: .55em 1em; }
+/* box-rise: the top edge drops from the bottom while the sides grow up */
+%L(box-rise) { padding: .55em 1em; }
+%L(box-rise)::before, %L(box-rise)::after { content: ""; position: absolute; inset: 0; pointer-events: none; transition: transform .25s cubic-bezier(1, .6, 0, 1.2); }
+%L(box-rise)::before { border-top: 2px solid var(--vb-c); transform: translateY(calc(100% - 2px)); opacity: 0; }
+%L(box-rise)::after { border-inline: 2px solid var(--vb-c); border-bottom: 2px solid var(--vb-c); transform: scaleY(0); transform-origin: 50% 100%; }
+%L(box-rise).vb-is-active::before { transform: none; opacity: 1; }
+%L(box-rise).vb-is-active::after { transform: none; }
+/* preview: hovering draws a grey line, the current item a coloured one */
+%L(preview)::before, %L(preview)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; transform: scaleX(0); transform-origin: left; transition: transform .4s cubic-bezier(.2, .7, .3, 1); }
+%L(preview)::before { background: var(--vb-border); transition-delay: .3s; }
+%L(preview)::after { background: var(--vb-c); }
+%L(preview):hover::before { transform: none; transition-delay: 0s; }
+%L(preview).vb-is-active::after { transform: none; }
+/* run: lines run along the top and the bottom and stay */
+%L(run) { padding-block: .55em; }
+%L(run)::before, %L(run)::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: var(--vb-c); transform: scaleX(0); }
+%L(run)::before { top: 0; transform-origin: right; }
+%L(run)::after { bottom: 0; transform-origin: left; }
+%L(run).vb-is-active::before, %L(run).vb-is-active::after { animation: vb-line-run .6s linear both; }
+@keyframes vb-line-run { 0% { transform: scaleX(0); } 45% { transform: scaleX(1); } 55% { transform: scaleX(1) translateX(6%); } 100% { transform: scaleX(1); } }
+/* chase: on hover, border pieces chase each other round the item */
+%L(chase) { padding: .55em 1em; }
+%L(chase)::before, %L(chase)::after { content: ""; position: absolute; inset: 0; pointer-events: none; border: 2px solid transparent; }
+%L(chase).vb-is-active::before { border-color: var(--vb-c) transparent; }
+%L(chase).vb-is-active::after { border-color: transparent var(--vb-c); }
+%L(chase):not(.vb-is-active):hover::before { animation: vb-line-chase-a .7s ease-in-out; }
+%L(chase):not(.vb-is-active):hover::after { animation: vb-line-chase-b .7s ease-in-out; }
+@keyframes vb-line-chase-a { 0% { border-color: var(--vb-c) transparent transparent; } 50% { border-color: transparent transparent var(--vb-c); } 100% { border-color: transparent; } }
+@keyframes vb-line-chase-b { 0% { border-color: transparent var(--vb-c) transparent transparent; } 50% { border-color: transparent transparent transparent var(--vb-c); } 100% { border-color: transparent; } }
+/* fade-frame: drawn side by side in grey, then it takes the colour */
+%L(fade-frame) { background-image: linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor); transition: color .8s; }
+%L(fade-frame).vb-is-active { animation: vb-line-trace .7s cubic-bezier(1, .5, .8, .7) both; }
+/* pointer: a small triangle under the item, over an underline */
+%L(pointer)::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -.5em; border: .5em solid transparent; border-top-color: var(--vb-c); transform: scaleX(0); transition: transform .5s cubic-bezier(.2, .6, .35, 1); }
+%L(pointer) { background: linear-gradient(var(--vb-c), var(--vb-c)) no-repeat left 100% / 0 3px; transition: color .3s, background-size .4s cubic-bezier(.2, .6, .35, 1); }
+%L(pointer):hover::after { transform: scaleX(.6); }
+%L(pointer).vb-is-active::after { transform: none; }
+%L(pointer).vb-is-active { background-size: 100% 3px; }
+/* circle-box: a ring in the middle unfolds into the frame */
+%L(circle-box) { padding: .55em 1em; }
+%L(circle-box)::after { content: ""; position: absolute; left: 50%; top: 50%; width: 0; height: 0; border: 2px solid var(--vb-c); border-radius: 50%; opacity: 0; transform: translate(-50%, -50%); transition: all .5s cubic-bezier(.5, .3, .4, 1.3); pointer-events: none; }
+%L(circle-box).vb-is-active::after { width: 100%; height: 100%; border-radius: 0; opacity: 1; }
+/* corners-fly: two corner brackets fly in, turning as they come */
+%L(corners-fly) { padding: .55em 1em; overflow: hidden; overflow: clip; }
+%L(corners-fly).vb-is-active { overflow: visible; }
+%L(corners-fly)::before, %L(corners-fly)::after { content: ""; position: absolute; width: 80%; height: 80%; opacity: 0; border: 2px solid var(--vb-c); transition: transform .45s var(--vb-ease), opacity .3s; pointer-events: none; }
+%L(corners-fly)::before { left: 0; top: 0; border-width: 2px 0 0 2px; transform: translate(-150%, 70%) rotate(-30deg); }
+%L(corners-fly)::after { right: 0; bottom: 0; border-width: 0 2px 2px 0; transform: translate(150%, -70%) rotate(-30deg); }
+%L(corners-fly).vb-is-active::before, %L(corners-fly).vb-is-active::after { opacity: 1; transform: none; }
+
+/* drop-pass: the word drops out through the bottom and comes back in from the top while the line falls into place */
+%L(drop-pass) { padding-block: .7em; overflow: hidden; overflow: clip; }
+%L(drop-pass)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--vb-c); opacity: 0; transform: translateY(-2.8em); transition: transform 0s .3s, opacity .2s; }
+%L(drop-pass).vb-is-active::after { opacity: 1; transform: none; transition: transform .34s cubic-bezier(.3, 0, .15, 1), opacity .1s; }
+%L(drop-pass).vb-is-active > * { animation: vb-pass-down .34s ease-in-out both; }
+@keyframes vb-pass-down { 47% { opacity: 0; transform: translateY(1.6em); } 48% { opacity: 0; transform: translateY(-1.6em); } 100% { opacity: 1; transform: none; } }
+/* late-pass: the word slips out to the right and back in from the left, then a heavy line follows from the right */
+%L(late-pass) { padding-block: .7em; }
+%L(late-pass)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--vb-c); opacity: 0; transform: scaleX(0); transform-origin: right; transition: transform 0s .2s, opacity .2s; }
+%L(late-pass).vb-is-active::after { opacity: 1; transform: none; transition: transform .25s cubic-bezier(.25, .9, .3, 1) .32s, opacity .1s .32s; }
+%L(late-pass).vb-is-active > * { animation: vb-pass-side .55s ease-out both; }
+@keyframes vb-pass-side { 42% { opacity: 0; transform: translateX(1.4em); } 43% { opacity: 0; transform: translateX(-1.4em); } 78% { opacity: 1; transform: translateX(.2em); } 100% { opacity: 1; transform: none; } }
+/* swoop: the four sides sweep in from a far corner one pair after the other, growing as they come */
+%L(swoop) { padding: .55em 1em; }
+%L(swoop)::before, %L(swoop)::after { content: ""; position: absolute; inset: 0; pointer-events: none; transition: transform .5s cubic-bezier(.1, .55, .25, 1); }
+%L(swoop)::before { border-block: 2px solid var(--vb-c); transform: rotate(6deg) scaleX(0); transform-origin: 260% 180%; }
+%L(swoop)::after { border-inline: 2px solid var(--vb-c); transform: rotate(-6deg) scaleY(0); transform-origin: 180% 260%; transition-delay: .09s; }
+%L(swoop).vb-is-active::before, %L(swoop).vb-is-active::after { transform: none; }
+
+/* ---- tab-born styles. On a nav they get the tab spacing first. */
+%NS(bar|iconbox|line-triangle|topline|falling|slider|line|circle|shape|linebox|flip|circlefill|fillup|pills|folder|segmented|classic|steps|steps-line|steps-arrow|colored|colored-pill) { gap: 0; }
+%NL(bar|iconbox|line-triangle|topline|falling|slider|line|circle|shape|linebox|flip|circlefill|fillup|pills|folder|segmented|classic) { padding: .85em 1.3em; }
+
+/* bar: a solid strip, active segment filled */
+%S(bar) { background: var(--vb-surface-2); border-radius: var(--vb-radius-sm); overflow: hidden; overflow: clip; border: 1px solid var(--vb-border); }
+%L(bar) + :is(.vb-tab, .vb-nav-link) { box-shadow: inset 1px 0 var(--vb-border); }
+%L(bar).vb-is-active { background: var(--vb-c); color: var(--vb-on); box-shadow: none; }
+
+/* iconbox: big icon boxes with a pointer under the active one */
+%S(iconbox) { background: var(--vb-surface-2); border-radius: var(--vb-radius-sm); }
+%L(iconbox) { flex-direction: column; padding: 1.2em 1.5em; }
+%L(iconbox) > .vb-i { font-size: 1.7em; }
+%L(iconbox).vb-is-active { background: var(--vb-surface); box-shadow: 0 -3px 0 var(--vb-c) inset; }
+%L(iconbox)::after { content: ""; position: absolute; left: 50%; bottom: -.55em; width: 1.1em; height: 1.1em; margin-left: -.55em; background: var(--vb-c); transform: rotate(45deg) scale(0); transition: transform .3s var(--vb-bounce); z-index: -1; }
+%L(iconbox).vb-is-active::after { transform: rotate(45deg) scale(1); }
+
+/* line-triangle: underline with a small notch */
+%S(line-triangle) { border-bottom: 2px solid var(--vb-border); }
+%L(line-triangle)::after { content: ""; position: absolute; left: 50%; bottom: -2px; width: .9em; height: .9em; margin-left: -.45em; background: var(--vb-surface); border: 2px solid var(--vb-c); border-width: 0 2px 2px 0; transform: translateY(50%) rotate(45deg) scale(0); transition: transform .3s var(--vb-bounce); }
+%L(line-triangle)::before { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--vb-c); transform: scaleX(0); transition: transform .3s var(--vb-ease); }
+%L(line-triangle).vb-is-active::after { transform: translateY(50%) rotate(45deg) scale(1); }
+%L(line-triangle).vb-is-active::before { transform: scaleX(1); }
+
+/* topline: browser-like tabs with a coloured top edge */
+%L(topline) { background: var(--vb-surface-2); border-radius: var(--vb-radius-sm) var(--vb-radius-sm) 0 0; margin-right: 2px; }
+%L(topline)::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--vb-c); transform: scaleY(0); transform-origin: top; transition: transform .3s var(--vb-ease); }
+%L(topline).vb-is-active { background: var(--vb-surface); box-shadow: 0 -1px 0 var(--vb-border) inset, 1px 0 var(--vb-border) inset, -1px 0 var(--vb-border) inset; }
+%L(topline).vb-is-active::before { transform: scaleY(1); }
+.vb-tabs[data-vb-variant="topline"] > .vb-tab-content { background: var(--vb-surface); border: 1px solid var(--vb-border); border-top: 0; padding: 1.4em; }
+
+/* falling: the indicator drops in from above */
+%S(falling) { overflow: hidden; overflow: clip; border-bottom: 1px solid var(--vb-border); }
+%L(falling)::after { content: ""; position: absolute; left: 15%; right: 15%; bottom: 0; height: 4px; border-radius: 4px 4px 0 0; background: var(--vb-c); transform: translateY(-4em); opacity: 0; transition: transform .45s var(--vb-bounce), opacity .2s; }
+%L(falling).vb-is-active::after { transform: none; opacity: 1; }
+%L(falling).vb-is-active > * { animation: vb-in .45s var(--vb-bounce); --vb-in: translateY(-.6em); }
+
+/* slider / segmented: the moving indicator under / behind the current item */
+%S(slider) { border-bottom: 1px solid var(--vb-border); }
+%INK(slider) { z-index: 1; height: 3px !important; top: auto; bottom: -1px; border-radius: 3px; background: var(--vb-c); }
+%S(segmented) { display: inline-flex; padding: .25em; border-radius: calc(var(--vb-radius) + .25em); background: var(--vb-surface-2); border: 1px solid var(--vb-border); isolation: isolate; }
+.vb-tabs[data-vb-variant="segmented"][data-vb-justify="fill"] > .vb-tab-nav { display: flex; }
+%L(segmented) { padding: .6em 1.2em; border-radius: var(--vb-radius); }
+%L(segmented).vb-is-hot { color: var(--vb-on); }
+%INK(segmented) { border-radius: var(--vb-radius); background: var(--vb-c); box-shadow: var(--vb-shadow-sm); }
+
+/* line: thick bottom borders under every tab */
+%S(line) { gap: 1.2em; }
+%L(line) { padding-inline: .2em; box-shadow: inset 0 -3px var(--vb-border); }
+%L(line):hover { box-shadow: inset 0 -3px color-mix(in srgb, var(--vb-c) 40%, var(--vb-border)); }
+%L(line).vb-is-active { box-shadow: inset 0 -3px var(--vb-c); }
+
+/* circle: a ring scales in behind the active tab */
+%S(circle) { gap: .6em; }
+%L(circle) { overflow: visible; }
+%L(circle)::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 4.2em; height: 4.2em; margin: -2.1em 0 0 -2.1em; border-radius: 50%; border: 2px solid var(--vb-c); background: color-mix(in srgb, var(--vb-c) 8%, transparent); transform: scale(.3); opacity: 0; transition: transform .4s var(--vb-bounce), opacity .3s; }
+%L(circle).vb-is-active::before { transform: scale(1); opacity: 1; }
+%L(circle) { flex-direction: column; font-size: .9em; padding: 1.3em 1.4em; }
+
+/* shape: a raised tab whose bottom corners flare into the content */
+%S(shape) { padding: 0 .8em; }
+%L(shape) { border-radius: .9em .9em 0 0; }
+%L(shape).vb-is-active { background: var(--vb-c); color: var(--vb-on); }
+%L(shape).vb-is-active::before,
+%L(shape).vb-is-active::after { content: ""; position: absolute; bottom: 0; width: .9em; height: .9em; }
+%L(shape).vb-is-active::before { left: -.9em; background: radial-gradient(circle at 0 0, transparent .9em, var(--vb-c) calc(.9em + .5px)); }
+%L(shape).vb-is-active::after { right: -.9em; background: radial-gradient(circle at 100% 0, transparent .9em, var(--vb-c) calc(.9em + .5px)); }
+.vb-tabs[data-vb-variant="shape"] > .vb-tab-content { border-top: 4px solid var(--vb-c); }
+
+/* linebox: framed cells, the active one gets a tinted box */
+%S(linebox) { gap: .5em; }
+%L(linebox) { border: 1.5px solid var(--vb-border); border-radius: var(--vb-radius-sm); }
+%L(linebox)::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--vb-c) 14%, transparent); transform: scale(.4); opacity: 0; transition: transform .35s var(--vb-ease), opacity .3s; }
+%L(linebox).vb-is-active { border-color: var(--vb-c); }
+%L(linebox).vb-is-active::after { transform: none; opacity: 1; }
+
+/* flip: the active background flips down into place */
+%S(flip) { perspective: 600px; gap: 2px; }
+%L(flip) { background: var(--vb-surface-2); }
+%L(flip)::after { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--vb-c); transform: rotateX(90deg); transform-origin: 50% 0; transition: transform .45s var(--vb-ease); }
+%L(flip).vb-is-active { color: var(--vb-on); }
+%L(flip).vb-is-active::after { transform: rotateX(0); }
+
+/* circlefill: round icon tabs that fill from the centre */
+%S(circlefill) { gap: .9em; justify-content: center; }
+%L(circlefill) { width: 3.6em; height: 3.6em; padding: 0; border-radius: 50%; border: 2px solid var(--vb-border); overflow: hidden; overflow: clip; }
+%L(circlefill) { font-size: .8em; }
+%L(circlefill):has(> .vb-i) { font-size: inherit; }
+%L(circlefill):has(> .vb-i) > span:not(.vb-i) { position: absolute; width: 1px; height: 1px; overflow: hidden; overflow: clip; clip: rect(0 0 0 0); }
+%L(circlefill) > .vb-i { font-size: 1.4em; }
+%L(circlefill)::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 50%; background: var(--vb-c); transform: scale(0); transition: transform .35s var(--vb-ease); }
+%L(circlefill).vb-is-active { color: var(--vb-on); border-color: var(--vb-c); }
+%L(circlefill).vb-is-active::after { transform: scale(1); }
+
+/* fillup: colour rises from the bottom */
+%S(fillup) { border-bottom: 2px solid var(--vb-c); }
+%L(fillup) { overflow: hidden; overflow: clip; }
+%L(fillup)::after { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--vb-c); transform: translateY(101%); transition: transform .35s var(--vb-ease); }
+%L(fillup).vb-is-active { color: var(--vb-on); }
+%L(fillup).vb-is-active::after { transform: none; }
+
+/* pills */
+%S(pills) { gap: .4em; }
+%L(pills) { border-radius: 999px; padding: .6em 1.25em; }
+%L(pills):hover { background: color-mix(in srgb, var(--vb-c) 10%, transparent); }
+%L(pills).vb-is-active { background: var(--vb-c); color: var(--vb-on); box-shadow: 0 .4em 1em -.4em var(--vb-c); }
+
+/* folder: classic tabs joined to a bordered panel */
+%S(folder) { gap: .25em; padding-left: .5em; }
+%L(folder) { border: 1px solid var(--vb-border); border-bottom: 0; border-radius: var(--vb-radius) var(--vb-radius) 0 0; background: var(--vb-surface-2); transform: translateY(4px); }
+%L(folder).vb-is-active { z-index: 2; background: var(--vb-surface); transform: translateY(1px); padding-bottom: calc(.85em + 3px); }
+.vb-tabs[data-vb-variant="folder"] > .vb-tab-content { background: var(--vb-surface); border: 1px solid var(--vb-border); border-radius: 0 var(--vb-radius) var(--vb-radius) var(--vb-radius); padding: 1.4em; }
+
+/* colored / colored-pill: the strip is filled with the colour; items in faded on-colour capitals,
+   the current one bright -- with a sliding underline (colored) or a translucent pill (colored-pill) */
+%S(colored|colored-pill) { padding: 0 .5em; border-radius: var(--vb-radius-sm); background: var(--vb-c); box-shadow: 0 1px 4px rgba(0, 0, 0, .14), 0 3px 9px rgba(0, 0, 0, .1); }
+%L(colored|colored-pill) { padding: 1.1em 1.4em; font-size: .88em; letter-spacing: .03em; text-transform: uppercase; color: color-mix(in srgb, var(--vb-on) 70%, transparent); }
+%L(colored|colored-pill):hover, %L(colored|colored-pill).vb-is-active { color: var(--vb-on); }
+%L(colored)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--vb-on); transform: scaleX(0); transition: transform .35s var(--vb-ease); }
+%L(colored).vb-is-active::after { transform: none; }
+%S(colored-pill) { padding: .45em; }
+%L(colored-pill) { padding: .65em 1.2em; border-radius: var(--vb-radius-sm); transition: color .3s, background-color .3s; }
+%L(colored-pill).vb-is-active { background: color-mix(in srgb, var(--vb-on) 22%, transparent); }
+
+/* steps / steps-line / steps-arrow: a stepper. Items are numbered, the ones before the current
+   item count as done (tick). With tabs the panes are the steps: buttons with data-vb-tab-go="next" /
+   "prev" (or a number) inside the tabs move between them.
+   steps       numbered circles on a thin line, labels underneath
+   steps-line  outlined circles; the line fills up to the current step
+   steps-arrow chevron segments */
+%S(steps|steps-line|steps-arrow) { counter-reset: vb-step; flex-wrap: nowrap; gap: 0; align-items: flex-start; }
+%L(steps|steps-line|steps-arrow) { counter-increment: vb-step; }
+%L(steps|steps-line) { flex: 1 1 0; flex-direction: column; gap: .5em; min-width: 0; padding: 0 .4em .3em; font-weight: 500; color: var(--vb-muted); white-space: normal; text-align: center; }
+%L(steps|steps-line) > .vb-i { display: none; }
+%L(steps|steps-line)::before { content: counter(vb-step); position: relative; z-index: 1; display: grid; place-items: center; flex: none; width: 2em; height: 2em; border-radius: 50%; font-size: .85em; font-weight: 700; line-height: 1;
+  color: var(--vb-on); background: color-mix(in srgb, var(--vb-c) 55%, var(--vb-surface)); box-shadow: 0 1px 4px rgba(0, 0, 0, .15); transition: background-color .3s, color .3s, border-color .3s, transform .35s var(--vb-bounce), box-shadow .3s; }
+%L(steps|steps-line)::after { content: ""; position: absolute; z-index: -1; top: .85em; left: 50%; width: 100%; height: 2px; margin-top: -1px; pointer-events: none;
+  background: linear-gradient(var(--vb-c), var(--vb-c)) no-repeat left / 0 100%, var(--vb-border); transition: background-size .45s var(--vb-ease); }
+%L(steps|steps-line):not(:has(~ :is(.vb-tab, .vb-nav-link)))::after { content: none; }
+%L(steps|steps-line).vb-is-active { color: var(--vb-text); }
+%L(steps).vb-is-active::before { background: var(--vb-c); transform: scale(1.15); box-shadow: 0 0 0 .3em color-mix(in srgb, var(--vb-c) 20%, transparent), 0 1px 4px rgba(0, 0, 0, .15); }
+%L(steps|steps-line):has(~ .vb-is-active)::before { content: "\2713"; background: var(--vb-success); color: #fff; }
+%L(steps|steps-line):has(~ .vb-is-active) { color: var(--vb-text); }
+%L(steps-line)::before { color: var(--vb-muted); background: var(--vb-surface); border: 2px solid var(--vb-border); box-shadow: none; }
+%L(steps-line).vb-is-active::before { color: var(--vb-c); border-color: var(--vb-c); transform: scale(1.12); }
+%L(steps-line):has(~ .vb-is-active)::before { background: var(--vb-c); border-color: var(--vb-c); }
+%L(steps-line):has(~ .vb-is-active)::after { background-size: 100% 100%, auto; }
+%L(steps-arrow) { flex: 1 1 0; justify-content: center; min-width: 0; padding: .75em 1.2em .75em 1.9em; color: var(--vb-muted); background: var(--vb-surface-2); margin-left: -.55em;
+  clip-path: polygon(0 0, calc(100% - .9em) 0, 100% 50%, calc(100% - .9em) 100%, 0 100%, .9em 50%); }
+%L(steps-arrow):first-child { margin-left: 0; padding-left: 1.2em; clip-path: polygon(0 0, calc(100% - .9em) 0, 100% 50%, calc(100% - .9em) 100%, 0 100%); }
+%L(steps-arrow)::before { content: counter(vb-step); display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; font-size: .8em; border: 1.5px solid currentColor; }
+%L(steps-arrow) > .vb-i { display: none; }
+%L(steps-arrow):has(~ .vb-is-active) { color: var(--vb-c); background: color-mix(in srgb, var(--vb-c) 14%, var(--vb-surface)); }
+%L(steps-arrow):has(~ .vb-is-active)::before { content: "\2713"; }
+%L(steps-arrow).vb-is-active { color: var(--vb-on); background: var(--vb-c); }
+
+/* classic: raised content tabs */
+%S(classic) { gap: .2em; padding-left: .6em; }
+%L(classic) { border-radius: .6em .6em 0 0; background: linear-gradient(var(--vb-surface), color-mix(in srgb, var(--vb-muted) 18%, var(--vb-surface))); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 -1px 3px rgba(0, 0, 0, .12); }
+%L(classic).vb-is-active { z-index: 2; background: var(--vb-surface); box-shadow: 0 -2px 4px rgba(0, 0, 0, .12); transform: translateY(1px); }
+.vb-tabs[data-vb-variant="classic"] > .vb-tab-content { background: var(--vb-surface); border-radius: 0 .6em .6em .6em; box-shadow: 0 2px 6px rgba(0, 0, 0, .15); padding: 1.4em; }
+
+/* ---- nav-born styles */
+/* slide-line: comes in from the left, leaves to the right */
+%L(slide-line) { overflow: hidden; overflow: clip; }
+%L(slide-line)::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--vb-c); transform: translateX(-101%); transition: transform .35s var(--vb-ease); }
+%L(slide-line)%ON::after { transform: translateX(0); }
+%NL(slide-line):not(:hover):not(:focus-visible):not(.vb-is-active)::after, %TL(slide-line):not(.vb-is-active)::after { transform: translateX(101%); }
+/* overline */
+%L(overline)::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--vb-c); transform: translateY(-.5em); opacity: 0; transition: transform .3s var(--vb-ease), opacity .3s; }
+%L(overline)%ON::before { transform: none; opacity: 1; }
+/* dot */
+%L(dot)::after { content: ""; position: absolute; left: 50%; bottom: -.2em; width: .4em; height: .4em; margin-left: -.2em; border-radius: 50%; background: var(--vb-c); transform: scale(0); transition: transform .3s var(--vb-bounce); }
+%L(dot)%ON::after { transform: scale(1); }
+/* strike: a line crosses the word */
+%L(strike)::after { content: ""; position: absolute; left: -.2em; right: -.2em; top: 50%; height: 2px; background: var(--vb-c); transform: scaleX(0) rotate(-6deg); transition: transform .3s var(--vb-ease); }
+%TL(strike)::after { left: .9em; right: .9em; }
+%L(strike)%ON::after { transform: scaleX(1) rotate(-6deg); }
+/* bracket: [ word ] */
+%L(bracket) { padding-inline: .9em; }
+%L(bracket)::before, %L(bracket)::after { position: absolute; top: 50%; opacity: 0; color: var(--vb-c); font-weight: 400; transition: transform .3s var(--vb-ease), opacity .3s; }
+%L(bracket)::before { content: "["; left: 0; transform: translate(.6em, -50%); }
+%L(bracket)::after { content: "]"; right: 0; transform: translate(-.6em, -50%); }
+%L(bracket)%ON::before, %L(bracket)%ON::after { opacity: 1; transform: translate(0, -50%); }
+/* box: a frame draws itself */
+%L(box) { padding: .5em .9em; }
+%L(box)::before, %L(box)::after { content: ""; position: absolute; width: 0; height: 0; border: 2px solid transparent; }
+%L(box)::before { top: 0; left: 0; }
+%L(box)::after { bottom: 0; right: 0; }
+%L(box)%ON::before { width: 100%; height: 100%; border-top-color: var(--vb-c); border-right-color: var(--vb-c); transition: width .2s ease-out, height .2s ease-out .2s; }
+%L(box)%ON::after { width: 100%; height: 100%; border-bottom-color: var(--vb-c); border-left-color: var(--vb-c); transition: border-color 0s .4s, width .2s ease-out .4s, height .2s ease-out .6s; }
+/* fill: colour rises behind the word */
+%S(fill) { gap: .3em; }
+%L(fill) { padding: .5em .9em; border-radius: var(--vb-radius-sm); overflow: hidden; overflow: clip; }
+%L(fill)::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--vb-c); transform: translateY(101%); transition: transform .3s var(--vb-ease); }
+%L(fill)%ON { color: var(--vb-on); }
+%L(fill)%ON::before { transform: none; }
+/* skew: a slanted highlight */
+%L(skew) { padding: .5em .8em; }
+%L(skew)::before { content: ""; position: absolute; z-index: -1; inset: .25em 0; background: color-mix(in srgb, var(--vb-c) 18%, transparent); transform: skewX(-18deg) scaleX(0); transform-origin: left; transition: transform .3s var(--vb-ease); }
+%L(skew)%ON::before { transform: skewX(-18deg) scaleX(1); }
+/* double: lines above and below close in */
+%L(double)::before, %L(double)::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: var(--vb-c); opacity: 0; transition: transform .3s var(--vb-ease), opacity .3s; }
+%L(double)::before { top: 0; transform: translateY(-.6em); }
+%L(double)::after { bottom: 0; transform: translateY(.6em); }
+%L(double)%ON::before, %L(double)%ON::after { opacity: 1; transform: none; }
+/* glow */
+%L(glow)%ON { text-shadow: 0 0 .6em color-mix(in srgb, var(--vb-c) 70%, transparent), 0 0 1.4em color-mix(in srgb, var(--vb-c) 40%, transparent); }
+/* spread: letters move apart */
+%L(spread)%ON { letter-spacing: .14em; }
+/* follow / bubble: the moving indicator (nav: follows the pointer; tabs: sits on the current tab) */
+%INK(follow) { height: 3px !important; top: auto; bottom: 0; border-radius: 3px; background: var(--vb-c); }
+%S(bubble) { gap: .2em; }
+%L(bubble) { padding: .5em 1em; transition: color .35s; }
+%L(bubble).vb-is-hot { color: var(--vb-on); }
+%INK(bubble) { border-radius: 999px; background: var(--vb-c); }

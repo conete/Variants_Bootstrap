@@ -1,0 +1,37 @@
+{
+  "name": "variants-bootstrap",
+  "version": "1.0.0",
+  "description": "Animated UI components with Bootstrap-style markup: hundreds of variants per component, one small CSS + JS bundle, no dependencies.",
+  "license": "MIT",
+  "author": "conete",
+  "homepage": "https://variantsbootstrap.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/conete/Variants_Bootstrap.git"
+  },
+  "main": "dist/variants-bootstrap.js",
+  "style": "dist/variants-bootstrap.css",
+  "files": [
+    "dist/",
+    "LICENSE",
+    "README.md"
+  ],
+  "keywords": [
+    "css",
+    "ui",
+    "components",
+    "animation",
+    "bootstrap",
+    "framework",
+    "design-system"
+  ],
+  "scripts": {
+    "build": "python build.py",
+    "check": "python build.py --check"
+  },
+  "devDependencies": {
+    "lightningcss-cli": "^1.33.0",
+    "terser": "^5.51.4",
+    "surge": "^0.24.0"
+  }
+}

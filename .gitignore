@@ -1,0 +1,12 @@
+# npm-installed build tools (lightningcss, terser, surge): recreated by `npm install`, never committed
+node_modules/
+__pycache__/
+*.pyc
+# kept on this machine only (not in the public repository)
+Deploy/
+designer/
+components/
+notes/
+tests/
+# Windows folder icon
+desktop.ini

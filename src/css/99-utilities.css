@@ -1,0 +1,43 @@
+/* ==========================================================================
+   Colours & sizes -- last in the bundle so they win over component defaults.
+   Colour classes set the "current colour" (--vb-c) and its text colour (--vb-on);
+   they cascade, so a colour on a container colours everything inside it.
+   Any custom colour works too: style="--vb-c:#ff5a1f; --vb-on:#fff"
+   ========================================================================== */
+.vb-primary { --vb-c: var(--vb-primary); --vb-on: #fff; }
+.vb-secondary { --vb-c: var(--vb-secondary); --vb-on: #fff; }
+.vb-success { --vb-c: var(--vb-success); --vb-on: #fff; }
+.vb-danger { --vb-c: var(--vb-danger); --vb-on: #fff; }
+.vb-warning { --vb-c: var(--vb-warning); --vb-on: #1f2937; }
+.vb-info { --vb-c: var(--vb-info); --vb-on: #fff; }
+.vb-light { --vb-c: var(--vb-light); --vb-on: #0f172a; }
+.vb-dark { --vb-c: var(--vb-dark); --vb-on: #f8fafc; }
+.vb-accent { --vb-c: var(--vb-accent); --vb-on: #fff; }
+.vb-teal { --vb-c: var(--vb-teal); --vb-on: #fff; }
+[data-vb-theme="dark"] .vb-light, [data-vb-theme="dark"].vb-light { --vb-on: #f1f5f9; }
+[data-vb-theme="dark"] .vb-dark, [data-vb-theme="dark"].vb-dark { --vb-on: #0f172a; }
+
+/* sizes scale the whole component (everything inside is em-based) */
+.vb-xs { font-size: .75rem !important; }
+.vb-sm { font-size: .875rem !important; }
+.vb-md { font-size: 1rem !important; }
+.vb-lg { font-size: 1.2rem !important; }
+.vb-xl { font-size: 1.45rem !important; }
+
+/* small layout helpers */
+.vb-d-flex { display: flex; } .vb-d-grid { display: grid; } .vb-d-none { display: none; }
+.vb-flex-wrap { flex-wrap: wrap; } .vb-flex-column { flex-direction: column; } .vb-items-center { align-items: center; }
+.vb-gap-1 { gap: .25rem; } .vb-gap-2 { gap: .5rem; } .vb-gap-3 { gap: 1rem; } .vb-gap-4 { gap: 1.5rem; }
+.vb-w-100 { width: 100%; } .vb-text-center { text-align: center; } .vb-text-muted { color: var(--vb-muted); } .vb-text-c { color: var(--vb-c); }
+.vb-mt-3 { margin-top: 1rem; } .vb-mb-3 { margin-bottom: 1rem; } .vb-p-3 { padding: 1rem; }
+.vb-surface { background: var(--vb-surface); color: var(--vb-text); }
+.vb-rounded { border-radius: var(--vb-radius); } .vb-shadow { box-shadow: var(--vb-shadow); }
+
+/* Full width -- Bootstrap's w-100 / btn-block for every component: <button class="vb-btn vb-w-100">, <div class="vb-card vb-w-100">...
+   Overrides any max-width the component (or your inline style) gives it; inline components become block-level. */
+.vb-w-100 { width: 100% !important; max-width: none !important; min-width: 0; box-sizing: border-box; }
+.vb-w-100:is(.vb-btn, .vb-pbtn, .vb-btn-group, .vb-pagination, .vb-rating, .vb-search, .vb-chip, .vb-badge) { display: flex; }
+.vb-w-100.vb-figure, .vb-w-100.vb-figure > img { display: block; width: 100%; }
+.vb-btn-group.vb-w-100 > * { flex: 1 1 0; }
+.vb-search.vb-w-100 { --vb-sw: 100%; }
+.vb-w-auto { width: auto !important; max-width: 100%; }

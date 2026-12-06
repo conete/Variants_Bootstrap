@@ -1,0 +1,41 @@
+/* ==========================================================================
+   Shared motion -- the keyframes every component reuses.
+   A component does not ship its own "fade in from below" or "shake" keyframes:
+   it names one of these and tunes it with variables on the same rule.
+
+     vb-in     enter : from  opacity --vb-in-o (0)   transform --vb-in  (none)
+     vb-out    leave : to    opacity --vb-out-o (0)  transform --vb-out (none)
+     vb-spin   one full turn (rotate)        vb-flip  one full turn on the X axis
+     vb-shake  side to side by --vb-sx (.55em) / --vb-sy (0)
+     vb-beat   one beat to scale(--vb-beat) (1.07) and back
+     vb-pass   leaves by --vb-pass-a, comes back in from --vb-pass-b (icon swaps)
+     vb-pan    background-position to --vb-pan (stripes, gradients, shines)
+     vb-slide  transform from --vb-from (none) to --vb-to (sweeps, waves)
+
+   e.g.  .my-panel.is-open { animation: vb-in .4s var(--vb-ease) both; --vb-in: translateY(1.5em); }
+   The variables are registered as non-inheriting, so a value set on a parent never leaks
+   into a child that runs the same keyframes (the JS registers them too, for shadow roots).
+   ========================================================================== */
+@property --vb-in { syntax: "*"; inherits: false; }
+@property --vb-out { syntax: "*"; inherits: false; }
+@property --vb-in-o { syntax: "*"; inherits: false; }
+@property --vb-out-o { syntax: "*"; inherits: false; }
+@property --vb-from { syntax: "*"; inherits: false; }
+@property --vb-to { syntax: "*"; inherits: false; }
+@property --vb-pass-a { syntax: "*"; inherits: false; }
+@property --vb-pass-b { syntax: "*"; inherits: false; }
+@property --vb-pan { syntax: "*"; inherits: false; }
+
+@keyframes vb-in { from { opacity: var(--vb-in-o, 0); transform: var(--vb-in, none); } }
+@keyframes vb-out { to { opacity: var(--vb-out-o, 0); transform: var(--vb-out, none); } }
+@keyframes vb-spin { to { transform: rotate(1turn); } }
+@keyframes vb-flip { to { transform: rotateX(1turn); } }
+@keyframes vb-shake {
+  12%, 36%, 60%, 84% { transform: translate(calc(-1 * var(--vb-sx, .55em)), calc(-1 * var(--vb-sy, 0px))); }
+  24%, 48%, 72% { transform: translate(var(--vb-sx, .55em), var(--vb-sy, 0px)); }
+}
+@keyframes vb-beat { 50% { transform: scale(var(--vb-beat, 1.07)); } }
+@keyframes vb-pass { 49% { transform: var(--vb-pass-a); } 50% { opacity: 0; transform: var(--vb-pass-b); } 51% { opacity: 1; } 100% { transform: none; } }
+@keyframes vb-pan { to { background-position: var(--vb-pan); } }
+@keyframes vb-slide { from { transform: var(--vb-from, none); } to { transform: var(--vb-to, none); } }
+

@@ -1,0 +1,201 @@
+/* ==========================================================================
+   Buttons -- <button class="vb-btn vb-primary vb-lg" data-vb-variant="swap-up">
+   data-vb-variant : lift slide slide-up split circle spot sweep shine pulse 3d
+                     swap-up push-aside swing-in shrink-ring two-tone ring-grow ring-close cube wave
+                     doors jelly border-draw neon arrow glitch
+   data-vb-fill    : solid (default) | outline | soft | ghost | gradient | glass
+   data-vb-shape   : rounded (default) | square | pill | circle | cut | leaf
+   data-vb-ripple  : (boolean) material ink ripple on click -- combines with any variant
+   The JS wraps the content in <span class="vb-btn-label"> and copies the text to
+   data-vb-text (used by the text-swap variants); everything else is pure CSS.
+   ========================================================================== */
+.vb-btn {
+  --vb-btn-bg: var(--vb-c);
+  --vb-btn-fg: var(--vb-on);
+  --vb-btn-bd: var(--vb-c);
+  --vb-fx: color-mix(in srgb, var(--vb-c) 78%, #000);  /* the hover "fill layer" colour */
+  --vb-fx-fg: var(--vb-on);                             /* text colour over the fill layer */
+  position: relative; isolation: isolate; overflow: hidden; overflow: clip;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em;
+  padding: .7em 1.5em; margin: 0;
+  font-family: var(--vb-font); font-size: 1rem; font-weight: 600; line-height: 1.2; letter-spacing: .01em;
+  text-decoration: none; text-align: center; white-space: nowrap; vertical-align: middle;
+  color: var(--vb-btn-fg); background: var(--vb-btn-bg);
+  border: 2px solid var(--vb-btn-bd); border-radius: var(--vb-radius);
+  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: color var(--vb-dur) var(--vb-ease), background-color var(--vb-dur) var(--vb-ease), border-color var(--vb-dur) var(--vb-ease), box-shadow var(--vb-dur) var(--vb-ease), transform var(--vb-dur) var(--vb-ease);
+}
+.vb-btn:hover { color: var(--vb-fx-fg); }
+.vb-btn:focus-visible { outline: 0; box-shadow: 0 0 0 .22em color-mix(in srgb, var(--vb-c) 40%, transparent); }
+.vb-btn:disabled, .vb-btn.vb-is-disabled { opacity: .55; pointer-events: none; }
+.vb-btn .vb-btn-label { position: relative; display: inline-flex; align-items: center; gap: .5em; transition: transform var(--vb-dur) var(--vb-ease), opacity var(--vb-dur) var(--vb-ease); }
+.vb-btn::before, .vb-btn::after { pointer-events: none; }
+.vb-btn-block { display: flex; width: 100%; }
+
+/* no variant: a plain colour change */
+.vb-btn:not([data-vb-variant]):hover, .vb-btn[data-vb-variant=""]:hover, .vb-btn[data-vb-variant="lift"]:hover { background: var(--vb-fx); border-color: var(--vb-fx); }
+
+/* --- fills ------------------------------------------------------------- */
+.vb-btn[data-vb-fill="outline"] { --vb-btn-bg: transparent; --vb-btn-fg: var(--vb-c); --vb-fx: var(--vb-c); }
+.vb-btn[data-vb-fill="soft"] { --vb-btn-bg: color-mix(in srgb, var(--vb-c) 14%, transparent); --vb-btn-bd: transparent; --vb-btn-fg: color-mix(in srgb, var(--vb-c) 85%, var(--vb-text)); --vb-fx: var(--vb-c); }
+.vb-btn[data-vb-fill="ghost"] { --vb-btn-bg: transparent; --vb-btn-bd: transparent; --vb-btn-fg: var(--vb-c); --vb-fx: color-mix(in srgb, var(--vb-c) 14%, transparent); --vb-fx-fg: var(--vb-c); }
+.vb-btn[data-vb-fill="gradient"] { --vb-btn-bd: transparent; background: linear-gradient(135deg, var(--vb-c), color-mix(in srgb, var(--vb-c) 45%, var(--vb-accent))); }
+.vb-btn[data-vb-fill="gradient"]:not([data-vb-variant]):hover { background: linear-gradient(135deg, var(--vb-fx), color-mix(in srgb, var(--vb-fx) 45%, var(--vb-accent))); }
+.vb-btn[data-vb-fill="glass"] { --vb-btn-bg: rgba(255, 255, 255, .14); --vb-btn-bd: rgba(255, 255, 255, .35); --vb-btn-fg: var(--vb-text); --vb-fx: color-mix(in srgb, var(--vb-c) 70%, transparent); backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); }
+
+/* --- shapes ------------------------------------------------------------ */
+.vb-btn[data-vb-shape="square"] { border-radius: 0; }
+.vb-btn[data-vb-shape="pill"] { border-radius: 999px; }
+.vb-btn[data-vb-shape="circle"] { border-radius: 50%; padding: 0; width: 2.9em; height: 2.9em; }
+.vb-btn[data-vb-shape="leaf"] { border-radius: 1.3em .2em; }
+.vb-btn[data-vb-shape="cut"] { border-radius: 0; clip-path: polygon(.7em 0, 100% 0, 100% calc(100% - .7em), calc(100% - .7em) 100%, 0 100%, 0 .7em); }
+
+/* --- shared fill layer for the "layer" variants ------------------------ */
+.vb-btn:is([data-vb-variant="slide"], [data-vb-variant="slide-up"], [data-vb-variant="split"], [data-vb-variant="circle"], [data-vb-variant="spot"], [data-vb-variant="sweep"], [data-vb-variant="push-aside"], [data-vb-variant="swing-in"], [data-vb-variant="two-tone"])::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; background: var(--vb-fx);
+  transition: transform calc(var(--vb-dur) * 1.2) var(--vb-ease), clip-path calc(var(--vb-dur) * 1.5) var(--vb-ease);
+}
+/* slide: fill from the left */
+.vb-btn[data-vb-variant="slide"]::before { transform: scaleX(0); transform-origin: right; }
+.vb-btn[data-vb-variant="slide"]:hover::before { transform: scaleX(1); transform-origin: left; }
+/* slide-up: fill from the bottom */
+.vb-btn[data-vb-variant="slide-up"]::before { transform: scaleY(0); transform-origin: bottom; }
+.vb-btn[data-vb-variant="slide-up"]:hover::before { transform: scaleY(1); }
+/* split: two halves meet in the middle */
+.vb-btn[data-vb-variant="split"]::before { right: 50%; transform: scaleX(0); transform-origin: left; }
+.vb-btn[data-vb-variant="split"]::after { content: ""; position: absolute; z-index: -1; inset: 0 0 0 50%; background: var(--vb-fx); transform: scaleX(0); transform-origin: right; transition: transform calc(var(--vb-dur) * 1.2) var(--vb-ease); }
+.vb-btn[data-vb-variant="split"]:hover::before, .vb-btn[data-vb-variant="split"]:hover::after { transform: scaleX(1); }
+/* circle: a disc grows from the centre */
+.vb-btn[data-vb-variant="circle"]::before { clip-path: circle(0% at 50% 50%); }
+.vb-btn[data-vb-variant="circle"]:hover::before { clip-path: circle(75% at 50% 50%); }
+/* spot: a disc grows from where the pointer entered (JS sets --vb-x/--vb-y) */
+.vb-btn[data-vb-variant="spot"]::before { clip-path: circle(0% at var(--vb-x, 50%) var(--vb-y, 50%)); }
+.vb-btn[data-vb-variant="spot"]:hover::before { clip-path: circle(150% at var(--vb-x, 50%) var(--vb-y, 50%)); }
+/* sweep: a skewed panel sweeps across */
+.vb-btn[data-vb-variant="sweep"]::before { left: -15%; right: -15%; transform: translateX(-105%) skewX(-25deg); }
+.vb-btn[data-vb-variant="sweep"]:hover::before { transform: translateX(0) skewX(-25deg); }
+/* swing-in: a rotated block swings in */
+.vb-btn[data-vb-variant="swing-in"]::before { left: -25%; width: 150%; transform: rotate(12deg) translateY(110%); transform-origin: 0 100%; transition-timing-function: var(--vb-bounce); }
+.vb-btn[data-vb-variant="swing-in"]:hover::before { transform: rotate(0) translateY(0); }
+.vb-btn[data-vb-variant="swing-in"]:hover { transform: scale(1.06); }
+/* push-aside: the text is pushed out by a panel carrying the same text */
+.vb-btn[data-vb-variant="push-aside"]::before { content: attr(data-vb-text); display: flex; align-items: center; justify-content: center; color: var(--vb-fx-fg); transform: translateX(-100%); }
+.vb-btn[data-vb-variant="push-aside"]:hover::before { transform: translateX(0); }
+.vb-btn[data-vb-variant="push-aside"]:hover .vb-btn-label { transform: translateX(110%); }
+/* two-tone: two layers rise one after another */
+.vb-btn[data-vb-variant="two-tone"]::before { background: color-mix(in srgb, var(--vb-fx) 45%, #fff); transform: translateY(102%); }
+.vb-btn[data-vb-variant="two-tone"]::after { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--vb-fx); transform: translateY(102%); transition: transform calc(var(--vb-dur) * 1.2) var(--vb-ease) .12s; }
+.vb-btn[data-vb-variant="two-tone"]:hover::before, .vb-btn[data-vb-variant="two-tone"]:hover::after { transform: translateY(0); }
+
+/* lift */
+.vb-btn[data-vb-variant="lift"]:hover { transform: translateY(-3px); box-shadow: 0 .9em 1.4em -.7em color-mix(in srgb, var(--vb-c) 85%, #000); }
+.vb-btn[data-vb-variant="lift"]:active { transform: translateY(0); box-shadow: none; }
+
+/* shine: a light streak runs across */
+.vb-btn[data-vb-variant="shine"]::after { content: ""; position: absolute; top: -10%; bottom: -10%; left: -60%; width: 40%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); transform: skewX(-22deg); transition: left .7s var(--vb-ease); }
+.vb-btn[data-vb-variant="shine"]:hover::after { left: 125%; }
+.vb-btn[data-vb-variant="shine"]:hover { background: var(--vb-fx); border-color: var(--vb-fx); }
+
+/* pulse: an expanding ring while hovered */
+.vb-btn[data-vb-variant="pulse"] { overflow: visible; }
+.vb-btn[data-vb-variant="pulse"]:hover { background: var(--vb-fx); border-color: var(--vb-fx); animation: vb-btn-pulse 1.2s infinite; }
+@keyframes vb-btn-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--vb-c) 60%, transparent); } 100% { box-shadow: 0 0 0 .9em transparent; } }
+
+/* 3d: a solid edge underneath, presses down */
+.vb-btn[data-vb-variant="3d"] { overflow: visible; box-shadow: 0 .35em 0 color-mix(in srgb, var(--vb-c) 60%, #000); margin-bottom: .35em; transition-duration: .12s; }
+.vb-btn[data-vb-variant="3d"]:hover { transform: translateY(.1em); box-shadow: 0 .25em 0 color-mix(in srgb, var(--vb-c) 60%, #000); }
+.vb-btn[data-vb-variant="3d"]:active { transform: translateY(.35em); box-shadow: 0 0 0 color-mix(in srgb, var(--vb-c) 60%, #000); }
+
+/* swap-up: text slides up, a copy comes from below */
+.vb-btn[data-vb-variant="swap-up"]::after { content: attr(data-vb-text); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transform: translateY(35%); transition: transform var(--vb-dur) var(--vb-ease), opacity var(--vb-dur) var(--vb-ease); }
+.vb-btn[data-vb-variant="swap-up"]:hover { background: var(--vb-fx); border-color: var(--vb-fx); }
+.vb-btn[data-vb-variant="swap-up"]:hover::after { opacity: 1; transform: translateY(0); }
+.vb-btn[data-vb-variant="swap-up"]:hover .vb-btn-label { opacity: 0; transform: translateY(-35%); }
+
+/* cube: the text turns over like a cube */
+.vb-btn[data-vb-variant="cube"] .vb-btn-label { transform-origin: 50% 50% -.7em; }
+.vb-btn[data-vb-variant="cube"]::after { content: attr(data-vb-text); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transform: rotateX(90deg); transform-origin: 50% 50% -.7em; opacity: 0; transition: transform var(--vb-dur) var(--vb-ease), opacity var(--vb-dur); }
+.vb-btn[data-vb-variant="cube"]:hover { background: var(--vb-fx); border-color: var(--vb-fx); }
+.vb-btn[data-vb-variant="cube"]:hover .vb-btn-label { transform: rotateX(-90deg); opacity: 0; }
+.vb-btn[data-vb-variant="cube"]:hover::after { transform: rotateX(0); opacity: 1; }
+
+/* wave: letters jump one after another (JS splits them into .vb-ch) */
+.vb-btn[data-vb-variant="wave"]:hover { background: var(--vb-fx); border-color: var(--vb-fx); }
+.vb-btn[data-vb-variant="wave"] .vb-ch { display: inline-block; white-space: pre; }
+.vb-btn .vb-word { white-space: nowrap; }
+.vb-btn[data-vb-variant="wave"]:hover .vb-ch { animation: vb-btn-wave .5s var(--vb-ease) calc(var(--vb-i) * 45ms) both; }
+@keyframes vb-btn-wave { 40% { transform: translateY(-.45em); } 70% { transform: translateY(.08em); } }
+
+/* shrink-ring: shrinks and throws a ring */
+.vb-btn[data-vb-variant="shrink-ring"] { overflow: visible; transition-timing-function: var(--vb-bounce); }
+.vb-btn[data-vb-variant="shrink-ring"]::before { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid var(--vb-c); opacity: 0; }
+.vb-btn[data-vb-variant="shrink-ring"]:hover { transform: scale(.92); background: var(--vb-fx); border-color: var(--vb-fx); }
+.vb-btn[data-vb-variant="shrink-ring"]:hover::before { animation: vb-btn-ring-throw .7s var(--vb-ease) .1s; }
+@keyframes vb-btn-ring-throw { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35, 1.7); } }
+
+/* ring-grow: an outer ring grows out of the button */
+.vb-btn[data-vb-variant="ring-grow"] { overflow: visible; }
+.vb-btn[data-vb-variant="ring-grow"]::before { content: ""; position: absolute; inset: -.4em; border-radius: calc(var(--vb-radius) + .4em); border: 2px solid var(--vb-c); opacity: 0; transform: scale3d(.8, .5, 1); transition: transform var(--vb-dur) var(--vb-bounce), opacity var(--vb-dur); }
+.vb-btn[data-vb-variant="ring-grow"][data-vb-shape="pill"]::before { border-radius: 999px; }
+.vb-btn[data-vb-variant="ring-grow"][data-vb-shape="circle"]::before { border-radius: 50%; }
+.vb-btn[data-vb-variant="ring-grow"]:hover::before { opacity: 1; transform: scale3d(1, 1, 1); }
+.vb-btn[data-vb-variant="ring-grow"]:hover { background: var(--vb-fx); border-color: var(--vb-fx); }
+
+/* ring-close: an outer ring collapses onto the button */
+.vb-btn[data-vb-variant="ring-close"] { overflow: visible; }
+.vb-btn[data-vb-variant="ring-close"]::before { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid var(--vb-c); opacity: 0; transform: scale3d(1.25, 1.5, 1); transition: transform var(--vb-dur) var(--vb-ease), opacity var(--vb-dur); }
+.vb-btn[data-vb-variant="ring-close"]:hover::before { opacity: 1; transform: scale3d(1.08, 1.25, 1); }
+.vb-btn[data-vb-variant="ring-close"]:hover { background: var(--vb-fx); border-color: var(--vb-fx); }
+
+/* doors: two doors open to show the text underneath */
+.vb-btn[data-vb-variant="doors"] { --vb-btn-bg: transparent; --vb-btn-fg: var(--vb-c); }
+.vb-btn[data-vb-variant="doors"]::before, .vb-btn[data-vb-variant="doors"]::after { content: attr(data-vb-text); position: absolute; z-index: 1; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--vb-c); color: var(--vb-on); transition: transform var(--vb-dur) var(--vb-ease); }
+.vb-btn[data-vb-variant="doors"]::before { clip-path: inset(0 0 49.5% 0); }  /* halves overlap a hair: no seam */
+.vb-btn[data-vb-variant="doors"]::after { clip-path: inset(50% 0 0 0); }
+.vb-btn[data-vb-variant="doors"]:hover { color: var(--vb-c); }
+.vb-btn[data-vb-variant="doors"]:hover::before { transform: translateY(-52%); }
+.vb-btn[data-vb-variant="doors"]:hover::after { transform: translateY(52%); }
+
+/* jelly: wobbles */
+.vb-btn[data-vb-variant="jelly"]:hover { background: var(--vb-fx); border-color: var(--vb-fx); animation: vb-btn-jelly .8s both; }
+@keyframes vb-btn-jelly { 0%, 100% { transform: scale3d(1, 1, 1); } 30% { transform: scale3d(1.18, .82, 1); } 40% { transform: scale3d(.84, 1.16, 1); } 50% { transform: scale3d(1.1, .9, 1); } 65% { transform: scale3d(.96, 1.04, 1); } 75% { transform: scale3d(1.03, .97, 1); } }
+
+/* border-draw: the outline is drawn around the button */
+.vb-btn[data-vb-variant="border-draw"] { --vb-btn-bd: transparent; overflow: visible; }
+.vb-btn[data-vb-variant="border-draw"]:not([data-vb-fill]) { --vb-btn-bg: transparent; --vb-btn-fg: var(--vb-c); }
+.vb-btn[data-vb-variant="border-draw"]::before, .vb-btn[data-vb-variant="border-draw"]::after { content: ""; position: absolute; width: 0; height: 0; border: 2px solid transparent; border-radius: inherit; }
+.vb-btn[data-vb-variant="border-draw"]::before { top: -2px; left: -2px; }
+.vb-btn[data-vb-variant="border-draw"]::after { bottom: -2px; right: -2px; }
+.vb-btn[data-vb-variant="border-draw"]:hover { --vb-fx-fg: var(--vb-c); }
+.vb-btn[data-vb-variant="border-draw"]:hover::before { width: calc(100% + 4px); height: calc(100% + 4px); border-top-color: var(--vb-c); border-right-color: var(--vb-c); transition: width .25s linear, height .25s linear .25s; }
+.vb-btn[data-vb-variant="border-draw"]:hover::after { width: calc(100% + 4px); height: calc(100% + 4px); border-bottom-color: var(--vb-c); border-left-color: var(--vb-c); transition: border-color 0s .5s, width .25s linear .5s, height .25s linear .75s; }
+
+/* neon: glows */
+.vb-btn[data-vb-variant="neon"] { overflow: visible; }
+.vb-btn[data-vb-variant="neon"]:hover { background: var(--vb-c); border-color: var(--vb-c); color: var(--vb-on); box-shadow: 0 0 .5em var(--vb-c), 0 0 1.6em color-mix(in srgb, var(--vb-c) 70%, transparent), 0 0 3.2em color-mix(in srgb, var(--vb-c) 35%, transparent); text-shadow: 0 0 .5em rgba(255, 255, 255, .6); }
+
+/* arrow: an arrow slides in on the right */
+.vb-btn[data-vb-variant="arrow"]::after { content: "\2192"; position: absolute; right: 1.1em; opacity: 0; transform: translateX(-.6em); transition: transform var(--vb-dur) var(--vb-ease), opacity var(--vb-dur); }
+.vb-btn[data-vb-variant="arrow"] .vb-btn-label { transition: transform var(--vb-dur) var(--vb-ease); }
+.vb-btn[data-vb-variant="arrow"]:hover { background: var(--vb-fx); border-color: var(--vb-fx); }
+.vb-btn[data-vb-variant="arrow"]:hover .vb-btn-label { transform: translateX(-.7em); }
+.vb-btn[data-vb-variant="arrow"]:hover::after { opacity: 1; transform: translateX(0); }
+
+/* glitch: RGB-split jitter */
+.vb-btn[data-vb-variant="glitch"]:hover { background: var(--vb-fx); border-color: var(--vb-fx); animation: vb-btn-glitch .45s steps(2, end) infinite; }
+@keyframes vb-btn-glitch {
+  0% { transform: translate(0); text-shadow: -2px 0 #ff2d75, 2px 0 #22d3ee; }
+  25% { transform: translate(-2px, 1px) skewX(-6deg); text-shadow: 2px 0 #ff2d75, -2px 0 #22d3ee; }
+  50% { transform: translate(2px, -1px); clip-path: inset(10% 0 30% 0); }
+  75% { transform: translate(-1px, 0) skewX(4deg); clip-path: none; text-shadow: -1px 0 #ff2d75, 1px 0 #22d3ee; }
+  100% { transform: translate(0); }
+}
+
+/* --- ripple (data-vb-ripple, any variant) ------------------------------- */
+.vb-ripple-ink { position: absolute; z-index: 0; border-radius: 50%; background: currentColor; opacity: .3; transform: scale(0); pointer-events: none; animation: vb-out .6s var(--vb-ease) forwards; --vb-out: scale(1); }
+
+/* --- button group ------------------------------------------------------ */
+.vb-btn-group { display: inline-flex; isolation: isolate; }
+.vb-btn-group > .vb-btn:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -2px; }
+.vb-btn-group > .vb-btn:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.vb-btn-group > .vb-btn:hover { z-index: 1; }
