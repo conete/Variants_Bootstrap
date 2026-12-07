@@ -1,0 +1,192 @@
+/* ==========================================================================
+   Radio groups
+   <div class="vb-radios vb-primary" data-vb-variant="glide" aria-label="Service">
+     <label class="vb-radio"><input type="radio" name="svc" value="wash" checked> <span class="vb-radio-label">Car wash</span></label>
+     <label class="vb-radio"><input type="radio" name="svc" value="oil"> <span class="vb-radio-label">Oil change</span></label>
+   </div>
+   data-vb-variant : dot (default) | fill | ring | check | fade | pop | ripple | neu | morph | flip | draw |
+                     orbit | liquid | tile | segment | drop | teleport | glide | tunnel | hop | worm
+   data-vb-layout  : row (default, wraps on small screens) | stack
+   The JS gives each option <span class="vb-radio-box"><span class="vb-radio-dot"></span></span> and, for the
+   travelling variants (glide, tunnel, hop, worm, segment), ONE shared dot (.vb-radios-ink > .vb-radios-dot) that
+   moves from option to option. It keeps three classes on the options:
+     .vb-is-checked   the selected option
+     .vb-is-picked    just selected  -> plays the "enter" animation (never on page load)
+     .vb-was-checked  just left      -> plays the "leave" animation
+   Tuning variables (on the group or one option): --vb-radio-s circle size, --vb-radio-d dot size,
+   --vb-radio-bw ring width, --vb-radio-t colour fade time.
+   ========================================================================== */
+.vb-radios {
+  --vb-radio-s: 1.3em; --vb-radio-d: .56em; --vb-radio-bw: 2px; --vb-radio-t: .45s;
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .7em 1.6em;
+  font-size: 1rem; line-height: 1.4; color: var(--vb-text);
+}
+.vb-radios:is([data-vb-layout="stack"], .vb-radios-stack) { flex-direction: column; align-items: flex-start; gap: .85em; }
+.vb-radio { position: relative; display: inline-flex; align-items: center; gap: .65em; margin: 0; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.vb-radio-input { position: absolute; left: 0; top: 0; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.vb-radio-box {
+  position: relative; flex: none; display: grid; place-items: center; width: var(--vb-radio-s); height: var(--vb-radio-s);
+  border: var(--vb-radio-bw) solid var(--vb-border); border-radius: 50%; background: var(--vb-surface);
+  transition: border-color var(--vb-radio-t), background-color var(--vb-radio-t), box-shadow .3s, transform .35s var(--vb-ease), border-radius .35s var(--vb-ease);
+}
+.vb-radio-dot { position: relative; z-index: 1; width: var(--vb-radio-d); height: var(--vb-radio-d); border-radius: 50%; background: var(--vb-c); transform: scale(0); transition: transform .3s var(--vb-bounce), opacity .3s, background-color .3s, border-radius .35s; }
+.vb-radio-label { position: relative; transition: color .3s; }
+.vb-radio-label small { display: block; color: var(--vb-muted); font-size: .82em; }
+.vb-radio:hover .vb-radio-box { border-color: color-mix(in srgb, var(--vb-c) 55%, var(--vb-border)); }
+.vb-radio-input:focus-visible ~ .vb-radio-box { box-shadow: 0 0 0 .22em color-mix(in srgb, var(--vb-c) 35%, transparent); }
+.vb-radio-input:checked ~ .vb-radio-box { border-color: var(--vb-c); }
+.vb-radio-input:checked ~ .vb-radio-box .vb-radio-dot { transform: scale(1); }
+.vb-radio-input:disabled ~ * { opacity: .5; }
+.vb-radio:has(.vb-radio-input:disabled) { cursor: not-allowed; }
+.vb-radio-box svg { position: absolute; overflow: visible; pointer-events: none; fill: none; stroke: var(--vb-c); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.vb-radio-box svg path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .35s ease-in-out .1s; }
+.vb-radio-input:checked ~ .vb-radio-box svg path { stroke-dashoffset: 0; }
+
+/* the shared travelling dot (glide, tunnel, hop, worm) / pill (segment) */
+.vb-radios-ink { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.vb-radios-dot { position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 50%; background: var(--vb-c); opacity: 0; transition: transform .5s var(--vb-ease), opacity .3s, scale .25s; }
+.vb-radios-ink.vb-is-placed > .vb-radios-dot { opacity: 1; }
+.vb-radios.vb-has-ink .vb-radio-dot { visibility: hidden; }
+
+/* fill: the circle fills, a small light dot stays in the middle */
+.vb-radios[data-vb-variant="fill"] .vb-radio-input:checked ~ .vb-radio-box { background: var(--vb-c); }
+.vb-radios[data-vb-variant="fill"] .vb-radio-dot { --vb-radio-d: .42em; background: var(--vb-on); }
+
+/* ring: the edge thickens inwards */
+.vb-radios[data-vb-variant="ring"] .vb-radio-dot { display: none; }
+.vb-radios[data-vb-variant="ring"] .vb-radio-input:checked ~ .vb-radio-box { box-shadow: inset 0 0 0 calc(var(--vb-radio-s) * .28) var(--vb-c); }
+.vb-radios[data-vb-variant="ring"] .vb-radio-input:checked:focus-visible ~ .vb-radio-box { box-shadow: inset 0 0 0 calc(var(--vb-radio-s) * .28) var(--vb-c), 0 0 0 .22em color-mix(in srgb, var(--vb-c) 35%, transparent); }
+
+/* check: the circle fills and a tick is drawn */
+.vb-radios[data-vb-variant="check"] .vb-radio-dot { display: none; }
+.vb-radios[data-vb-variant="check"] .vb-radio-input:checked ~ .vb-radio-box { background: var(--vb-c); }
+.vb-radios[data-vb-variant="check"] .vb-radio-box svg { left: 14%; top: 14%; width: 72%; height: 72%; stroke: var(--vb-on); stroke-width: 13; }
+
+/* fade: no movement at all, the dot and a tint fade in */
+.vb-radios[data-vb-variant="fade"] .vb-radio-dot { transform: none; opacity: 0; transition: opacity .6s; }
+.vb-radios[data-vb-variant="fade"] .vb-radio-input:checked ~ .vb-radio-box .vb-radio-dot { transform: none; opacity: 1; }
+.vb-radios[data-vb-variant="fade"] .vb-radio-box { transition-duration: .6s; }
+.vb-radios[data-vb-variant="fade"] .vb-radio-input:checked ~ .vb-radio-box { background: color-mix(in srgb, var(--vb-c) 10%, var(--vb-surface)); }
+
+/* pop: the dot overshoots and the circle beats */
+.vb-radios[data-vb-variant="pop"] .vb-radio.vb-is-picked .vb-radio-dot { animation: vb-radio-pop .5s var(--vb-ease); }
+.vb-radios[data-vb-variant="pop"] .vb-radio.vb-is-picked .vb-radio-box { animation: vb-beat .4s; --vb-beat: 1.16; }
+@keyframes vb-radio-pop { 0% { transform: scale(0); } 45% { transform: scale(1.55); } 70% { transform: scale(.82); } 100% { transform: scale(1); } }
+
+/* ripple: two rings spread out from the circle */
+.vb-radios[data-vb-variant="ripple"] .vb-radio-box::before, .vb-radios[data-vb-variant="ripple"] .vb-radio-box::after { content: ""; position: absolute; inset: calc(-1 * var(--vb-radio-bw)); border: 2px solid var(--vb-c); border-radius: 50%; opacity: 0; pointer-events: none; }
+.vb-radios[data-vb-variant="ripple"] .vb-radio.vb-is-picked .vb-radio-box::before { animation: vb-radio-ring .75s var(--vb-ease); }
+.vb-radios[data-vb-variant="ripple"] .vb-radio.vb-is-picked .vb-radio-box::after { animation: vb-radio-ring .75s .2s var(--vb-ease); }
+@keyframes vb-radio-ring { 0% { opacity: .85; transform: scale(1); } 100% { opacity: 0; transform: scale(2.5); } }
+
+/* neu: soft extruded circle that is pressed in when chosen (best on --vb-surface-2) */
+.vb-radios[data-vb-variant="neu"] { --vb-radio-s: 1.55em; }
+.vb-radios[data-vb-variant="neu"] .vb-radio-box { border-color: transparent; background: var(--vb-surface-2); box-shadow: .16em .16em .38em var(--vb-neu-lo, rgba(15, 23, 42, .18)), -.16em -.16em .38em var(--vb-neu-hi, rgba(255, 255, 255, .9)); }
+.vb-radios[data-vb-variant="neu"] .vb-radio-input:checked ~ .vb-radio-box { border-color: transparent; box-shadow: inset .14em .14em .32em var(--vb-neu-lo, rgba(15, 23, 42, .18)), inset -.14em -.14em .32em var(--vb-neu-hi, rgba(255, 255, 255, .9)); }
+.vb-radios[data-vb-variant="neu"] .vb-radio-dot { box-shadow: 0 0 .55em var(--vb-c); }
+.vb-radios[data-vb-variant="neu"] .vb-radio-input:focus-visible ~ .vb-radio-box { outline: 2px solid color-mix(in srgb, var(--vb-c) 45%, transparent); outline-offset: 3px; }
+[data-vb-theme="dark"] .vb-radios[data-vb-variant="neu"], .vb-radios[data-vb-variant="neu"][data-vb-theme="dark"] { --vb-neu-lo: rgba(0, 0, 0, .55); --vb-neu-hi: rgba(255, 255, 255, .06); }
+
+/* morph: a tilted rounded square turns into a circle */
+.vb-radios[data-vb-variant="morph"] .vb-radio-box { border-radius: 28%; transform: rotate(45deg) scale(.86); }
+.vb-radios[data-vb-variant="morph"] .vb-radio-input:checked ~ .vb-radio-box { border-radius: 50%; transform: none; background: color-mix(in srgb, var(--vb-c) 12%, var(--vb-surface)); }
+.vb-radios[data-vb-variant="morph"] .vb-radio-dot { border-radius: 28%; transition: transform .4s var(--vb-bounce) .05s, border-radius .4s; }
+.vb-radios[data-vb-variant="morph"] .vb-radio-input:checked ~ .vb-radio-box .vb-radio-dot { border-radius: 50%; }
+
+/* flip: the circle turns over to its filled side */
+.vb-radios[data-vb-variant="flip"] .vb-radio-box { transform: perspective(4em) rotateY(0deg); transition: transform .5s var(--vb-ease), background-color 0s .2s, border-color 0s .2s, box-shadow .3s; }
+.vb-radios[data-vb-variant="flip"] .vb-radio-input:checked ~ .vb-radio-box { transform: perspective(4em) rotateY(180deg); background: var(--vb-c); }
+.vb-radios[data-vb-variant="flip"] .vb-radio-dot { --vb-radio-d: .42em; background: var(--vb-on); transition: transform 0s .2s; }
+
+/* draw: a ring is drawn round the circle, then the dot appears */
+.vb-radios[data-vb-variant="draw"] .vb-radio-box svg { left: calc(-1 * var(--vb-radio-bw)); top: calc(-1 * var(--vb-radio-bw)); width: calc(100% + 2 * var(--vb-radio-bw)); height: calc(100% + 2 * var(--vb-radio-bw)); transform: rotate(-90deg); }
+.vb-radios[data-vb-variant="draw"] .vb-radio-box svg path { transition: stroke-dashoffset .55s ease-in-out; }
+.vb-radios[data-vb-variant="draw"] .vb-radio-input:checked ~ .vb-radio-box { border-color: var(--vb-border); }
+.vb-radios[data-vb-variant="draw"] .vb-radio-dot { transition: transform .3s var(--vb-bounce); }
+.vb-radios[data-vb-variant="draw"] .vb-radio-input:checked ~ .vb-radio-box .vb-radio-dot { transition-delay: .4s; }
+
+/* orbit: the dot spirals in from the edge (and out again) */
+.vb-radios[data-vb-variant="orbit"] .vb-radio.vb-is-picked .vb-radio-dot { animation: vb-radio-orbit .65s var(--vb-ease) both; }
+.vb-radios[data-vb-variant="orbit"] .vb-radio.vb-was-checked .vb-radio-dot { animation: vb-radio-orbit .5s var(--vb-ease) reverse both; }
+@keyframes vb-radio-orbit {
+  from { opacity: 0; transform: rotate(-320deg) translateX(calc(var(--vb-radio-s) * .36)) scale(.3); }
+  30% { opacity: 1; }
+  to { opacity: 1; transform: rotate(0deg) translateX(0) scale(1); }
+}
+
+/* liquid: colour rises in the circle like water, with a turning wave on top */
+.vb-radios[data-vb-variant="liquid"] .vb-radio-box { overflow: hidden; overflow: clip; }
+.vb-radios[data-vb-variant="liquid"] .vb-radio-box::before { content: ""; position: absolute; left: -50%; top: 115%; width: 200%; height: 200%; border-radius: 42%; background: var(--vb-c); transition: top .75s var(--vb-ease); }
+.vb-radios[data-vb-variant="liquid"] .vb-radio-input:checked ~ .vb-radio-box::before { top: -45%; }
+.vb-radios[data-vb-variant="liquid"] .vb-radio:is(.vb-is-picked, .vb-was-checked) .vb-radio-box::before { animation: vb-spin 1.1s linear; }
+.vb-radios[data-vb-variant="liquid"] .vb-radio-dot { --vb-radio-d: .42em; background: var(--vb-on); }
+.vb-radios[data-vb-variant="liquid"] .vb-radio-input:checked ~ .vb-radio-box .vb-radio-dot { transition-delay: .45s; }
+
+/* tile: every option is a card (add a <small> line in the label for a description) */
+.vb-radios[data-vb-variant="tile"] { gap: .75em; align-items: stretch; }
+.vb-radios[data-vb-variant="tile"] .vb-radio { padding: .75em 1em; border: 2px solid var(--vb-border); border-radius: var(--vb-radius); background: var(--vb-surface); transition: border-color .3s, background-color .3s, box-shadow .3s, transform .3s var(--vb-ease); }
+.vb-radios[data-vb-variant="tile"] .vb-radio:hover { border-color: color-mix(in srgb, var(--vb-c) 45%, var(--vb-border)); transform: translateY(-2px); box-shadow: var(--vb-shadow-sm); }
+.vb-radios[data-vb-variant="tile"] .vb-radio.vb-is-checked { border-color: var(--vb-c); background: color-mix(in srgb, var(--vb-c) 7%, var(--vb-surface)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--vb-c) 18%, transparent); }
+.vb-radios[data-vb-variant="tile"] .vb-radio-input:checked ~ .vb-radio-box { background: var(--vb-c); }
+.vb-radios[data-vb-variant="tile"] .vb-radio-dot { --vb-radio-d: .42em; background: var(--vb-on); }
+.vb-radios[data-vb-variant="tile"]:is([data-vb-layout="stack"], .vb-radios-stack) .vb-radio { align-self: stretch; }
+
+/* segment: a segmented control, one pill slides behind the choice */
+.vb-radios[data-vb-variant="segment"] { display: inline-flex; gap: 0; padding: .25em; border: 1px solid var(--vb-border); border-radius: 999px; background: var(--vb-surface-2); max-width: 100%; }
+.vb-radios[data-vb-variant="segment"]:is([data-vb-layout="stack"], .vb-radios-stack, .vb-is-wrapped) { border-radius: calc(var(--vb-radius) + .25em); }
+.vb-radios[data-vb-variant="segment"] .vb-radio { z-index: 2; justify-content: center; padding: .45em 1.15em; border-radius: 999px; font-weight: 500; transition: color .35s; }
+.vb-radios[data-vb-variant="segment"] .vb-radio-box { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.vb-radios[data-vb-variant="segment"] .vb-radio.vb-is-checked { color: var(--vb-on); }
+.vb-radios[data-vb-variant="segment"] .vb-radio:has(.vb-radio-input:focus-visible) { box-shadow: 0 0 0 .2em color-mix(in srgb, var(--vb-c) 35%, transparent); }
+.vb-radios[data-vb-variant="segment"] .vb-radios-ink { z-index: 0; }
+.vb-radios[data-vb-variant="segment"] .vb-radios-dot { border-radius: 999px; box-shadow: var(--vb-shadow-sm); transition: transform .42s var(--vb-ease), width .42s var(--vb-ease), height .42s var(--vb-ease), opacity .3s; }
+.vb-radios[data-vb-variant="segment"]:not(.vb-has-ink) .vb-radio.vb-is-checked { background: var(--vb-c); }
+
+/* drop: the dot sinks into its circle like a stone into a well (a ripple on the water), and rises out of the new one */
+.vb-radios[data-vb-variant="drop"] .vb-radio-box { overflow: hidden; overflow: clip; transition-duration: .6s; }
+.vb-radios[data-vb-variant="drop"] .vb-radio-input:checked ~ .vb-radio-box { background: color-mix(in srgb, var(--vb-c) 12%, var(--vb-surface)); transition-delay: .15s; }
+.vb-radios[data-vb-variant="drop"] .vb-radio-box::after { content: ""; position: absolute; left: 50%; top: 58%; width: 80%; height: 34%; margin: -17% 0 0 -40%; border: 1.5px solid var(--vb-c); border-radius: 50%; opacity: 0; pointer-events: none; }
+.vb-radios[data-vb-variant="drop"] .vb-radio.vb-was-checked .vb-radio-dot { animation: vb-radio-sink .55s ease-in both; }
+.vb-radios[data-vb-variant="drop"] .vb-radio.vb-was-checked .vb-radio-box::after { animation: vb-radio-splash .6s .3s ease-out; }
+.vb-radios[data-vb-variant="drop"] .vb-radio.vb-is-picked .vb-radio-dot { animation: vb-radio-rise .6s .2s var(--vb-ease) both; }
+@keyframes vb-radio-sink {
+  0% { opacity: 1; transform: none; }
+  35% { opacity: 1; transform: translateY(.1em) scale(.78); }
+  100% { opacity: 0; transform: translateY(calc(var(--vb-radio-s) * .55)) scale(.2); }
+}
+@keyframes vb-radio-rise {
+  0% { opacity: 0; transform: translateY(calc(var(--vb-radio-s) * .55)) scale(.25); }
+  55% { opacity: 1; transform: translateY(-.1em) scale(1.1); }
+  80% { transform: translateY(.03em) scale(.96); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes vb-radio-splash { 0% { opacity: .9; transform: scale(.2); } 100% { opacity: 0; transform: scale(1.25); } }
+
+/* teleport: the chosen dot shakes, vanishes, and flashes into the new circle */
+.vb-radios[data-vb-variant="teleport"] .vb-radio.vb-was-checked .vb-radio-box { animation: vb-shake .35s; --vb-sx: .1em; }
+.vb-radios[data-vb-variant="teleport"] .vb-radio.vb-was-checked .vb-radio-dot { animation: vb-radio-vanish .22s .33s ease-in both; }
+.vb-radios[data-vb-variant="teleport"] .vb-radio.vb-is-picked .vb-radio-dot { animation: vb-radio-appear .4s .5s var(--vb-ease) both; }
+.vb-radios[data-vb-variant="teleport"] .vb-radio-input:checked ~ .vb-radio-box { transition-delay: .45s; }
+.vb-radios[data-vb-variant="teleport"] .vb-radio-box::after { content: ""; position: absolute; inset: 15%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--vb-c) 70%, #fff), transparent 70%); opacity: 0; pointer-events: none; }
+.vb-radios[data-vb-variant="teleport"] .vb-radio.vb-is-picked .vb-radio-box::after { animation: vb-radio-flash .5s .48s ease-out; }
+.vb-radios[data-vb-variant="teleport"] .vb-radio.vb-was-checked .vb-radio-box::after { animation: vb-radio-flash .35s .33s ease-out; }
+@keyframes vb-radio-vanish { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0) rotate(90deg); } }
+@keyframes vb-radio-appear { 0% { opacity: 0; transform: scale(0); } 55% { opacity: 1; transform: scale(1.45); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes vb-radio-flash { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(2.6); } }
+
+/* glide: one dot slides from the old circle to the new one (the circles fade grey <-> colour) */
+.vb-radios[data-vb-variant="glide"] .vb-radio-box { transition-duration: .55s; }
+.vb-radios[data-vb-variant="glide"] .vb-radio-input:checked ~ .vb-radio-box { transition-delay: .12s; }
+.vb-radios[data-vb-variant="glide"] .vb-radios-ink.vb-is-moving > .vb-radios-dot { scale: .7; }
+
+/* tunnel: the dot travels hidden, and is only seen through the circles it passes */
+.vb-radios[data-vb-variant="tunnel"] .vb-radios-dot { transition: transform .75s cubic-bezier(.6, 0, .35, 1), opacity .3s; }
+.vb-radios[data-vb-variant="tunnel"] .vb-radio-box { transition-duration: .6s; }
+.vb-radios[data-vb-variant="tunnel"] .vb-radio-input:checked ~ .vb-radio-box { transition-delay: .3s; }
+
+/* hop: the dot jumps from circle to circle until it lands on the new one (the JS plays the hops) */
+.vb-radios[data-vb-variant="hop"] .vb-radios-dot { transition: opacity .3s; }
+.vb-radios[data-vb-variant="hop"] .vb-radio-input:checked ~ .vb-radio-box { transition-delay: .2s; }
+
+/* worm: the dot stretches to the new circle, then its tail catches up */
+.vb-radios[data-vb-variant="worm"] .vb-radios-dot { border-radius: 999px; transition: opacity .3s; }

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 -- 2026-12-06
+
+- New component: **radio groups** (`.vb-radios` > `label.vb-radio`), 21 variants. The travelling ones move one shared
+  dot between the circles: `glide`, `tunnel` (only seen through the circles), `hop` (jumps over every option in between),
+  `worm` (stretches, then the tail catches up), `segment` (a sliding pill). Per-option ones: `drop` (sinks into its circle,
+  rises from the new one), `teleport` (shakes, vanishes, flashes in), `dot`, `fill`, `ring`, `check`, `fade`, `pop`,
+  `ripple`, `neu`, `morph`, `flip`, `draw`, `orbit`, `liquid`, `tile`. `data-vb-layout="stack"`; API `select(i)`, `index`,
+  `value`, `refresh()`; event `vb:change`; `data-vb-defaults` key `radios`.
+- **CSS Studio** (`studio/`): design CSS classes visually, from scratch or on top of any component -- parts, states,
+  tablet / phone overrides, gradients, shadows, transforms, filters, keyframe timeline, grid-area layouts, the library's
+  tokens. Exports CSS, a demo page or a JSON project; its styles appear in the page designer.
+  Table styler, tab styler (8 skins) and a menu bar with drop-down sub menus (menu styler, 5 looks).
+- Build: `assets/vb-tokens.js` -- the `--vb-*` variables each component class uses, read from the stylesheet.
+
 ## 1.0.0 -- 2026-12-06
 
 First public release as **Variants Bootstrap** (previously an internal library called Active Bootstrap).

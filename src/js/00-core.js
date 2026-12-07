@@ -53,7 +53,7 @@ function initOne(el, comp) {
 /* data-vb-defaults='{"btn":"slide","field":"line-slide"}' on any container: the variant every matching
    component inside it gets when it doesn't set its own (Page Design uses it for a whole page) */
 const DEFAULT_TARGETS = {
-  btn: '.vb-btn', pbtn: '.vb-pbtn', field: '.vb-field', check: '.vb-check:not(.vb-is-switch):not(:has(input[type="radio"]))', radio: '.vb-check:not(.vb-is-switch):has(input[type="radio"])', switch: '.vb-check.vb-is-switch',
+  btn: '.vb-btn', pbtn: '.vb-pbtn', field: '.vb-field', check: '.vb-check:not(.vb-is-switch):not(:has(input[type="radio"]))', radio: '.vb-check:not(.vb-is-switch):has(input[type="radio"])', switch: '.vb-check.vb-is-switch', radios: '.vb-radios',
   select: 'select.vb-select', table: 'table.vb-table', tabs: '.vb-tabs', nav: '.vb-nav', link: '.vb-link', card: '.vb-card', dropdown: '.vb-dropdown',
   modal: '.vb-modal', alert: '.vb-alert', badge: '.vb-badge', progress: '.vb-progress', spinner: '.vb-spinner', accordion: '.vb-accordion',
   pagination: '.vb-pagination', list: '.vb-list', navbar: '.vb-navbar', breadcrumb: '.vb-breadcrumb', stat: '.vb-stat', chip: '.vb-chip'
