@@ -1,0 +1,141 @@
+/* Inputs -- location, address, camera scan, Likert scale, step form */
+/* ---- location ---- */
+.vb-location { display: flex; flex-direction: column; gap: .6em; max-width: 30rem; padding: .8em; background: var(--vb-surface); border: 1px solid var(--vb-border); border-radius: var(--vb-radius-lg); color: var(--vb-text); }
+.vb-location-bar { display: flex; align-items: center; gap: .5em; flex-wrap: wrap; }
+.vb-location-fmts { display: inline-flex; padding: .2em; border-radius: 9em; background: var(--vb-surface-2); }
+.vb-location-fmts button { padding: .3em .75em; border: 0; border-radius: 9em; background: none; color: var(--vb-muted); font: inherit; font-size: .78em; font-weight: 700; cursor: pointer; transition: background-color .2s, color .2s, box-shadow .2s; }
+.vb-location-fmts button.vb-is-active { background: var(--vb-surface); color: var(--vb-c); box-shadow: var(--vb-shadow-sm); }
+.vb-location-acts { margin-left: auto; display: inline-flex; gap: .2em; }
+.vb-location-act { display: grid; place-items: center; width: 2.1em; height: 2.1em; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--vb-muted); font: inherit; cursor: pointer; transition: color .15s, background-color .15s; }
+.vb-location-act:hover { color: var(--vb-c); background: color-mix(in srgb, var(--vb-c) 10%, transparent); }
+.vb-location-act.vb-is-done { color: var(--vb-success); }
+.vb-location.vb-is-locating [data-vb-act="here"] .vb-i { animation: vb-spin 1s linear infinite; color: var(--vb-c); }
+.vb-location-body { display: grid; grid-template-columns: 8.5em 1fr; gap: .8em; align-items: center; }
+.vb-location-map { width: 100%; height: auto; display: block; }
+.vb-location-map rect { fill: color-mix(in srgb, var(--vb-c) 7%, var(--vb-surface-2)); stroke: var(--vb-border); }
+.vb-location-map line { stroke: color-mix(in srgb, var(--vb-c) 20%, var(--vb-border)); stroke-width: .5; }
+.vb-location-map line.vb-is-main { stroke: color-mix(in srgb, var(--vb-c) 55%, var(--vb-border)); stroke-width: .8; }
+.vb-location-map line.vb-is-zone { stroke-width: .25; stroke-dasharray: 1 1.5; }
+.vb-location-pin circle { fill: var(--vb-c); }
+.vb-location-pulse { opacity: .3; transform-origin: center; transform-box: fill-box; animation: vb-loc-pulse 1.8s ease-out infinite; }
+.vb-location-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5em), 1fr)); gap: .5em; min-width: 0; }
+.vb-location-in { display: flex; flex-direction: column; gap: .2em; min-width: 0; }
+.vb-location-in > span { font-size: .72em; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--vb-muted); }
+.vb-location-in > input { width: 100%; min-width: 0; padding: .45em .6em; border: 1.5px solid var(--vb-border); border-radius: var(--vb-radius-sm); background: var(--vb-surface); color: var(--vb-text); font: .92em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; outline: 0; transition: border-color .15s, box-shadow .15s; }
+.vb-location-in > input:focus { border-color: var(--vb-c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--vb-c) 18%, transparent); }
+.vb-location.vb-is-invalid .vb-location-in > input { border-color: var(--vb-danger); }
+.vb-location-foot { min-height: 1.2em; font-size: .78em; color: var(--vb-muted); font-variant-numeric: tabular-nums; }
+.vb-location[data-vb-variant="flat"] { padding: 0; border: 0; background: none; }
+.vb-location[data-vb-variant="compact"] .vb-location-body { grid-template-columns: 1fr; }
+.vb-location[data-vb-variant="compact"] .vb-location-map { display: none; }
+.vb-location[data-vb-variant="dark"] { --vb-surface: #0f172a; --vb-surface-2: #1e293b; --vb-text: #e2e8f0; --vb-border: #334155; --vb-muted: #94a3b8; }
+@media (max-width: 480px) { .vb-location-body { grid-template-columns: 1fr; } .vb-location-map { max-width: 14em; } }
+
+/* ---- address ---- */
+.vb-address { display: flex; flex-direction: column; gap: .7em; max-width: 36rem; }
+.vb-address-row { display: grid; grid-template-columns: repeat(var(--vb-cols), minmax(0, 1fr)); gap: .7em; }
+.vb-address-preview { white-space: pre-line; font-size: .85em; line-height: 1.45; color: var(--vb-muted); padding: .6em .8em; border-left: 3px solid color-mix(in srgb, var(--vb-c) 50%, transparent); background: color-mix(in srgb, var(--vb-c) 5%, transparent); border-radius: 0 var(--vb-radius-sm) var(--vb-radius-sm) 0; }
+.vb-address-preview:empty { display: none; }
+.vb-address[data-vb-variant="stacked"] .vb-address-row { grid-template-columns: 1fr; }
+.vb-address[data-vb-variant="card"] { padding: 1em; background: var(--vb-surface); border: 1px solid var(--vb-border); border-radius: var(--vb-radius-lg); box-shadow: var(--vb-shadow-sm); }
+@media (max-width: 480px) { .vb-address-row { grid-template-columns: 1fr; } }
+
+/* ---- scanner ---- */
+.vb-scan { position: fixed; z-index: var(--vb-z-modal); inset: 0; display: grid; place-items: center; padding: 1em; background: var(--vb-overlay); opacity: 0; transition: opacity .25s; }
+.vb-scan[hidden] { display: none; }
+.vb-scan.vb-is-open { opacity: 1; }
+.vb-scan-box { position: relative; width: min(28em, 100%); aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--vb-radius-lg); background: #000; box-shadow: var(--vb-shadow-lg); transform: scale(.94); transition: transform .3s var(--vb-bounce); }
+.vb-scan.vb-is-open .vb-scan-box { transform: none; }
+.vb-scan-box video { width: 100%; height: 100%; object-fit: cover; }
+.vb-scan-frame { position: absolute; inset: 22% 14%; border-radius: var(--vb-radius); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .45); border: 2px solid rgba(255, 255, 255, .85); }
+.vb-scan-frame > i { position: absolute; left: 6%; right: 6%; top: 0; height: 2px; background: var(--vb-c); box-shadow: 0 0 12px var(--vb-c); animation: vb-slide 1.8s ease-in-out infinite alternate; --vb-to: translateY(calc(var(--vb-scan-h, 13em))); }
+.vb-scan.vb-is-found .vb-scan-frame { border-color: #22c55e; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .45), 0 0 0 6px rgba(34, 197, 94, .45); }
+.vb-scan-msg { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 1em; color: #fff; text-align: center; font-size: .9rem; background: linear-gradient(transparent, rgba(0, 0, 0, .7)); }
+.vb-scan-close { position: absolute; top: .6em; right: .6em; display: grid; place-items: center; width: 2.4em; height: 2.4em; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .5); color: #fff; cursor: pointer; font: inherit; }
+
+/* ---- Likert: table (default) | dots | buttons | faces ---- */
+.vb-likert { --vb-lab: minmax(12em, 2fr); display: grid; grid-template-columns: var(--vb-lab) repeat(var(--vb-n), minmax(3.6em, 1fr)); align-items: center; color: var(--vb-text); }
+.vb-likert-head, .vb-likert-item { display: contents; }
+.vb-likert-head > span { padding: .4em .3em .7em; font-size: .78em; font-weight: 700; line-height: 1.25; text-align: center; color: var(--vb-muted); align-self: end; }
+.vb-likert-text { padding: .7em .8em .7em 0; line-height: 1.35; }
+.vb-likert-opt { position: relative; display: grid; place-items: center; height: 100%; min-height: 2.8em; cursor: pointer; }
+.vb-likert-opt > input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.vb-likert-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.vb-likert-mark { display: grid; place-items: center; width: 1.35em; height: 1.35em; border-radius: 50%; border: 2px solid var(--vb-border); background: var(--vb-surface); transition: border-color .15s, background-color .2s, box-shadow .2s, transform .25s var(--vb-bounce); }
+.vb-likert-opt:hover .vb-likert-mark { border-color: var(--vb-c); transform: scale(1.1); }
+.vb-likert-opt > input:focus-visible + .vb-likert-mark { box-shadow: 0 0 0 3px color-mix(in srgb, var(--vb-c) 35%, transparent); }
+.vb-likert-opt > input:checked + .vb-likert-mark { border-color: var(--vb-c); background: var(--vb-c); box-shadow: inset 0 0 0 .22em var(--vb-surface); transform: scale(1.15); }
+.vb-likert[data-vb-variant="table"] .vb-likert-item > *, .vb-likert:not([data-vb-variant]) .vb-likert-item > * { border-top: 1px solid var(--vb-border); }
+.vb-likert[data-vb-variant="table"] .vb-likert-item:nth-child(odd) > *, .vb-likert:not([data-vb-variant]) .vb-likert-item:nth-child(odd) > * { background: color-mix(in srgb, var(--vb-c) 3.5%, transparent); }
+.vb-likert[data-vb-variant="table"] .vb-likert-text, .vb-likert:not([data-vb-variant]) .vb-likert-text { padding-left: .7em; }
+/* dots: a line through the choices */
+.vb-likert[data-vb-variant="dots"] .vb-likert-opt::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 50%; height: 2px; background: var(--vb-border); }
+.vb-likert[data-vb-variant="dots"] .vb-likert-text + .vb-likert-opt::before { left: 50%; }
+.vb-likert[data-vb-variant="dots"] .vb-likert-opt:last-child::before { right: 50%; }
+.vb-likert[data-vb-variant="dots"] .vb-likert-opt { z-index: 0; }
+.vb-likert[data-vb-variant="dots"] .vb-likert-mark { width: 1.1em; height: 1.1em; }
+.vb-likert[data-vb-variant="dots"] .vb-likert-opt > input:checked + .vb-likert-mark { box-shadow: 0 0 0 .3em color-mix(in srgb, var(--vb-c) 22%, transparent); transform: scale(1.3); }
+/* buttons: a segmented row per statement */
+.vb-likert[data-vb-variant="buttons"] { row-gap: .45em; }
+.vb-likert[data-vb-variant="buttons"] .vb-likert-opt { min-height: 2.4em; margin-left: -1px; border: 1px solid var(--vb-border); background: var(--vb-surface); transition: background-color .15s, color .15s; }
+.vb-likert[data-vb-variant="buttons"] .vb-likert-text + .vb-likert-opt { border-radius: var(--vb-radius) 0 0 var(--vb-radius); }
+.vb-likert[data-vb-variant="buttons"] .vb-likert-opt:last-child { border-radius: 0 var(--vb-radius) var(--vb-radius) 0; }
+.vb-likert[data-vb-variant="buttons"] .vb-likert-mark { width: auto; height: auto; border: 0; background: none; font-weight: 700; font-size: .85em; color: var(--vb-muted); }
+.vb-likert[data-vb-variant="buttons"] .vb-likert-opt:has(input:checked) { background: var(--vb-c); border-color: var(--vb-c); }
+.vb-likert[data-vb-variant="buttons"] .vb-likert-opt:has(input:checked) .vb-likert-mark { color: var(--vb-on); box-shadow: none; background: none; }
+.vb-likert[data-vb-variant="buttons"] .vb-likert-opt:hover .vb-likert-mark { transform: none; }
+/* faces */
+.vb-likert[data-vb-variant="faces"] .vb-likert-mark { width: auto; height: auto; border: 0; background: none; font-size: 1.6em; filter: grayscale(1); opacity: .45; }
+.vb-likert[data-vb-variant="faces"] .vb-likert-opt > input:checked + .vb-likert-mark { filter: none; opacity: 1; box-shadow: none; background: none; transform: scale(1.3); }
+.vb-likert[data-vb-variant="faces"] .vb-likert-opt:hover .vb-likert-mark { filter: none; opacity: .85; }
+.vb-likert .vb-likert-item.vb-is-answered .vb-likert-text { color: var(--vb-text); }
+/* phones: one statement per block, the choices in a row with their words */
+@media (max-width: 640px) {
+  .vb-likert { display: block; }
+  .vb-likert-head { display: none; }
+  .vb-likert-item { display: grid; grid-template-columns: repeat(var(--vb-n), 1fr); gap: .2em; padding: .7em 0; border-top: 1px solid var(--vb-border); }
+  .vb-likert-text { grid-column: 1 / -1; padding: 0 0 .4em; font-weight: 600; }
+  .vb-likert .vb-likert-item > * { border-top: 0 !important; background: none !important; }
+  .vb-likert-opt { align-content: start; gap: .3em; }
+  .vb-likert-label { position: static; width: auto; height: auto; clip: auto; white-space: normal; font-size: .68em; line-height: 1.15; text-align: center; color: var(--vb-muted); }
+  .vb-likert[data-vb-variant="buttons"] .vb-likert-label { display: none; }
+}
+
+/* ==========================================================================
+   Step form (one question at a time)
+   <form class="vb-stepform" data-vb-variant="slide-up">
+     <ol class="vb-steps">
+       <li class="vb-step"><label for="q1">What's your name?</label><input id="q1" name="name" required></li>
+       ...
+     </ol>
+   </form>
+   data-vb-variant : slide-up (default) | slide-left | fade | zoom
+   JS adds the next button, counter, progress bar; fires "vb:complete" with FormData.
+   ========================================================================== */
+.vb-stepform { position: relative; max-width: 40rem; font-size: 1rem; color: var(--vb-text); }
+.vb-steps { position: relative; list-style: none; margin: 0; padding: 0; min-height: 7.5em; overflow: hidden; overflow: clip; }
+.vb-step { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; opacity: 0; transition: transform .5s var(--vb-ease), opacity .4s, visibility 0s .5s; }
+.vb-step.vb-is-current { position: relative; visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.vb-step > label { display: block; margin: 0 0 .5em; font-size: 1.4em; font-weight: 600; color: var(--vb-text); }
+.vb-step > :is(input, textarea, select) { display: block; width: 100%; padding: .4em 3.2em .4em 0; font: inherit; font-size: 1.6em; color: var(--vb-c); background: transparent; border: 0; border-bottom: 2px solid var(--vb-border); border-radius: 0; outline: 0; transition: border-color .3s; }
+.vb-step > :is(input, textarea, select):focus { border-bottom-color: var(--vb-c); }
+/* data-vb-input-variant: the answer is a base-library field of that look; room on the right for the next button */
+.vb-stepform-field { font-size: 1.15em; }
+.vb-stepform-field > .vb-field-input { padding-right: 3.2em !important; }
+.vb-stepform:is(:not([data-vb-variant]), [data-vb-variant="slide-up"], [data-vb-variant=""]) .vb-step { transform: translateY(100%); }
+.vb-stepform:is(:not([data-vb-variant]), [data-vb-variant="slide-up"], [data-vb-variant=""]) .vb-step.vb-is-past { transform: translateY(-100%); }
+.vb-stepform[data-vb-variant="slide-left"] .vb-step { transform: translateX(100%); }
+.vb-stepform[data-vb-variant="slide-left"] .vb-step.vb-is-past { transform: translateX(-100%); }
+.vb-stepform[data-vb-variant="zoom"] .vb-step { transform: scale(1.3); }
+.vb-stepform[data-vb-variant="zoom"] .vb-step.vb-is-past { transform: scale(.7); }
+.vb-stepform .vb-step.vb-is-current { transform: none; }
+.vb-stepform-next { position: absolute; right: 0; top: calc(var(--vb-next-top, 2.6em)); display: grid; place-items: center; width: 2.6em; height: 2.6em; padding: 0; border: 0; border-radius: 50%; color: var(--vb-on); background: var(--vb-c); font-size: 1.1em; cursor: pointer; opacity: 0; transform: translateX(-.6em); transition: opacity .3s, transform .3s var(--vb-ease); z-index: 2; }
+.vb-stepform-next.vb-is-visible { opacity: 1; transform: none; }
+.vb-stepform-nav { display: flex; align-items: center; gap: 1em; margin-top: 1.4em; color: var(--vb-muted); font-size: .9em; }
+.vb-stepform-count { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vb-stepform-progress { flex: 1; height: 4px; border-radius: 4px; background: var(--vb-border); overflow: hidden; overflow: clip; }
+.vb-stepform-progress > i { display: block; height: 100%; width: calc(var(--vb-p, 0) * 100%); background: var(--vb-c); transition: width .5s var(--vb-ease); }
+.vb-stepform-error { min-height: 1.4em; margin-top: .4em; color: var(--vb-danger); font-size: .9em; }
+.vb-stepform-message { display: none; font-size: 1.5em; font-weight: 600; color: var(--vb-c); animation: vb-in .6s var(--vb-ease); --vb-in: translateY(1.5em); }
+.vb-stepform.vb-is-complete .vb-steps, .vb-stepform.vb-is-complete .vb-stepform-nav, .vb-stepform.vb-is-complete .vb-stepform-next, .vb-stepform.vb-is-complete .vb-stepform-error { display: none; }
+.vb-stepform.vb-is-complete .vb-stepform-message { display: block; }

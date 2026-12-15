@@ -1,0 +1,152 @@
+/* ==========================================================================
+   Charts -- data-vb-variant default | gradient | minimal | neon | glass
+   ========================================================================== */
+.vb-chart { position: relative; display: block; width: 100%; min-width: 0; color: var(--vb-text); font-size: .78rem; user-select: none; }
+.vb-chart-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.vb-chart-body.vb-is-waiting { opacity: 0; }
+.vb-chart-grid { stroke: var(--vb-border); stroke-width: 1; fill: none; shape-rendering: crispEdges; }
+.vb-chart-grid.vb-is-zero { stroke: color-mix(in srgb, var(--vb-text) 30%, var(--vb-border)); }
+polygon.vb-chart-grid, circle.vb-chart-grid { shape-rendering: geometricPrecision; }
+.vb-chart-tick, .vb-chart-label { fill: var(--vb-muted); font: 500 11px/1 var(--vb-font, system-ui); }
+.vb-chart-label { fill: var(--vb-text); }
+.vb-chart-line { fill: none; stroke: var(--s); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.vb-chart-line.vb-is-dashed { stroke-dasharray: .02 .015; }
+.vb-chart-area { fill: var(--fill); stroke: none; }
+.vb-chart-bar { fill: var(--s); transition: opacity .15s, filter .15s; }
+.vb-chart-dot { fill: var(--vb-surface); stroke: var(--s); stroke-width: 2; }
+.vb-chart-point { fill: var(--s); fill-opacity: .7; stroke: var(--vb-surface); stroke-width: 1.5; transition: fill-opacity .15s; }
+.vb-chart-point:hover { fill-opacity: 1; }
+.vb-chart-slice { fill: var(--s); stroke: var(--vb-surface); stroke-width: 2; transition: transform .25s var(--vb-ease), filter .2s; cursor: pointer; }
+.vb-chart-slice.vb-is-focus { transform: translate(var(--dx), var(--dy)); filter: brightness(1.06) drop-shadow(0 4px 8px rgba(0, 0, 0, .18)); }
+.vb-chart-radar { fill: var(--s); fill-opacity: .18; stroke: var(--s); stroke-width: 2; stroke-linejoin: round; }
+.vb-chart-track { fill: color-mix(in srgb, var(--vb-text) 7%, transparent); }
+.vb-chart-arc { fill: var(--s); }
+.vb-chart-center { fill: var(--vb-text); font: 800 22px/1 var(--vb-font, system-ui); }
+.vb-chart-center-sub { fill: var(--vb-muted); font: 500 11px/1 var(--vb-font, system-ui); }
+.vb-chart-crosshair { stroke: color-mix(in srgb, var(--vb-text) 35%, transparent); stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; }
+.vb-chart-cursor { fill: color-mix(in srgb, var(--vb-text) 6%, transparent); pointer-events: none; }
+.vb-chart-hover { pointer-events: none; }
+.vb-chart-tip { position: absolute; z-index: 5; left: 0; top: 0; min-width: 9em; padding: .55em .7em; border: 1px solid var(--vb-border); border-radius: var(--vb-radius); background: color-mix(in srgb, var(--vb-surface) 94%, transparent); backdrop-filter: blur(8px); box-shadow: var(--vb-shadow); pointer-events: none; font-size: .95em; transition: transform .08s linear; }
+.vb-chart-tip[hidden] { display: none; }
+.vb-chart-tip b { display: block; margin-bottom: .3em; font-weight: 700; }
+.vb-chart-tip div { display: flex; align-items: center; gap: .45em; line-height: 1.6; }
+.vb-chart-tip i { width: .65em; height: .65em; border-radius: 3px; flex: none; }
+.vb-chart-tip span { color: var(--vb-muted); }
+.vb-chart-tip em { margin-left: auto; padding-left: 1em; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vb-chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .2em .9em; margin-top: .5em; }
+.vb-chart-legend[hidden] { display: none; }
+.vb-chart-key { display: inline-flex; align-items: center; gap: .4em; padding: .15em .2em; border: 0; background: none; color: var(--vb-text); font: inherit; cursor: pointer; transition: opacity .15s; }
+.vb-chart-key:disabled { cursor: default; }
+.vb-chart-key i { width: .7em; height: .7em; border-radius: 3px; }
+.vb-chart-key.vb-is-off { opacity: .4; text-decoration: line-through; }
+/* entrance */
+.vb-is-entering .vb-chart-line { stroke-dasharray: 1 1; animation: vb-chart-draw 1.2s var(--vb-ease) both; }
+@keyframes vb-chart-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.vb-is-entering .vb-chart-line.vb-is-dashed { animation: none; }
+.vb-is-entering .vb-chart-area { animation: vb-in 1s var(--vb-ease) .15s both; --vb-in: translateY(10px); }
+.vb-is-entering .vb-chart-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: vb-in .7s var(--vb-ease) both; animation-delay: var(--d, 0ms); --vb-in: scaleY(0); --vb-in-o: 1; }
+.vb-is-entering .vb-chart-bar.vb-is-h { transform-origin: 0 50%; --vb-in: scaleX(0); }
+.vb-is-entering .vb-chart-dot, .vb-is-entering .vb-chart-point { animation: vb-in .4s var(--vb-bounce) .7s both; --vb-in: scale(0); transform-box: fill-box; transform-origin: center; }
+.vb-is-entering .vb-chart-slice, .vb-is-entering .vb-chart-arc, .vb-is-entering .vb-chart-radar { animation: vb-in .8s var(--vb-ease) both; --vb-in: scale(.85); transform-box: view-box; transform-origin: 50% 50%; }
+.vb-chart-bar:hover { filter: brightness(1.08); }
+/* variants */
+.vb-chart[data-vb-variant="gradient"] .vb-chart-bar { fill: var(--fill); }
+.vb-chart[data-vb-variant="gradient"] .vb-chart-line { stroke-width: 3; }
+.vb-chart[data-vb-variant="minimal"] .vb-chart-grid { stroke-dasharray: 2 4; stroke: color-mix(in srgb, var(--vb-border) 80%, transparent); }
+.vb-chart[data-vb-variant="minimal"] .vb-chart-dot { display: none; }
+.vb-chart[data-vb-variant="minimal"] .vb-chart-area { opacity: .55; }
+.vb-chart[data-vb-variant="neon"] { --vb-surface: #0b1020; --vb-border: #1e293b; --vb-text: #e2e8f0; --vb-muted: #64748b; padding: .9em; border-radius: var(--vb-radius-lg); background: radial-gradient(120% 120% at 0 0, #111a33, #070b16); }
+.vb-chart[data-vb-variant="neon"] .vb-chart-line { filter: drop-shadow(0 0 4px var(--s)) drop-shadow(0 0 10px var(--s)); }
+.vb-chart[data-vb-variant="neon"] .vb-chart-bar, .vb-chart[data-vb-variant="neon"] .vb-chart-slice, .vb-chart[data-vb-variant="neon"] .vb-chart-arc { filter: drop-shadow(0 0 6px var(--s)); }
+.vb-chart[data-vb-variant="neon"] .vb-chart-tip { background: rgba(15, 23, 42, .9); }
+.vb-chart[data-vb-variant="glass"] { padding: .9em; border-radius: var(--vb-radius-lg); background: color-mix(in srgb, var(--vb-surface) 55%, transparent); backdrop-filter: blur(14px); border: 1px solid color-mix(in srgb, var(--vb-border) 60%, transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), var(--vb-shadow-sm); }
+.vb-chart[data-vb-variant="glass"] .vb-chart-bar { fill: var(--fill); }
+
+/* ---- sparkline ---- */
+.vb-spark { display: inline-block; width: 6em; height: 1.8em; color: var(--vb-success); vertical-align: middle; }
+.vb-spark.vb-is-down { color: var(--vb-danger); }
+.vb-spark:is(.vb-primary, .vb-secondary, .vb-info, .vb-accent, .vb-teal, .vb-warning) { color: var(--vb-c); }
+.vb-spark svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.vb-spark-line { fill: none; stroke: currentColor; stroke-width: 1.8; vector-effect: non-scaling-stroke; stroke-dasharray: 1 1; animation: vb-chart-draw 1.2s var(--vb-ease) both; }
+.vb-spark circle { fill: currentColor; }
+.vb-spark rect { fill: currentColor; opacity: .75; }
+
+/* ==== 1.2: thresholds, hover markers, zoom, live data, range bands ==== */
+.vb-chart-band { fill: var(--s); fill-opacity: .08; }
+.vb-chart-ref { stroke: var(--s); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.vb-chart-ref.vb-is-x { stroke-dasharray: 3 3; }
+.vb-chart-ref-label { fill: var(--s); font: 700 10.5px/1 var(--vb-font, system-ui); paint-order: stroke; stroke: var(--vb-surface); stroke-width: 3px; }
+.vb-chart-range { fill: var(--s); fill-opacity: .14; stroke: none; }
+.vb-chart-hot { fill: var(--vb-surface); stroke: var(--s); stroke-width: 2.5; filter: drop-shadow(0 0 4px var(--s)); }
+.vb-chart-dot.vb-is-last { fill: var(--s); stroke: var(--vb-surface); }
+.vb-chart-pulse { fill: var(--s); transform-box: fill-box; transform-origin: center; animation: vb-chart-pulse 1.8s var(--vb-ease) infinite; }
+@keyframes vb-chart-pulse { from { opacity: .55; transform: scale(1); } to { opacity: 0; transform: scale(3.2); } }
+.vb-chart-sel { fill: color-mix(in srgb, var(--vb-c) 14%, transparent); stroke: var(--vb-c); stroke-width: 1; stroke-dasharray: 4 3; }
+.vb-chart-reset { position: absolute; top: .2em; right: .2em; display: inline-flex; align-items: center; gap: .35em; padding: .25em .6em; border: 1px solid var(--vb-border); border-radius: 99px; background: var(--vb-surface); color: var(--vb-text); font: inherit; font-size: .9em; cursor: pointer; animation: vb-in .3s var(--vb-bounce); --vb-in: scale(.7); }
+.vb-chart-reset:hover { border-color: var(--vb-c); color: var(--vb-c); }
+.vb-chart[data-vb-options*='"zoom"'] .vb-chart-svg { cursor: crosshair; }
+/* ==== 1.2: the plug-in types ==== */
+.vb-chart-cell { transition: opacity .2s; }
+.vb-chart-cell-hot { fill: none; stroke: var(--vb-text); stroke-width: 2; }
+.vb-chart-cell-text { fill: var(--vb-text); font: 600 10.5px/1 var(--vb-font, system-ui); pointer-events: none; }
+.vb-chart-cell-text.vb-is-on { fill: #fff; }
+.vb-chart-tile { fill: var(--s); stroke: var(--vb-surface); stroke-width: 1; transition: filter .2s, opacity .2s; }
+.vb-chart-tile.vb-is-group { fill: color-mix(in srgb, var(--s) 22%, var(--vb-surface)); stroke: color-mix(in srgb, var(--s) 50%, var(--vb-surface)); cursor: zoom-in; }
+.vb-chart-tile[data-path] { cursor: zoom-in; }
+.vb-chart-tile-head { fill: var(--vb-text); font: 700 11px/1 var(--vb-font, system-ui); pointer-events: none; }
+.vb-chart-tile-text { fill: #fff; font: 700 11px/1.2 var(--vb-font, system-ui); pointer-events: none; text-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+.vb-chart-tile-sub { font-weight: 500; opacity: .85; }
+.vb-chart-crumbs { cursor: pointer; }
+.vb-chart-crumb { fill: var(--vb-c); text-decoration: underline; }
+.vb-chart-sun { stroke: var(--vb-surface); stroke-width: 1.5; transition: opacity .2s, filter .2s; }
+.vb-chart-sun[data-path] { cursor: zoom-in; }
+.vb-chart-sun.vb-is-dim { opacity: .3; }
+.vb-chart-sun-hole { fill: var(--vb-surface); }
+.vb-chart-sun-hole.vb-is-up { cursor: zoom-out; fill: color-mix(in srgb, var(--vb-c) 8%, var(--vb-surface)); }
+.vb-chart-flow { fill: none; stroke: var(--s); stroke-opacity: .32; transition: stroke-opacity .2s; }
+.vb-chart-flow:hover { stroke-opacity: .6; }
+.vb-chart-flow.vb-is-dim { stroke-opacity: .08; }
+.vb-chart-node { fill: var(--s); }
+.vb-chart-stage { fill: var(--s); transition: filter .2s, transform .25s var(--vb-ease); transform-box: fill-box; transform-origin: center; }
+.vb-chart-stage.vb-is-focus { filter: brightness(1.08) drop-shadow(0 4px 10px color-mix(in srgb, var(--s) 45%, transparent)); transform: scale(1.02); }
+.vb-chart-stage-val { fill: #fff; font: 800 14px/1 var(--vb-font, system-ui); pointer-events: none; text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+.vb-chart-conv { fill: var(--vb-success); font: 700 11px/1 var(--vb-font, system-ui); }
+.vb-chart-conv.vb-is-low { fill: var(--vb-danger); }
+.vb-chart-candle line { stroke: var(--s); stroke-width: 1.2; }
+.vb-chart-candle rect { fill: var(--s); }
+.vb-chart-candle:not(.vb-is-up) rect { fill: var(--s); }
+.vb-chart-candle.vb-is-up rect { fill: color-mix(in srgb, var(--s) 25%, var(--vb-surface)); stroke: var(--s); stroke-width: 1.2; }
+.vb-chart-vol { fill: var(--s); opacity: .3; }
+.vb-chart-connector { stroke: var(--vb-muted); stroke-dasharray: 3 3; }
+.vb-chart-bar-val { fill: var(--vb-text); font: 700 10.5px/1 var(--vb-font, system-ui); }
+.vb-chart-range-bar { fill: var(--vb-text); }
+.vb-chart-target { stroke: var(--vb-text); stroke-width: 3; stroke-linecap: round; }
+.vb-chart-span { stroke: var(--vb-surface); stroke-width: .5; cursor: zoom-in; transition: filter .15s; }
+.vb-chart-span:hover { filter: brightness(1.1) saturate(1.2); }
+.vb-chart-span.vb-is-anc { opacity: .55; }
+.vb-chart-span-text { fill: #1f2937; font: 600 10.5px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; pointer-events: none; }
+/* entrance of the plug-in parts (and data-vb-anim) */
+.vb-is-entering :is(.vb-chart-cell, .vb-chart-tile, .vb-chart-node, .vb-chart-span) { animation: vb-in .5s var(--vb-ease) both; animation-delay: var(--d, 0ms); --vb-in: scale(.6); transform-box: fill-box; transform-origin: center; }
+.vb-is-entering .vb-chart-flow { stroke-dasharray: 1 1; animation: vb-chart-draw 1.1s var(--vb-ease) both; animation-delay: var(--d, 0ms); }
+.vb-is-entering .vb-chart-stage { animation: vb-in .6s var(--vb-bounce) both; animation-delay: var(--d, 0ms); --vb-in: scaleX(.2); }
+.vb-is-entering .vb-chart-candle { animation: vb-in .45s var(--vb-ease) both; animation-delay: var(--d, 0ms); --vb-in: scaleY(.1); transform-box: fill-box; transform-origin: center; }
+.vb-is-entering .vb-chart-sun { animation: vb-in .6s var(--vb-ease) both; animation-delay: var(--d, 0ms); --vb-in: scale(.6) rotate(-20deg); transform-box: view-box; transform-origin: 50% 50%; }
+.vb-is-entering .vb-chart-dot { animation-delay: calc(.6s + var(--d, 0ms)); }
+.vb-chart[data-vb-anim="grow"] .vb-is-entering :is(.vb-chart-line, .vb-chart-area) { animation: vb-in .9s var(--vb-ease) both; --vb-in: scaleY(0); transform-box: view-box; transform-origin: 50% 100%; stroke-dasharray: none; }
+.vb-chart[data-vb-anim="fade"] .vb-is-entering * { animation: vb-in .8s ease both !important; --vb-in: none !important; stroke-dasharray: none; }
+.vb-chart[data-vb-anim="wave"] .vb-is-entering :is(.vb-chart-bar, .vb-chart-dot, .vb-chart-cell) { animation-duration: .9s; animation-timing-function: var(--vb-elastic); }
+.vb-chart[data-vb-anim="none"] .vb-is-entering * { animation: none !important; }
+.vb-chart.vb-is-ticking .vb-chart-pulse { animation-delay: 0s; }
+/* ==== 1.2 looks: grafana (dark panel, hairline grid), pastel, bold ==== */
+.vb-chart[data-vb-variant="grafana"] { --vb-surface: #181b1f; --vb-surface-2: #22252b; --vb-border: #2c3038; --vb-text: #d8d9da; --vb-muted: #8e9199; padding: .7em .8em .4em; border: 1px solid #2c3038; border-radius: 4px; background: #181b1f; }
+.vb-chart[data-vb-variant="grafana"] .vb-chart-grid { stroke-dasharray: 2 3; }
+.vb-chart[data-vb-variant="grafana"] .vb-chart-line { stroke-width: 1.6; }
+.vb-chart[data-vb-variant="grafana"] .vb-chart-area { opacity: .8; }
+.vb-chart[data-vb-variant="grafana"] .vb-chart-tip { background: #22252b; border-color: #34383f; border-radius: 3px; }
+.vb-chart[data-vb-variant="pastel"] { --vb-c: #8b9cf7; --vb-accent: #f6a5c0; --vb-teal: #7fd3c4; --vb-warning: #f9c97c; --vb-info: #8fd0f5; --vb-danger: #f59a9a; --vb-success: #9ad8a4; }
+.vb-chart[data-vb-variant="pastel"] .vb-chart-bar { rx: 8px; }
+.vb-chart[data-vb-variant="bold"] .vb-chart-line { stroke-width: 4; }
+.vb-chart[data-vb-variant="bold"] .vb-chart-grid { stroke: transparent; }
+.vb-chart[data-vb-variant="bold"] .vb-chart-grid.vb-is-zero { stroke: var(--vb-text); stroke-width: 2; }
+.vb-chart[data-vb-variant="bold"] .vb-chart-tick { font-weight: 800; }
+.vb-chart-stage-val.vb-is-out { fill: var(--vb-text); text-shadow: none; font-size: 12px; }

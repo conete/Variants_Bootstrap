@@ -1,0 +1,40 @@
+/* Layout -- hero, collapse */
+/* ==========================================================================
+   Hero -- <section class="vb-hero" data-vb-variant="gradient"><div class="vb-hero-body">
+             <p class="vb-hero-eyebrow">...</p><h1 class="vb-hero-title">...</h1><p class="vb-hero-lead">...</p><div class="vb-hero-actions">...</div>
+           </div><div class="vb-hero-media">...</div></section>
+   data-vb-variant : centered (default) | split | gradient | image | wave | glass
+   (image: style="--vb-img:url(...)")
+   ========================================================================== */
+.vb-hero { position: relative; isolation: isolate; display: grid; gap: 2em; align-items: center; padding: clamp(2.5em, 7vw, 5em) clamp(1.2em, 5vw, 3em); font-size: 1rem; color: var(--vb-text); text-align: center; overflow: hidden; overflow: clip; border-radius: var(--vb-radius-lg); background: var(--vb-surface-2); }
+.vb-hero-body { max-width: 44rem; margin: 0 auto; }
+.vb-hero-eyebrow { margin: 0 0 .6em; font-size: .8em; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--vb-c); }
+.vb-hero-title { margin: 0 0 .4em; font-size: clamp(2em, 5vw, 3.3em); font-weight: 800; line-height: 1.08; letter-spacing: -.02em; }
+.vb-hero-lead { margin: 0 0 1.6em; font-size: 1.12em; color: var(--vb-muted); line-height: 1.6; }
+.vb-hero-actions { display: flex; flex-wrap: wrap; gap: .6em; justify-content: center; }
+.vb-hero-media { min-height: 14em; border-radius: var(--vb-radius-lg); background: linear-gradient(135deg, var(--vb-c), var(--vb-accent)); box-shadow: var(--vb-shadow-lg); }
+.vb-hero:not([data-vb-variant="split"]) .vb-hero-media { display: none; }
+.vb-hero[data-vb-variant="split"] { grid-template-columns: 1.1fr 1fr; text-align: left; }
+.vb-hero[data-vb-variant="split"] .vb-hero-body { margin: 0; }
+.vb-hero[data-vb-variant="split"] .vb-hero-actions { justify-content: flex-start; }
+@media (max-width: 767.98px) { .vb-hero[data-vb-variant="split"] { grid-template-columns: 1fr; } }
+.vb-hero[data-vb-variant="gradient"] { --vb-text: #fff; --vb-muted: rgba(255, 255, 255, .82); background: radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--vb-c) 45%, #fff) 0, transparent 40%), radial-gradient(circle at 85% 85%, var(--vb-accent) 0, transparent 45%), linear-gradient(135deg, color-mix(in srgb, var(--vb-c) 60%, #000), var(--vb-c)); }
+.vb-hero[data-vb-variant="gradient"] .vb-hero-eyebrow { color: rgba(255, 255, 255, .85); }
+/* an outline button on a coloured hero: white, filling with white on hover */
+.vb-hero:is([data-vb-variant="gradient"], [data-vb-variant="image"]) .vb-btn:is([data-vb-fill="outline"], [data-vb-fill="ghost"]) { --vb-btn-fg: #fff; --vb-btn-bd: rgba(255, 255, 255, .75); --vb-fx: #fff; --vb-fx-fg: var(--vb-c); }
+.vb-hero[data-vb-variant="image"] { --vb-text: #fff; --vb-muted: rgba(255, 255, 255, .85); background: linear-gradient(rgba(10, 15, 30, .55), rgba(10, 15, 30, .7)), var(--vb-img, linear-gradient(135deg, var(--vb-c), var(--vb-accent))) center / cover; }
+.vb-hero[data-vb-variant="image"] .vb-hero-eyebrow { color: #fff; }
+.vb-hero[data-vb-variant="wave"] { padding-bottom: clamp(4em, 9vw, 7em); background: color-mix(in srgb, var(--vb-c) 10%, var(--vb-surface)); }
+.vb-hero[data-vb-variant="wave"]::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: -1px; height: 3.5em; background: var(--vb-bg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 80' preserveAspectRatio='none'%3E%3Cpath d='M0 40 C200 80 400 0 600 40 S1000 80 1200 30 V80 H0z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 80' preserveAspectRatio='none'%3E%3Cpath d='M0 40 C200 80 400 0 600 40 S1000 80 1200 30 V80 H0z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+.vb-hero[data-vb-variant="glass"] { background: radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--vb-c) 55%, transparent) 0, transparent 45%), radial-gradient(circle at 80% 70%, color-mix(in srgb, var(--vb-accent) 50%, transparent) 0, transparent 45%), var(--vb-surface-2); }
+.vb-hero[data-vb-variant="glass"] .vb-hero-body { padding: 2em; border-radius: var(--vb-radius-lg); background: color-mix(in srgb, var(--vb-surface) 45%, transparent); border: 1px solid color-mix(in srgb, var(--vb-text) 12%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+
+/* ==========================================================================
+   Collapse -- <button data-vb-toggle="collapse" data-vb-target="#more">More</button>  <div class="vb-collapse" id="more">...</div>
+   ========================================================================== */
+.vb-collapse { overflow: hidden; overflow: clip; transition: height .35s var(--vb-ease); }
+.vb-collapse:not(.vb-is-open) { height: 0; }
+.vb-collapse.vb-is-open:not(.vb-is-moving) { height: auto; }
+.vb-collapse[hidden] { display: block; }

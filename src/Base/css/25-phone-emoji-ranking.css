@@ -1,0 +1,86 @@
+/* ==========================================================================
+   More inputs -- phone number, emoji picker, ranking
+   ========================================================================== */
+/* ---- phone ---- */
+.vb-phone { position: relative; }
+/* in front of a .vb-field: a field of the same look (.vb-phone-cc); else (a bare input) an input-group text button */
+.vb-phone-country { display: inline-flex; align-items: center; gap: .35em; flex: none; color: var(--vb-text); font: inherit; cursor: pointer; white-space: nowrap; transition: background-color .15s; }
+.vb-phone-country.vb-input-group-text { padding: 0 .7em; }
+.vb-phone-country.vb-input-group-text:hover { background: color-mix(in srgb, var(--vb-c) 9%, var(--vb-surface-2)); }
+.vb-phone-country:focus-visible { outline: 2px solid color-mix(in srgb, var(--vb-c) 55%, transparent); outline-offset: -2px; }
+.vb-phone-country > span:nth-child(2) { font-variant-numeric: tabular-nums; font-size: .92em; }
+.vb-phone-country .vb-i { width: .8em; height: .8em; opacity: .6; }
+.vb-input-group > .vb-phone-cc { flex: 0 0 auto; width: auto; }
+.vb-phone-cc > .vb-phone-country { width: auto; text-align: left; }
+.vb-phone-cc .vb-field-text { max-width: none; }
+/* the looks that are only a line: the two fields side by side, not joined */
+.vb-phone-cc:is([data-vb-variant="underline"], [data-vb-variant="line-slide"], [data-vb-variant="wave"], [data-vb-variant="pencil"], [data-vb-variant="swap-line"], [data-vb-variant="bar-thin"],
+  [data-vb-variant="wave-shift"], [data-vb-variant="sheet-rise"], [data-vb-variant="frame-draw"], [data-vb-variant="skew-panel"], [data-vb-variant="box-reveal"], [data-vb-variant="brackets"]) { margin-right: .9em !important; }
+.vb-flag { font-size: 1.25em; line-height: 1; font-family: "Twemoji Country Flags", "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+.vb-phone-panel { width: 19em; padding: .5em; }
+.vb-phone-search { width: 100%; margin: 0 0 .4em; padding: .5em .7em; border: 1px solid var(--vb-border); border-radius: var(--vb-radius-sm); background: var(--vb-surface-2); color: var(--vb-text); font: inherit; outline: 0; }
+.vb-phone-search:focus { border-color: var(--vb-c); }
+.vb-phone-list { max-height: 15em; overflow-y: auto; }
+.vb-phone-opt { display: flex; align-items: center; gap: .6em; width: 100%; padding: .45em .5em; border: 0; border-radius: var(--vb-radius-sm); background: none; color: var(--vb-text); font: inherit; font-size: .92em; text-align: left; cursor: pointer; }
+.vb-phone-opt > span:nth-child(2) { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vb-phone-opt > small { color: var(--vb-muted); font-variant-numeric: tabular-nums; }
+.vb-phone-opt:hover, .vb-phone-opt:focus-visible { background: color-mix(in srgb, var(--vb-c) 10%, transparent); outline: 0; }
+.vb-phone-opt[aria-selected="true"] { color: var(--vb-c); font-weight: 700; }
+
+/* ---- emoji picker ---- */
+.vb-emoji, .vb-emoji-panel { width: 20.5em; }
+.vb-emoji { display: inline-block; padding: .5em; background: var(--vb-surface); border: 1px solid var(--vb-border); border-radius: var(--vb-radius-lg); color: var(--vb-text); }
+.vb-emoji-panel { padding: .5em; }
+.vb-emoji-ui { display: flex; flex-direction: column; gap: .4em; }
+.vb-emoji-search { width: 100%; padding: .5em .7em; border: 1px solid var(--vb-border); border-radius: var(--vb-radius-sm); background: var(--vb-surface-2); color: var(--vb-text); font: inherit; font-size: .9em; outline: 0; }
+.vb-emoji-search:focus { border-color: var(--vb-c); }
+.vb-emoji-tabs { display: flex; justify-content: space-between; border-bottom: 1px solid var(--vb-border); }
+.vb-emoji-tabs button { position: relative; flex: 1; padding: .35em 0 .45em; border: 0; background: none; font-size: 1.05em; cursor: pointer; filter: grayscale(1); opacity: .6; transition: filter .2s, opacity .2s; }
+.vb-emoji-tabs button::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: -1px; height: 2px; border-radius: 2px; background: var(--vb-c); transform: scaleX(0); transition: transform .25s var(--vb-ease); }
+.vb-emoji-tabs button:hover, .vb-emoji-tabs button.vb-is-active { filter: none; opacity: 1; }
+.vb-emoji-tabs button.vb-is-active::after { transform: none; }
+.vb-emoji-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-content: start; height: 15.5em; overflow-y: auto; overscroll-behavior: contain; padding-right: .2em; }
+.vb-emoji-grid h6 { grid-column: 1 / -1; position: sticky; top: 0; z-index: 1; margin: 0; padding: .45em .2em .25em; font-size: .7em; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--vb-muted); background: var(--vb-surface); }
+.vb-emoji-cell { display: grid; place-items: center; height: 1.8em; min-width: 0; overflow: hidden; padding: 0; border: 0; border-radius: var(--vb-radius-sm); background: none; font-size: 1.35em; line-height: 1; cursor: pointer; transition: background-color .12s, transform .2s var(--vb-bounce); font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+.vb-emoji-cell:hover, .vb-emoji-cell:focus-visible { background: color-mix(in srgb, var(--vb-c) 12%, transparent); transform: scale(1.18); outline: 0; }
+.vb-emoji-cell.vb-is-pop { animation: vb-beat .35s; --vb-beat: 1.5; }
+.vb-emoji-none { grid-column: 1 / -1; margin: 2em 0; text-align: center; color: var(--vb-muted); font-size: .9em; }
+.vb-emoji-foot { display: flex; align-items: center; gap: .5em; min-height: 2em; padding-top: .3em; border-top: 1px solid var(--vb-border); }
+.vb-emoji-big { font-size: 1.6em; line-height: 1; }
+.vb-emoji-name { font-size: .8em; color: var(--vb-muted); text-transform: capitalize; }
+.vb-is-sheet.vb-emoji-panel { width: auto; }
+.vb-is-sheet .vb-emoji-grid { grid-template-columns: repeat(auto-fill, minmax(2.4em, 1fr)); }
+
+/* ---- ranking: numbered (default) | cards | podium | compact | chips ---- */
+.vb-ranking { display: flex; flex-direction: column; gap: .45em; margin: 0; padding: 0; list-style: none; counter-reset: none; }
+.vb-ranking-item { position: relative; display: flex; align-items: center; gap: .7em; padding: .6em .8em .6em .4em; background: var(--vb-surface); border: 1px solid var(--vb-border); border-radius: var(--vb-radius); color: var(--vb-text);
+  cursor: grab; user-select: none; touch-action: none; outline: 0; transition: box-shadow .2s, border-color .2s, opacity .2s, transform .2s; }
+.vb-ranking-item:hover { border-color: color-mix(in srgb, var(--vb-c) 45%, var(--vb-border)); }
+.vb-ranking-item:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--vb-c) 30%, transparent); }
+.vb-ranking-item.vb-is-grabbed { border-color: var(--vb-c); box-shadow: 0 10px 24px -10px var(--vb-c); transform: scale(1.02); }
+.vb-ranking-item.vb-is-dragging { opacity: .25; border-style: dashed; }
+.vb-ranking-item.vb-is-dropped { animation: vb-in .35s var(--vb-bounce); --vb-in: scale(1.05); --vb-in-o: 1; }
+.vb-ranking-handle { display: grid; place-items: center; width: 1.2em; color: var(--vb-muted); }
+.vb-ranking-handle svg { width: 1.1em; height: 1.1em; fill: currentColor; }
+.vb-ranking-num { display: grid; place-items: center; flex: none; min-width: 1.75em; height: 1.75em; padding: 0 .3em; border-radius: 9em; background: color-mix(in srgb, var(--vb-c) 13%, transparent); color: var(--vb-c); font-weight: 800; font-size: .85em; font-variant-numeric: tabular-nums; }
+.vb-ranking-ghost { position: fixed; z-index: var(--vb-z-dropdown); left: 0; top: 0; margin: 0; pointer-events: none; list-style: none; box-shadow: var(--vb-shadow-lg); border-color: var(--vb-c) !important; cursor: grabbing; opacity: .96; }
+.vb-ranking.vb-is-sorting, .vb-ranking.vb-is-sorting * { cursor: grabbing; }
+.vb-ranking[data-vb-variant="cards"] .vb-ranking-item { padding: .9em 1em .9em .5em; border: 0; box-shadow: var(--vb-shadow-sm); }
+.vb-ranking[data-vb-variant="cards"] .vb-ranking-num { min-width: 2.2em; height: 2.2em; background: var(--vb-c); color: var(--vb-on); font-size: .95em; }
+.vb-ranking[data-vb-variant="podium"] .vb-ranking-item[data-vb-rank="1"] { --vb-medal: #f5b301; }
+.vb-ranking[data-vb-variant="podium"] .vb-ranking-item[data-vb-rank="2"] { --vb-medal: #a8b3c2; }
+.vb-ranking[data-vb-variant="podium"] .vb-ranking-item[data-vb-rank="3"] { --vb-medal: #c8793c; }
+.vb-ranking[data-vb-variant="podium"] .vb-ranking-item:is([data-vb-rank="1"], [data-vb-rank="2"], [data-vb-rank="3"]) { border-color: var(--vb-medal); background: linear-gradient(90deg, color-mix(in srgb, var(--vb-medal) 16%, var(--vb-surface)), var(--vb-surface) 60%); }
+.vb-ranking[data-vb-variant="podium"] .vb-ranking-item:is([data-vb-rank="1"], [data-vb-rank="2"], [data-vb-rank="3"]) .vb-ranking-num { background: var(--vb-medal); color: #fff; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .18); }
+.vb-ranking[data-vb-variant="podium"] .vb-ranking-item[data-vb-rank="1"] { padding-block: .85em; font-weight: 700; }
+.vb-ranking[data-vb-variant="compact"] { gap: 0; border: 1px solid var(--vb-border); border-radius: var(--vb-radius); overflow: hidden; }
+.vb-ranking[data-vb-variant="compact"] .vb-ranking-item { border-width: 0 0 1px; border-radius: 0; padding-block: .45em; }
+.vb-ranking[data-vb-variant="compact"] .vb-ranking-item:last-child { border-bottom: 0; }
+.vb-ranking[data-vb-variant="compact"] .vb-ranking-num { background: none; }
+.vb-ranking[data-vb-variant="chips"] { flex-direction: row; flex-wrap: wrap; }
+.vb-ranking[data-vb-variant="chips"] .vb-ranking-item { padding: .35em .9em .35em .35em; border-radius: 9em; gap: .4em; }
+.vb-ranking[data-vb-variant="chips"] .vb-ranking-handle { display: none; }
+/* the shared drag engine (VB.sortable): the floating copy, the list under it, a list that refuses the item */
+.vb-drag-ghost { position: fixed; z-index: var(--vb-z-dropdown); left: 0; top: 0; margin: 0; pointer-events: none; list-style: none; box-shadow: var(--vb-shadow-lg) !important; opacity: .96; cursor: grabbing; }
+.vb-is-sorting, .vb-is-sorting * { cursor: grabbing !important; user-select: none; }
+.vb-is-blocked { cursor: not-allowed !important; }

@@ -1,7 +1,8 @@
 {
   "name": "variants-bootstrap",
-  "version": "1.1.0",
-  "description": "Animated UI components with Bootstrap-style markup: hundreds of variants per component, one small CSS + JS bundle, no dependencies.",
+  "version": "1.2.0",
+  "proVersion": "0.1.0",
+  "description": "Animated UI components with Bootstrap-style markup: hundreds of variants per component, one small CSS + JS bundle, no dependencies -- plus Variants Bootstrap Pro (AI chat, charts, app layouts, rich inputs).",
   "license": "MIT",
   "author": "conete",
   "homepage": "https://variantsbootstrap.com",
@@ -9,8 +10,8 @@
     "type": "git",
     "url": "git+https://github.com/conete/Variants_Bootstrap.git"
   },
-  "main": "dist/variants-bootstrap.js",
-  "style": "dist/variants-bootstrap.css",
+  "main": "dist/Base/variants-bootstrap.js",
+  "style": "dist/Base/variants-bootstrap.css",
   "files": [
     "dist/",
     "LICENSE",
@@ -23,7 +24,11 @@
     "animation",
     "bootstrap",
     "framework",
-    "design-system"
+    "design-system",
+    "ai-chat",
+    "charts",
+    "kanban",
+    "wysiwyg"
   ],
   "scripts": {
     "build": "python build.py",

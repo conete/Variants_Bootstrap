@@ -1,0 +1,141 @@
+/* ==========================================================================
+   Data -- data grid (virtual, tree, master-detail), pivot table, spreadsheet, ledger & reconciliation
+   ========================================================================== */
+/* ---- data grid ---- */
+.vb-grid { --vb-grid-h: 26rem; display: flex; flex-direction: column; min-width: 0; color: var(--vb-text); font-size: .9rem; border: 1px solid var(--vb-border); border-radius: var(--vb-radius-lg); background: var(--vb-surface); overflow: hidden; }
+.vb-grid-tools { display: flex; align-items: center; gap: .8em; padding: .55em .7em; border-bottom: 1px solid var(--vb-border); }
+.vb-grid-search { display: inline-flex; align-items: center; gap: .45em; flex: 0 1 18em; padding: .35em .7em; border: 1px solid var(--vb-border); border-radius: 99px; background: var(--vb-surface-2); color: var(--vb-muted); transition: border-color .2s, box-shadow .2s; }
+.vb-grid-search:focus-within { border-color: var(--vb-c); box-shadow: 0 0 0 .2em color-mix(in srgb, var(--vb-c) 15%, transparent); }
+.vb-grid-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--vb-text); font: inherit; }
+.vb-grid-count { margin-left: auto; color: var(--vb-muted); font-size: .85em; font-variant-numeric: tabular-nums; }
+.vb-grid-view { position: relative; height: var(--vb-grid-h); overflow: auto; outline: 0; overscroll-behavior: contain; }
+.vb-grid-head, .vb-grid-tr { display: grid; grid-template-columns: var(--vb-cols); min-width: var(--vb-grid-w); }
+.vb-grid-head { position: sticky; top: 0; z-index: 3; background: var(--vb-surface-2); border-bottom: 1px solid var(--vb-border); }
+.vb-grid-th { position: relative; display: flex; align-items: center; gap: .35em; padding: .65em .7em; font-size: .8em; font-weight: 700; letter-spacing: .02em; color: var(--vb-muted); white-space: nowrap; cursor: pointer; user-select: none; background: var(--vb-surface-2); }
+.vb-grid-th:hover { color: var(--vb-text); }
+.vb-grid-th.vb-is-sorted { color: var(--vb-c); }
+.vb-grid-th.vb-is-num { justify-content: flex-end; }
+.vb-grid-sort { font-style: normal; opacity: .55; font-size: .95em; }
+.vb-grid-th.vb-is-sorted .vb-grid-sort { opacity: 1; animation: vb-in .25s var(--vb-bounce); --vb-in: scale(.4); }
+.vb-grid-sort sub { font-size: .7em; }
+.vb-grid-resizer { position: absolute; top: 20%; right: 0; bottom: 20%; width: 7px; cursor: col-resize; border-right: 2px solid transparent; transition: border-color .15s; }
+.vb-grid-resizer:hover { border-color: var(--vb-c); }
+.vb-grid-spacer { position: relative; min-width: var(--vb-grid-w); }
+.vb-grid-rows { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+.vb-grid-tr { align-items: stretch; border-bottom: 1px solid color-mix(in srgb, var(--vb-border) 70%, transparent); background: var(--vb-surface); transition: background-color .15s; }
+.vb-grid-tr.vb-is-odd { background: color-mix(in srgb, var(--vb-text) 1.8%, var(--vb-surface)); }
+.vb-grid-tr:hover { background: color-mix(in srgb, var(--vb-c) 6%, var(--vb-surface)); }
+.vb-grid-tr.vb-is-selected { background: color-mix(in srgb, var(--vb-c) 12%, var(--vb-surface)); }
+.vb-grid-tr.vb-is-new { animation: vb-in .35s var(--vb-ease) both; --vb-in: translateY(.4em); }
+.vb-grid-td { display: flex; align-items: center; gap: .4em; min-width: 0; padding: 0 .7em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: inherit; }
+.vb-grid-td.vb-is-num { justify-content: flex-end; font-variant-numeric: tabular-nums; }
+.vb-grid-td > .vb-badge { font-size: .75em; }
+:is(.vb-grid-th, .vb-grid-td).vb-is-sticky { position: sticky; z-index: 1; }
+.vb-grid-th.vb-is-sticky { z-index: 4; }
+.vb-grid-td.vb-is-sticky:last-of-type, .vb-grid-view:not([data-x="0"]) .vb-is-sticky { box-shadow: none; }
+.vb-grid-chk { justify-content: center; }
+.vb-grid-chk input { width: 1.05em; height: 1.05em; accent-color: var(--vb-c); cursor: pointer; }
+.vb-grid-empty { color: var(--vb-muted); }
+.vb-grid-bar { position: relative; flex: 1; height: .45em; border-radius: 9em; background: color-mix(in srgb, var(--vb-text) 9%, transparent); overflow: hidden; }
+.vb-grid-bar i { position: absolute; inset: 0 auto 0 0; width: var(--vb-p); border-radius: inherit; background: var(--vb-c); }
+.vb-grid-num { min-width: 2.6em; text-align: right; font-size: .85em; color: var(--vb-muted); font-variant-numeric: tabular-nums; }
+.vb-grid-tag { padding: .05em .5em; border-radius: 9em; font-size: .75em; font-weight: 600; background: color-mix(in srgb, var(--vb-c) 11%, transparent); color: var(--vb-c); }
+.vb-grid-yes { color: var(--vb-success); display: inline-grid; }
+.vb-grid-indent { flex: none; width: calc(var(--vb-lvl) * 1.3em); }
+.vb-grid-twist { flex: none; display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; padding: 0; border: 0; border-radius: var(--vb-radius-sm); background: none; color: var(--vb-muted); cursor: pointer; font: inherit; transition: transform .25s var(--vb-ease), background-color .15s; }
+.vb-grid-twist:hover { background: color-mix(in srgb, var(--vb-c) 12%, transparent); color: var(--vb-c); }
+.vb-grid-twist.vb-is-open { transform: rotate(90deg); color: var(--vb-c); }
+.vb-grid-twist-sp { flex: none; width: 1.5em; }
+.vb-grid-detail { min-width: var(--vb-grid-w); border-bottom: 1px solid var(--vb-border); background: color-mix(in srgb, var(--vb-c) 4%, var(--vb-surface-2)); overflow: auto; }
+.vb-grid-detail-in { position: sticky; left: 0; display: flex; flex-wrap: wrap; gap: 1em; padding: .9em 1.2em; max-width: min(100%, 60rem); animation: vb-in .35s var(--vb-ease); --vb-in: translateY(-.5em); }
+.vb-grid-dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(9em, 1fr)); gap: .5em 1.2em; flex: 1 1 20em; margin: 0; }
+.vb-grid-dl dt { font-size: .72em; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--vb-muted); }
+.vb-grid-dl dd { margin: 0; font-weight: 600; }
+.vb-grid-detail .vb-table { flex: 1 1 22em; font-size: .85em; margin: 0; }
+.vb-grid-foot { min-height: 0; padding: 0 .8em; font-size: .82em; color: var(--vb-c); font-weight: 600; }
+.vb-grid-foot:not(:empty) { padding: .45em .8em; border-top: 1px solid var(--vb-border); }
+.vb-grid[data-vb-variant="compact"] { font-size: .82rem; }
+.vb-grid[data-vb-variant="lines"] .vb-grid-tr.vb-is-odd { background: var(--vb-surface); }
+.vb-grid[data-vb-variant="lines"] .vb-grid-td + .vb-grid-td { border-left: 1px solid color-mix(in srgb, var(--vb-border) 60%, transparent); }
+.vb-grid[data-vb-variant="dark"] { --vb-surface: #14161c; --vb-surface-2: #1b1e26; --vb-border: #2a2e39; --vb-text: #e5e7eb; --vb-muted: #8b93a7; }
+
+/* ---- pivot table ---- */
+.vb-pivot { display: flex; flex-direction: column; gap: .8em; color: var(--vb-text); font-size: .9rem; }
+.vb-pivot-zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(11em, 1fr)); gap: .6em; }
+.vb-pivot-zone { display: flex; flex-direction: column; gap: .4em; padding: .5em; border: 1.5px dashed var(--vb-border); border-radius: var(--vb-radius); background: var(--vb-surface-2); transition: border-color .2s, background-color .2s; }
+.vb-pivot-zone > b { font-size: .72em; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--vb-muted); }
+.vb-pivot-zone:has(.vb-is-target) { border-color: var(--vb-c); background: color-mix(in srgb, var(--vb-c) 6%, var(--vb-surface-2)); }
+.vb-pivot-list { display: flex; flex-wrap: wrap; gap: .35em; min-height: 2em; }
+.vb-pivot-chip { display: inline-flex; align-items: center; gap: .3em; padding: .3em .65em; border: 1px solid var(--vb-border); border-radius: 99px; background: var(--vb-surface); font-size: .85em; font-weight: 600; cursor: grab; user-select: none; touch-action: none; box-shadow: var(--vb-shadow-sm); transition: border-color .15s, color .15s; }
+.vb-pivot-chip:hover { border-color: var(--vb-c); color: var(--vb-c); }
+.vb-pivot-chip.vb-is-num .vb-i { color: var(--vb-teal); }
+.vb-pivot-chip.vb-is-dragging { opacity: .35; }
+.vb-pivot-chip.vb-is-dropped { animation: vb-beat .35s var(--vb-bounce); --vb-beat: 1.12; }
+.vb-pivot-agg { align-self: flex-start; padding: .2em .4em; border: 1px solid var(--vb-border); border-radius: var(--vb-radius-sm); background: var(--vb-surface); color: var(--vb-text); font: inherit; font-size: .82em; }
+.vb-pivot-out { overflow: auto; border: 1px solid var(--vb-border); border-radius: var(--vb-radius); }
+.vb-pivot-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.vb-pivot-table :is(th, td) { padding: .5em .8em; border-bottom: 1px solid color-mix(in srgb, var(--vb-border) 70%, transparent); text-align: left; white-space: nowrap; }
+.vb-pivot-table thead th { position: sticky; top: 0; background: var(--vb-surface-2); font-size: .8em; color: var(--vb-muted); }
+.vb-pivot-table .vb-is-num { text-align: right; }
+.vb-pivot-table tbody td[style] { background: color-mix(in srgb, var(--vb-c) calc(var(--vb-heat) * .28), transparent); }
+.vb-pivot-table tbody tr { animation: vb-in .35s var(--vb-ease) both; animation-delay: calc(min(var(--vb-i, 0), 12) * 25ms); --vb-in: translateX(-.5em); }
+.vb-pivot-table .vb-is-total { font-weight: 700; background: color-mix(in srgb, var(--vb-text) 3%, transparent); }
+.vb-pivot-sub { background: color-mix(in srgb, var(--vb-c) 5%, var(--vb-surface)); font-weight: 600; }
+.vb-pivot-table tfoot th, .vb-pivot-table tfoot td { font-weight: 800; border-top: 2px solid var(--vb-border); background: var(--vb-surface-2); }
+.vb-pivot-rep { display: inline-block; width: 1em; }
+.vb-pivot-hint { margin: 0; padding: 1.2em; color: var(--vb-muted); text-align: center; }
+
+/* ---- spreadsheet ---- */
+.vb-sheet { display: flex; flex-direction: column; border: 1px solid var(--vb-border); border-radius: var(--vb-radius-lg); background: var(--vb-surface); color: var(--vb-text); font-size: .85rem; overflow: hidden; }
+.vb-sheet-bar { display: flex; align-items: center; gap: .5em; padding: .35em .5em; border-bottom: 1px solid var(--vb-border); background: var(--vb-surface-2); }
+.vb-sheet-ref { min-width: 4.5em; padding: .2em .5em; border: 1px solid var(--vb-border); border-radius: var(--vb-radius-sm); background: var(--vb-surface); font-weight: 700; font-variant-numeric: tabular-nums; }
+.vb-sheet-fx { font-style: italic; font-weight: 700; color: var(--vb-muted); }
+.vb-sheet-input { flex: 1; min-width: 0; padding: .3em .5em; border: 1px solid var(--vb-border); border-radius: var(--vb-radius-sm); background: var(--vb-surface); color: inherit; font: 500 1em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; outline: 0; }
+.vb-sheet-input:focus { border-color: var(--vb-c); }
+.vb-sheet-scroll { position: relative; max-height: 24rem; overflow: auto; outline: 0; }
+.vb-sheet-grid { border-collapse: separate; border-spacing: 0; table-layout: fixed; user-select: none; }
+.vb-sheet-grid th { position: sticky; z-index: 2; padding: .25em .4em; background: var(--vb-surface-2); color: var(--vb-muted); font-weight: 600; font-size: .85em; border-right: 1px solid var(--vb-border); border-bottom: 1px solid var(--vb-border); }
+.vb-sheet-grid thead th { top: 0; min-width: 6.5em; }
+.vb-sheet-grid tbody th { left: 0; width: 2.6em; text-align: center; }
+.vb-sheet-grid thead th:first-child { left: 0; z-index: 3; }
+.vb-sheet-grid td { height: 1.9em; padding: 0 .45em; border-right: 1px solid color-mix(in srgb, var(--vb-border) 70%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--vb-border) 70%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 11em; cursor: cell; }
+.vb-sheet-grid td.vb-is-num { text-align: right; font-variant-numeric: tabular-nums; }
+.vb-sheet-grid td.vb-is-formula { color: color-mix(in srgb, var(--vb-c) 70%, var(--vb-text)); }
+.vb-sheet-grid td.vb-is-err { color: var(--vb-danger); font-weight: 700; }
+.vb-sheet-grid td.vb-is-editing { padding: 0; box-shadow: inset 0 0 0 2px var(--vb-c); }
+.vb-sheet-edit { width: 100%; height: 100%; padding: 0 .45em; border: 0; outline: 0; background: var(--vb-surface); color: inherit; font: inherit; }
+.vb-sheet-grid td.vb-is-flash { animation: vb-sheet-flash 1.2s var(--vb-ease); }
+.vb-sheet-grid td.vb-is-edited { animation: vb-sheet-flash .6s var(--vb-ease); --vb-flash: var(--vb-c); }
+@keyframes vb-sheet-flash { from { background: color-mix(in srgb, var(--vb-flash, var(--vb-accent)) 30%, transparent); } }
+.vb-sheet-sel { position: absolute; z-index: 1; pointer-events: none; border: 2px solid var(--vb-c); background: color-mix(in srgb, var(--vb-c) 9%, transparent); border-radius: 2px; transition: left .08s, top .08s, width .08s, height .08s; }
+.vb-sheet-sel::after { content: ""; position: absolute; right: -4px; bottom: -4px; width: 7px; height: 7px; border: 1px solid var(--vb-surface); background: var(--vb-c); }
+.vb-sheet-people { position: absolute; inset: 0; pointer-events: none; }
+.vb-sheet-peer { position: absolute; border: 2px solid var(--vb-peer); transition: left .35s var(--vb-ease), top .35s var(--vb-ease); }
+.vb-sheet-peer b { position: absolute; left: -2px; bottom: 100%; padding: .05em .4em; border-radius: .3em .3em .3em 0; background: var(--vb-peer); color: #fff; font-size: .72em; white-space: nowrap; animation: vb-in .3s var(--vb-bounce); --vb-in: scale(.6); }
+
+/* ---- ledger & reconciliation ---- */
+.vb-ledger { display: flex; flex-direction: column; gap: .8em; color: var(--vb-text); font-size: .88rem; }
+.vb-ledger-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; }
+.vb-ledger-rates { margin-left: auto; display: flex; flex-wrap: wrap; gap: .3em .9em; font-size: .8em; color: var(--vb-muted); font-variant-numeric: tabular-nums; }
+.vb-ledger-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(17em, 1fr)); gap: .8em; }
+.vb-ledger-cols h4 { display: flex; align-items: center; gap: .45em; margin: 0 0 .5em; font-size: .9em; }
+.vb-ledger-cols ol { display: flex; flex-direction: column; gap: .35em; margin: 0; padding: 0; list-style: none; }
+.vb-ledger-line { --vb-pair: var(--vb-border); position: relative; display: grid; grid-template-columns: 5.6em 1fr auto 1.4em; align-items: center; gap: .6em; padding: .5em .65em; border: 1px solid var(--vb-border); border-left: 4px solid var(--vb-pair); border-radius: var(--vb-radius); background: var(--vb-surface); cursor: pointer; transition: border-color .2s, box-shadow .2s, transform .2s, background-color .2s; animation: vb-in .35s var(--vb-ease); --vb-in: translateY(.3em); }
+.vb-ledger-line:hover { box-shadow: var(--vb-shadow-sm); transform: translateY(-1px); }
+.vb-ledger-line.vb-is-picked { border-color: var(--vb-c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--vb-c) 25%, transparent); }
+.vb-ledger-line.vb-is-matched { background: color-mix(in srgb, var(--vb-pair) 7%, var(--vb-surface)); }
+.vb-ledger-line time { font-size: .82em; color: var(--vb-muted); font-variant-numeric: tabular-nums; }
+.vb-ledger-desc { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vb-ledger-desc small, .vb-ledger-amt small { display: block; font-size: .78em; color: var(--vb-muted); }
+.vb-ledger-amt { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vb-ledger-amt.vb-is-neg { color: var(--vb-danger); }
+.vb-ledger-mark { color: var(--vb-pair); display: inline-grid; place-items: center; }
+.vb-ledger-line.vb-is-matched .vb-ledger-mark { animation: vb-in .4s var(--vb-bounce); --vb-in: scale(0) rotate(-90deg); }
+.vb-ledger-foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: .6em; padding: .7em; border-radius: var(--vb-radius); background: var(--vb-surface-2); }
+.vb-ledger-foot > div { position: relative; display: flex; flex-direction: column; gap: .1em; }
+.vb-ledger-foot span { font-size: .75em; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--vb-muted); }
+.vb-ledger-foot b { font-size: 1.15em; font-variant-numeric: tabular-nums; }
+.vb-ledger-foot small { font-size: .75em; color: var(--vb-muted); }
+.vb-ledger-foot .vb-is-ok b { color: var(--vb-success); }
+.vb-ledger-foot .vb-is-off b { color: var(--vb-warning); }
+.vb-ledger-prog { height: 4px; margin-top: .3em; border-radius: 4px; background: linear-gradient(var(--vb-success), var(--vb-success)) 0 0 / calc(var(--vb-p) * 100%) 100% no-repeat, color-mix(in srgb, var(--vb-text) 10%, transparent); transition: background-size .4s var(--vb-ease); }

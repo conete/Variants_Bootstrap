@@ -1,0 +1,81 @@
+/* ==========================================================================
+   More inputs -- e-mail completion, one-time code, password strength, masks
+   ========================================================================== */
+
+/* ---- e-mail: the grey completion behind the caret, the "did you mean" link ---- */
+.vb-ghost { position: absolute; z-index: 3; display: none; align-items: flex-start; white-space: pre; pointer-events: none; overflow: hidden; box-sizing: border-box; }
+.vb-ghost.vb-is-on { display: flex; }
+.vb-ghost > span { visibility: hidden; }
+.vb-ghost > b { font-weight: inherit; color: var(--vb-muted); opacity: .75; }
+.vb-email-tip { display: block; margin: .35em 0 0; padding: 0; border: 0; background: none; color: var(--vb-muted); font: inherit; font-size: .8em; text-align: left; cursor: pointer; }
+.vb-email-tip[hidden] { display: none; }
+.vb-email-tip b { color: var(--vb-c); text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---- one-time code: boxes (default) | underline | round | filled | glow | split ---- */
+.vb-otp { --vb-ob: var(--vb-border); display: inline-flex; align-items: center; gap: .5em; }
+.vb-otp-box { width: 2.6em; height: 3em; padding: 0; text-align: center; font: inherit; font-size: 1.35em; font-weight: 700; color: var(--vb-text); caret-color: var(--vb-c);
+  background: var(--vb-surface); border: 1.5px solid var(--vb-ob); border-radius: var(--vb-radius); outline: 0; transition: border-color .15s, box-shadow .2s, transform .2s var(--vb-bounce), background-color .2s; }
+.vb-otp-box:focus { border-color: var(--vb-c); box-shadow: 0 0 0 .2em color-mix(in srgb, var(--vb-c) 22%, transparent); transform: translateY(-2px); }
+.vb-otp-box.vb-is-pop { animation: vb-in .3s var(--vb-bounce); --vb-in: scale(.75); --vb-in-o: 1; }
+.vb-otp-sep { width: .6em; height: 2px; border-radius: 2px; background: var(--vb-muted); }
+.vb-otp.vb-is-complete { --vb-ob: color-mix(in srgb, var(--vb-c) 55%, var(--vb-border)); }
+.vb-otp.vb-is-invalid { --vb-c: var(--vb-danger); --vb-ob: var(--vb-danger); animation: vb-shake .5s; }
+.vb-otp[data-vb-variant="underline"] .vb-otp-box { border-width: 0 0 2px; border-radius: 0; background: transparent; }
+.vb-otp[data-vb-variant="underline"] .vb-otp-box:focus { box-shadow: 0 2px 0 var(--vb-c); }
+.vb-otp[data-vb-variant="round"] .vb-otp-box { width: 2.7em; height: 2.7em; border-radius: 50%; }
+.vb-otp[data-vb-variant="filled"] .vb-otp-box { border-color: transparent; background: var(--vb-surface-2); }
+.vb-otp[data-vb-variant="filled"] .vb-otp-box.vb-is-filled { background: color-mix(in srgb, var(--vb-c) 14%, var(--vb-surface)); color: var(--vb-c); }
+.vb-otp[data-vb-variant="glow"] .vb-otp-box.vb-is-filled { border-color: var(--vb-c); box-shadow: 0 0 1em -.2em var(--vb-c); }
+.vb-otp[data-vb-variant="split"] { gap: 0; }
+.vb-otp[data-vb-variant="split"] .vb-otp-box { border-radius: 0; margin-left: -1.5px; }
+.vb-otp[data-vb-variant="split"] .vb-otp-box:focus { z-index: 1; transform: none; }
+.vb-otp[data-vb-variant="split"] .vb-otp-box:first-child, .vb-otp[data-vb-variant="split"] .vb-otp-sep + .vb-otp-box { border-radius: var(--vb-radius) 0 0 var(--vb-radius); margin-left: 0; }
+.vb-otp[data-vb-variant="split"] .vb-otp-box:has(+ .vb-otp-sep), .vb-otp[data-vb-variant="split"] .vb-otp-box:nth-last-child(1 of .vb-otp-box) { border-radius: 0 var(--vb-radius) var(--vb-radius) 0; }
+.vb-otp[data-vb-variant="split"] .vb-otp-sep { margin: 0 .6em; }
+
+/* ---- password strength: segments (default) | bar | rules ---- */
+.vb-strength { --vb-sc: var(--vb-border); display: flex; flex-wrap: wrap; align-items: center; gap: .3em .8em; margin-top: .45em; font-size: .8em; }
+.vb-strength[data-vb-score="1"] { --vb-sc: var(--vb-danger); }
+.vb-strength[data-vb-score="2"] { --vb-sc: var(--vb-warning); }
+.vb-strength[data-vb-score="3"] { --vb-sc: #65a30d; }
+.vb-strength[data-vb-score="4"] { --vb-sc: var(--vb-success); }
+.vb-strength-bar { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: .3em; min-width: 8em; }
+.vb-strength-bar > i { height: .35em; border-radius: 9em; background: var(--vb-border); overflow: hidden; }
+.vb-strength-bar > i::after { content: ""; display: block; height: 100%; background: var(--vb-sc); transform: scaleX(0); transform-origin: 0 50%; transition: transform .3s var(--vb-ease), background-color .3s; }
+.vb-strength[data-vb-score="1"] .vb-strength-bar > i:nth-child(-n+1)::after, .vb-strength[data-vb-score="2"] .vb-strength-bar > i:nth-child(-n+2)::after,
+.vb-strength[data-vb-score="3"] .vb-strength-bar > i:nth-child(-n+3)::after, .vb-strength[data-vb-score="4"] .vb-strength-bar > i::after { transform: none; }
+.vb-strength-bar > i:nth-child(2)::after { transition-delay: .05s; } .vb-strength-bar > i:nth-child(3)::after { transition-delay: .1s; } .vb-strength-bar > i:nth-child(4)::after { transition-delay: .15s; }
+.vb-strength-word { min-width: 5.5em; font-weight: 700; color: var(--vb-sc); text-align: right; }
+.vb-strength[data-vb-look="bar"] .vb-strength-bar { display: block; height: .35em; border-radius: 9em; background: var(--vb-border); position: relative; overflow: hidden; }
+.vb-strength[data-vb-look="bar"] .vb-strength-bar > i { display: none; }
+.vb-strength[data-vb-look="bar"] .vb-strength-bar::after { content: ""; position: absolute; inset: 0; background: var(--vb-sc); transform: scaleX(calc(var(--vb-s, 0) / 4)); transform-origin: 0 50%; transition: transform .35s var(--vb-ease), background-color .3s; }
+.vb-strength[data-vb-score="0"] .vb-strength-bar::after { transform: scaleX(0); }
+.vb-strength-rules { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: .25em .8em; margin: .2em 0 0; padding: 0; list-style: none; color: var(--vb-muted); }
+.vb-strength-rules li { display: flex; align-items: center; gap: .45em; transition: color .2s; }
+.vb-strength-rules li::before { content: ""; width: .95em; height: .95em; flex: none; border-radius: 50%; border: 1.5px solid currentColor; transition: background-color .2s, border-color .2s; }
+.vb-strength-rules li.vb-is-ok { color: var(--vb-success); }
+.vb-strength-rules li.vb-is-ok::before { background: var(--vb-success) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100%; border-color: var(--vb-success); }
+
+/* ---- masks: currency symbol in front ---- */
+.vb-field.vb-has-prefix > .vb-field-input { padding-left: 2.1em !important; }
+.vb-field.vb-has-prefix::after { content: attr(data-vb-prefix); position: absolute; z-index: 3; left: .9em; bottom: .78em; font-weight: 600; color: var(--vb-muted); pointer-events: none; opacity: 0; transition: opacity .2s; }
+.vb-field.vb-has-prefix:is(.vb-is-filled, :focus-within)::after { opacity: 1; }
+
+/* suggestions (autocomplete, e-mail): data-vb-suggest="chips" -- a row of choices under the field */
+.vb-suggest-chips { display: flex; flex-wrap: wrap; gap: .35em; margin: .45em 0 0; }
+.vb-suggest-chips[hidden] { display: none; }
+.vb-suggest-chip { margin: 0; padding: .25em .7em; border: 1px solid color-mix(in srgb, var(--vb-c) 35%, var(--vb-border)); border-radius: 99px; font: inherit; font-size: .8em; color: var(--vb-text); background: var(--vb-surface); cursor: pointer;
+  animation: vb-in .35s var(--vb-bounce) both; animation-delay: calc(var(--vb-i, 0) * 35ms); --vb-in: translateY(.5em) scale(.85); transition: background-color .2s, color .2s, border-color .2s; }
+.vb-suggest-chip:hover { color: var(--vb-on); background: var(--vb-c); border-color: var(--vb-c); }
+.vb-suggest-chip mark { padding: 0; color: inherit; font-weight: 700; background: none; }
+/* e-mail data-vb-verify: a tick drawn when the address is complete, a cross after leaving a broken one */
+.vb-email-mark { position: absolute; z-index: 4; right: .7em; top: 50%; width: 1.3em; height: 1.3em; margin-top: -.65em; pointer-events: none; }
+.vb-field:has(> .vb-field-help, > .vb-email-tip:not([hidden]), > .vb-suggest-chips:not([hidden])) > .vb-email-mark { top: 1.45em; }
+.vb-email-mark svg { width: 100%; height: 100%; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.vb-email-mark path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .45s var(--vb-ease); }
+.vb-email-mark .vb-ok { stroke: var(--vb-success); }
+.vb-email-mark .vb-bad { stroke: var(--vb-danger); }
+.vb-email-ok > .vb-email-mark .vb-ok { stroke-dashoffset: 0; transition-delay: .05s; }
+.vb-email-bad > .vb-email-mark .vb-bad { stroke-dashoffset: 0; }
+.vb-email-ok > .vb-email-mark { animation: vb-beat .45s var(--vb-bounce) .35s; --vb-beat: 1.25; }
+.vb-email-bad { --vb-c: var(--vb-danger); }

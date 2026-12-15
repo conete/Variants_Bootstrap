@@ -1,0 +1,70 @@
+/* ==========================================================================
+   Pop engine -- ONE set of opening animations for every list that pops out of a control:
+     dropdown menus      <div class="vb-dropdown" data-vb-variant="cascade">          (the menu gets data-vb-pop from the variant)
+     select lists        <select class="vb-select" data-vb-anim="fan">               (data-vb-anim on any select look)
+     suggestion lists    <span class="vb-field" data-vb-autocomplete="..." data-vb-anim="drop">, e-mail list
+     menu-bar flyouts    <nav class="vb-mlmenu" data-vb-layout="horizontal" data-vb-anim="swing">
+     your own popups     <div class="vb-pop" data-vb-pop="spring">…<a class="vb-pop-item">  (opens when its parent has .vb-is-open)
+   The JS sets data-vb-pop="<name>" on the popup and --vb-i (index) on its items; the popup opens when its parent
+   has .vb-is-open (or .vb-is-suggesting). Macros (build.py): %POP(n) popup, %POPON(n) open popup, %POPI an item.
+   Names: fade (default) scale flip curtain cascade stack fan elastic grow blur pointer lined scatter material
+          swing drop wave spring unfold pop
+   ========================================================================== */
+/* open: visible at once (no visibility delay), every start transform undone -- outranks each animation's start state */
+:is(.vb-is-open, .vb-is-suggesting) > [data-vb-pop]%POPUP { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+/* items of the staggered animations: one transition set, delayed by their index */
+%POP(cascade|drop|wave|unfold|pop|stack|fan|scatter) %POPI { transition: transform .45s var(--vb-ease), opacity .3s, background-color .2s, color .2s, padding .25s, box-shadow .2s; transition-delay: calc(var(--vb-i, 0) * 40ms); }
+
+/* scale / blur / elastic / spring: the whole sheet */
+%POP(scale) { transform: scale(.85); }
+%POP(blur) { filter: blur(10px); transform: scale(1.08); }
+%POPON(blur) { filter: none; }
+%POP(elastic) { transform: scaleY(.2); transition: opacity .2s, transform .6s var(--vb-elastic), visibility 0s .6s; }
+%POP(spring) { transform: scale(.35); transition: opacity .2s, transform .7s var(--vb-elastic), visibility 0s .5s; }
+/* flip / swing: hinged on the top edge */
+%POP(flip) { transform: perspective(800px) rotateX(-80deg); transition: opacity .3s, transform .45s var(--vb-ease), visibility 0s .45s; }
+%POP(swing) { transform-origin: 50% 0 !important; transform: perspective(700px) rotateX(-95deg); transition: opacity .25s, transform .75s var(--vb-bounce), visibility 0s .5s; }
+/* curtain / grow: the sheet is uncovered (top down / from the corner) */
+%POP(curtain) { opacity: 1; transform: none; clip-path: inset(0 0 100% 0 round var(--vb-radius)); }
+%POPON(curtain) { clip-path: inset(0 0 0 0 round var(--vb-radius)); }
+%POP(grow) { transform: none; opacity: 1; clip-path: inset(0 100% 100% 0 round var(--vb-radius)); }
+%POPON(grow) { clip-path: inset(0 0 0 0 round var(--vb-radius)); }
+/* cascade / drop / wave / unfold / pop: the items arrive one after another */
+%POP(cascade) %POPI { opacity: 0; transform: translateY(-.8em); }
+%POP(drop) %POPI { opacity: 0; transform: translateY(-2.2em) scale(.96); transition-timing-function: var(--vb-bounce); transition-duration: .6s, .3s; }
+%POP(wave) %POPI { opacity: 0; transform: translateX(-2em) skewX(-14deg); transition-delay: calc(var(--vb-i, 0) * 55ms); }
+%POP(unfold) { perspective: 600px; }
+%POP(unfold) %POPI { opacity: 0; transform: rotateX(-95deg); transform-origin: 50% 0; transition-delay: calc(var(--vb-i, 0) * 70ms); }
+%POP(pop) %POPI { opacity: 0; transform: scale(.4); transition-timing-function: var(--vb-bounce); }
+:is(%POP(cascade|unfold), %POP(drop|wave|pop)) .vb-dropdown-divider { opacity: 0; transition: opacity .3s calc(var(--vb-i, 0) * 40ms); }
+/* stack / fan / scatter: no sheet, the items are separate cards */
+%POP(stack|fan|scatter) { background: transparent; border: 0; box-shadow: none; padding: 0; opacity: 1; transform: none; overflow: visible; }
+%POP(stack|fan|scatter) :is(.vb-sel-list, .vb-ac-list) { overflow: visible; max-height: none; padding: 0; }
+%POP(stack|fan|scatter) :is(li, .vb-sel-opt) { margin-bottom: .32em; }
+%POP(stack|fan|scatter) .vb-dropdown-divider { display: none; }
+%POP(stack) %POPI { background: var(--vb-surface); border: 1px solid var(--vb-border); box-shadow: var(--vb-shadow-sm); opacity: 0; transform: translateY(calc(var(--vb-i, 0) * -100% - var(--vb-i, 0) * .35em)) scale(calc(1 - var(--vb-i, 0) * .03)); transition-delay: 0s; }
+%POPON(stack) %POPI { transform: none; opacity: 1; }
+%POP(stack) %POPI:is(:hover, .vb-is-focus) { background: var(--vb-c); color: var(--vb-on); }
+%POP(fan) %POPI { background: var(--vb-c); color: var(--vb-on); box-shadow: var(--vb-shadow-sm); transform-origin: -1em 50%; transform: translateY(calc(var(--vb-i, 0) * -100%)) rotate(calc(var(--vb-i, 0) * -14deg)); opacity: 0; transition-duration: .5s, .3s; transition-timing-function: var(--vb-bounce), ease; transition-delay: calc(var(--vb-i, 0) * 30ms); }
+%POPON(fan) %POPI { transform: none; opacity: 1; }
+%POP(fan) %POPI:is(:hover, .vb-is-focus) { background: color-mix(in srgb, var(--vb-c) 80%, #000); color: var(--vb-on); }
+%POP(scatter) %POPI { background: var(--vb-surface); border: 1px solid var(--vb-border); box-shadow: var(--vb-shadow-sm); opacity: 0; transform: translate(var(--vb-sx, 0), calc(var(--vb-i, 0) * -100%)) rotate(var(--vb-sr, 0deg)); transition-duration: .5s, .3s; transition-timing-function: var(--vb-bounce), ease; }
+%POPON(scatter) %POPI { opacity: 1; transform: translate(var(--vb-sx2, 0), 0) rotate(var(--vb-sr2, 0deg)); }
+%POP(scatter) %POPI:hover { transform: none; background: var(--vb-c); color: var(--vb-on); }
+/* pointer: a speech-bubble arrow points at the toggle */
+%POP(pointer) { margin-top: .4em; transform: translateY(.5em); overflow: visible; }
+%POP(pointer)::before { content: ""; position: absolute; z-index: 1; left: 1.4em; top: -.5em; width: 1em; height: 1em; background: var(--vb-surface); border: 1px solid var(--vb-border); border-width: 1px 0 0 1px; transform: rotate(45deg); }
+.vb-dropdown[data-vb-placement$="end"] > %POP(pointer)::before { left: auto; right: 1.4em; }
+%POP(pointer) %POPI:is(:hover, .vb-is-focus) { background: var(--vb-c); color: var(--vb-on); }
+/* lined: a page of a notebook */
+%POP(lined) { padding: .4em 0 .4em 2.2em; border-radius: .2em; background: var(--vb-surface) linear-gradient(90deg, transparent 1.6em, color-mix(in srgb, var(--vb-danger) 45%, transparent) 1.6em, color-mix(in srgb, var(--vb-danger) 45%, transparent) calc(1.6em + 1px), transparent calc(1.6em + 1px)); }
+%POP(lined) %POPI { border-radius: 0; border-bottom: 1px solid color-mix(in srgb, var(--vb-info) 30%, transparent); font-style: italic; }
+%POP(lined) %POPI:is(:hover, .vb-is-focus) { padding-left: .85em; background: transparent; text-decoration: underline wavy color-mix(in srgb, var(--vb-c) 60%, transparent); }
+/* material: a flat sheet that unrolls, the hovered item raised and filled */
+%POP(material) { padding: .45em 0; border: 0; border-radius: .15rem; transform: scaleY(.6); transform-origin: 50% 0; box-shadow: 0 1px 4px rgba(0, 0, 0, .14), 0 3px 9px rgba(0, 0, 0, .1); }
+%POP(material) %POPI { border-radius: .15rem; padding: .55em 1.3em; font-size: .92em; transition: background-color .15s, color .15s, box-shadow .15s; }
+%POP(material) %POPI:is(:hover, :focus-visible, .vb-is-focus) { background: var(--vb-c); color: var(--vb-on); box-shadow: 0 4px 10px rgba(0, 0, 0, .17), 0 6px 18px rgba(0, 0, 0, .12); }
+/* open items last: same weight as the start states above, so order decides */
+:is(.vb-is-open, .vb-is-suggesting) > :is([data-vb-pop="cascade"], [data-vb-pop="drop"], [data-vb-pop="wave"], [data-vb-pop="unfold"], [data-vb-pop="pop"]) %POPI { opacity: 1; transform: none; }
+:is(.vb-is-open, .vb-is-suggesting) > [data-vb-pop] .vb-dropdown-divider { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { [data-vb-pop]%POPUP, [data-vb-pop] %POPI { transition-duration: .01s !important; transition-delay: 0s !important; } }

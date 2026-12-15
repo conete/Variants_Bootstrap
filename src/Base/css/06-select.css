@@ -1,0 +1,169 @@
+/* ==========================================================================
+   Select -- a native <select class="vb-select" data-vb-variant="elastic"> that
+   the JS turns into a styled widget (the native select stays in the form,
+   hidden, and keeps its value + change events).
+   data-vb-variant : default | border | underline | slide | elastic | rotate |
+                     boxes | circular | overlay
+   data-vb-search  : (boolean) adds a filter box
+   <option data-vb-color="#f43f5e"> colours a tile in the "boxes" variant
+   ========================================================================== */
+select.vb-select { font: inherit; padding: .6em 2.4em .6em .9em; border: 1.5px solid var(--vb-border); border-radius: var(--vb-radius); background: var(--vb-surface); color: var(--vb-text); }
+.vb-sel {
+  --vb-sel-h: 2.9em;
+  position: relative; display: inline-block; width: 100%; max-width: 22em; vertical-align: middle;
+  font-size: 1rem; color: var(--vb-text); text-align: left; outline: 0; user-select: none;
+}
+.vb-sel select { display: none !important; }
+.vb-sel-toggle {
+  position: relative; z-index: 2; display: flex; align-items: center; gap: .5em; height: var(--vb-sel-h);
+  padding: 0 2.6em 0 1em; border: 1.5px solid var(--vb-border); border-radius: var(--vb-radius);
+  background: var(--vb-surface); cursor: pointer; transition: border-color .3s, box-shadow .3s, border-radius .3s, background-color .3s, color .3s;
+}
+.vb-sel-toggle::after { content: ""; position: absolute; right: 1.05em; top: 50%; width: .5em; height: .5em; margin-top: -.35em; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .3s var(--vb-ease), margin .3s; opacity: .7; }
+.vb-sel.vb-is-open .vb-sel-toggle::after { transform: rotate(-135deg); margin-top: -.05em; }
+.vb-sel:focus-visible .vb-sel-toggle, .vb-sel.vb-is-open .vb-sel-toggle { border-color: var(--vb-c); box-shadow: 0 0 0 .2em color-mix(in srgb, var(--vb-c) 18%, transparent); }
+.vb-sel-value { overflow: hidden; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
+.vb-sel-value.vb-is-placeholder { color: var(--vb-muted); }
+.vb-sel-panel {
+  position: absolute; z-index: var(--vb-z-dropdown); left: 0; right: 0; top: calc(100% + .4em);
+  background: var(--vb-surface); border: 1px solid var(--vb-border); border-radius: var(--vb-radius);
+  box-shadow: var(--vb-shadow); overflow: hidden; overflow: clip; visibility: hidden; opacity: 0; transform: translateY(-.5em);
+  transition: opacity .25s, transform .3s var(--vb-ease), visibility 0s .3s, clip-path .4s var(--vb-ease);
+}
+.vb-sel.vb-is-open .vb-sel-panel { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.vb-sel-search { display: block; width: calc(100% - 1em); margin: .5em; padding: .5em .7em; font: inherit; font-size: .9em; color: var(--vb-text); background: var(--vb-surface-2); border: 1px solid var(--vb-border); border-radius: var(--vb-radius-sm); outline: 0; }
+.vb-sel-search:focus { border-color: var(--vb-c); }
+.vb-sel-list { list-style: none; margin: 0; padding: .35em; max-height: 16em; overflow: auto; }
+.vb-sel-opt { position: relative; display: flex; align-items: center; gap: .6em; padding: .6em .8em; border-radius: var(--vb-radius-sm); cursor: pointer; transition: background-color .2s, color .2s, transform .35s var(--vb-ease), opacity .35s; }
+.vb-sel-opt:hover, .vb-sel-opt.vb-is-focus { background: color-mix(in srgb, var(--vb-c) 10%, transparent); }
+.vb-sel-opt.vb-is-selected { color: var(--vb-c); font-weight: 600; }
+.vb-sel-opt.vb-is-selected::after { content: "\2713"; margin-left: auto; }
+.vb-sel-opt.vb-is-disabled { opacity: .45; pointer-events: none; }
+.vb-sel-opt.vb-is-hidden { display: none; }
+.vb-sel-group { padding: .7em .8em .3em; font-size: .75em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--vb-muted); }
+
+/* border: the toggle and list join into one thick-bordered box */
+.vb-sel[data-vb-variant="border"] .vb-sel-toggle { border-width: 3px; border-color: var(--vb-text); border-radius: 0; font-weight: 600; }
+.vb-sel[data-vb-variant="border"] .vb-sel-panel { top: calc(100% - 3px); border: 3px solid var(--vb-c); border-top-width: 0; border-radius: 0; box-shadow: none; transform: none; clip-path: inset(0 0 100% 0); opacity: 1; }
+.vb-sel[data-vb-variant="border"].vb-is-open .vb-sel-toggle { border-color: var(--vb-c); box-shadow: none; }
+.vb-sel[data-vb-variant="border"].vb-is-open .vb-sel-panel { clip-path: inset(0 0 0 0); }
+.vb-sel[data-vb-variant="border"] .vb-sel-opt { border-radius: 0; }
+.vb-sel[data-vb-variant="border"] .vb-sel-opt:hover { background: var(--vb-c); color: var(--vb-on); }
+
+/* underline: a line that opens into a list */
+.vb-sel[data-vb-variant="underline"] .vb-sel-toggle { border-width: 0 0 2px; border-radius: 0; padding-left: 0; background: transparent; box-shadow: none !important; }
+.vb-sel[data-vb-variant="underline"] .vb-sel-panel { top: 100%; border: 0; border-radius: 0 0 var(--vb-radius) var(--vb-radius); clip-path: inset(0 0 100% 0); transform: none; opacity: 1; background: var(--vb-c); color: var(--vb-on); }
+.vb-sel[data-vb-variant="underline"].vb-is-open .vb-sel-panel { clip-path: inset(0 0 0 0); }
+.vb-sel[data-vb-variant="underline"] .vb-sel-opt { opacity: 0; transform: translateY(-.6em); transition-delay: calc(var(--vb-i, 0) * 35ms); }
+.vb-sel[data-vb-variant="underline"].vb-is-open .vb-sel-opt { opacity: 1; transform: none; }
+.vb-sel[data-vb-variant="underline"] .vb-sel-opt:hover, .vb-sel[data-vb-variant="underline"] .vb-sel-opt.vb-is-focus { background: rgba(255, 255, 255, .16); }
+.vb-sel[data-vb-variant="underline"] .vb-sel-opt.vb-is-selected { color: inherit; }
+
+/* slide: the list slides in over the toggle itself */
+.vb-sel[data-vb-variant="slide"] .vb-sel-panel { top: 0; z-index: 3; background: var(--vb-c); color: var(--vb-on); border: 0; transform: none; opacity: 1; clip-path: inset(0 0 calc(100% - var(--vb-sel-h)) 0 round var(--vb-radius)); visibility: hidden; }
+.vb-sel[data-vb-variant="slide"].vb-is-open .vb-sel-panel { visibility: visible; clip-path: inset(0 0 0 0 round var(--vb-radius)); }
+.vb-sel[data-vb-variant="slide"] .vb-sel-opt { transform: translateX(-30%); opacity: 0; transition-delay: calc(var(--vb-i, 0) * 30ms); }
+.vb-sel[data-vb-variant="slide"].vb-is-open .vb-sel-opt { transform: none; opacity: 1; }
+.vb-sel[data-vb-variant="slide"] .vb-sel-opt:hover, .vb-sel[data-vb-variant="slide"] .vb-sel-opt.vb-is-focus { background: rgba(255, 255, 255, .18); }
+.vb-sel[data-vb-variant="slide"] .vb-sel-opt.vb-is-selected { color: inherit; }
+
+/* elastic: the list bounces open */
+.vb-sel[data-vb-variant="elastic"] .vb-sel-panel { transform: scale(.85, .3); transform-origin: 50% 0; transition: opacity .2s, transform .55s var(--vb-elastic), visibility 0s .55s; }
+.vb-sel[data-vb-variant="elastic"].vb-is-open .vb-sel-panel { transform: scale(1); }
+
+/* rotate: cards stacked behind the toggle fan out */
+.vb-sel[data-vb-variant="rotate"] .vb-sel-panel { background: transparent; border: 0; box-shadow: none; overflow: visible; opacity: 1; transform: none; top: 0; }
+.vb-sel[data-vb-variant="rotate"] .vb-sel-list { overflow: visible; max-height: none; padding: 0; }
+.vb-sel[data-vb-variant="rotate"] .vb-sel-opt { position: absolute; left: 0; right: 0; top: 0; height: var(--vb-sel-h); background: var(--vb-surface); border: 1.5px solid var(--vb-border); border-radius: var(--vb-radius); box-shadow: var(--vb-shadow-sm); transform-origin: 0 50%; transform: rotate(calc(var(--vb-i, 0) * 1.5deg)); transition: transform .45s var(--vb-ease), top .45s var(--vb-ease), opacity .3s; transition-delay: calc(var(--vb-i, 0) * 25ms); }
+.vb-sel[data-vb-variant="rotate"].vb-is-open .vb-sel-opt { top: calc((var(--vb-i, 0) + 1) * (var(--vb-sel-h) + .3em)); transform: rotate(0); }
+.vb-sel[data-vb-variant="rotate"].vb-is-open .vb-sel-panel { height: calc(var(--vb-n, 4) * (var(--vb-sel-h) + .3em) + var(--vb-sel-h)); }
+.vb-sel[data-vb-variant="rotate"] .vb-sel-opt:hover { background: color-mix(in srgb, var(--vb-c) 10%, var(--vb-surface)); }
+
+/* boxes: a grid of tiles over the toggle */
+.vb-sel[data-vb-variant="boxes"] .vb-sel-panel { top: 0; z-index: 3; min-width: 16em; transform: scale(.9); transform-origin: 50% 0; }
+.vb-sel[data-vb-variant="boxes"].vb-is-open .vb-sel-panel { transform: scale(1); }
+.vb-sel[data-vb-variant="boxes"] .vb-sel-list { display: grid; grid-template-columns: repeat(var(--vb-cols, 3), 1fr); gap: .35em; max-height: none; }
+.vb-sel[data-vb-variant="boxes"] .vb-sel-opt { aspect-ratio: 1; flex-direction: column; justify-content: flex-end; padding: .5em; font-size: .8em; font-weight: 600; color: #fff; background: var(--vb-tile, var(--vb-c)); text-shadow: 0 1px 2px rgba(0, 0, 0, .35); opacity: 0; transform: scale(.6); transition-delay: calc(var(--vb-i, 0) * 30ms); }
+.vb-sel[data-vb-variant="boxes"].vb-is-open .vb-sel-opt { opacity: 1; transform: none; }
+.vb-sel[data-vb-variant="boxes"] .vb-sel-opt:hover, .vb-sel[data-vb-variant="boxes"] .vb-sel-opt.vb-is-focus { box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .7); background: var(--vb-tile, var(--vb-c)); }
+.vb-sel[data-vb-variant="boxes"] .vb-sel-opt.vb-is-selected::after { position: absolute; top: .3em; right: .45em; }
+.vb-sel[data-vb-variant="boxes"] .vb-sel-swatch { display: none; }
+
+/* circular: the options orbit a round toggle */
+.vb-sel[data-vb-variant="circular"] { width: 7em; height: 7em; max-width: none; margin: 4.5em; }
+.vb-sel[data-vb-variant="circular"] .vb-sel-toggle { height: 100%; padding: 0 1em; justify-content: center; text-align: center; border-radius: 50%; border-width: 2px; font-weight: 600; font-size: .9em; }
+.vb-sel[data-vb-variant="circular"] .vb-sel-toggle::after { display: none; }
+.vb-sel[data-vb-variant="circular"] .vb-sel-value { white-space: normal; }
+.vb-sel[data-vb-variant="circular"] .vb-sel-panel { inset: 0; background: transparent; border: 0; box-shadow: none; overflow: visible; opacity: 1; transform: none; }
+.vb-sel[data-vb-variant="circular"] .vb-sel-list { overflow: visible; max-height: none; padding: 0; }
+.vb-sel[data-vb-variant="circular"] .vb-sel-opt { position: absolute; left: 50%; top: 50%; width: 5em; height: 5em; margin: -2.5em 0 0 -2.5em; justify-content: center; text-align: center; padding: .3em; font-size: .72em; line-height: 1.1; overflow-wrap: anywhere; border-radius: 50%; background: var(--vb-c); color: var(--vb-on); box-shadow: var(--vb-shadow-sm); opacity: 0; transform: rotate(var(--vb-angle, 0deg)) translateY(0) rotate(calc(var(--vb-angle, 0deg) * -1)) scale(.3); transition-delay: calc(var(--vb-i, 0) * 30ms); }
+.vb-sel[data-vb-variant="circular"].vb-is-open .vb-sel-opt { opacity: 1; transform: rotate(var(--vb-angle, 0deg)) translateY(-7em) rotate(calc(var(--vb-angle, 0deg) * -1)) scale(1); }
+.vb-sel[data-vb-variant="circular"] .vb-sel-opt:hover, .vb-sel[data-vb-variant="circular"] .vb-sel-opt.vb-is-focus { background: color-mix(in srgb, var(--vb-c) 75%, #000); }
+.vb-sel[data-vb-variant="circular"] .vb-sel-opt.vb-is-selected { color: var(--vb-on); box-shadow: 0 0 0 3px var(--vb-surface), 0 0 0 5px var(--vb-c); }
+.vb-sel[data-vb-variant="circular"] .vb-sel-opt.vb-is-selected::after { display: none; }
+
+/* overlay: full-screen list */
+.vb-sel[data-vb-variant="overlay"] .vb-sel-panel { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 0; border-radius: 0; background: color-mix(in srgb, var(--vb-c) 92%, #000); color: var(--vb-on); transform: scale(1.08); z-index: var(--vb-z-modal); }
+.vb-sel[data-vb-variant="overlay"].vb-is-open .vb-sel-panel { transform: none; }
+.vb-sel[data-vb-variant="overlay"] .vb-sel-list { max-height: 80vh; text-align: center; }
+.vb-sel[data-vb-variant="overlay"] .vb-sel-opt { justify-content: center; font-size: clamp(1.3em, 3.5vw, 2.2em); font-weight: 300; padding: .3em 1em; opacity: 0; transform: translateY(1em); transition-delay: calc(var(--vb-i, 0) * 40ms + .1s); }
+.vb-sel[data-vb-variant="overlay"].vb-is-open .vb-sel-opt { opacity: 1; transform: none; }
+.vb-sel[data-vb-variant="overlay"] .vb-sel-opt:hover, .vb-sel[data-vb-variant="overlay"] .vb-sel-opt.vb-is-focus { background: rgba(255, 255, 255, .12); }
+.vb-sel[data-vb-variant="overlay"] .vb-sel-opt.vb-is-selected { color: inherit; font-weight: 600; }
+.vb-sel[data-vb-variant="overlay"] .vb-sel-opt.vb-is-selected::after { display: none; }
+.vb-sel[data-vb-variant="overlay"] .vb-sel-search { max-width: 24em; background: rgba(255, 255, 255, .15); color: inherit; border-color: transparent; }
+.vb-sel-swatch { width: .9em; height: .9em; border-radius: 50%; background: var(--vb-tile); flex: none; }
+
+/* ---- 1.2: open at once (a variant's own transition must not delay the visibility), selected-option marks,
+   several choices (<select multiple>), icons and second lines, three more looks ---- */
+.vb-sel.vb-sel.vb-is-open > .vb-sel-panel { transition-delay: 0s; }
+/* data-vb-mark: how the chosen option is shown -- tick (default) | raised | fill | bar | check | none */
+.vb-sel[data-vb-mark] .vb-sel-opt.vb-is-selected::after { content: none; }
+.vb-sel[data-vb-mark="raised"] .vb-sel-list { padding: .45em .55em; }
+.vb-sel[data-vb-mark="raised"] .vb-sel-opt.vb-is-selected { z-index: 1; color: var(--vb-c); background: var(--vb-surface); box-shadow: 0 8px 18px -4px rgba(0, 0, 0, .22), 0 2px 5px rgba(0, 0, 0, .1); transform: scale(1.045); }
+.vb-sel[data-vb-mark="raised"].vb-is-open .vb-sel-opt.vb-is-selected { animation: vb-sel-rise .55s var(--vb-bounce) .12s both; }
+@keyframes vb-sel-rise { from { transform: none; box-shadow: none; } }
+.vb-sel[data-vb-mark="fill"] .vb-sel-opt.vb-is-selected { background: var(--vb-c); color: var(--vb-on); }
+.vb-sel[data-vb-mark="bar"] .vb-sel-opt { padding-left: 1.05em; }
+.vb-sel[data-vb-mark="bar"] .vb-sel-opt::before { content: ""; position: absolute; left: .3em; top: 22%; bottom: 22%; width: 3px; border-radius: 3px; background: var(--vb-c); transform: scaleY(0); transition: transform .3s var(--vb-bounce); }
+.vb-sel[data-vb-mark="bar"] .vb-sel-opt.vb-is-selected { background: color-mix(in srgb, var(--vb-c) 9%, transparent); }
+.vb-sel[data-vb-mark="bar"] .vb-sel-opt.vb-is-selected::before { transform: none; }
+:is(.vb-sel[data-vb-mark="check"], .vb-sel.vb-is-multi:not([data-vb-mark])) .vb-sel-opt::before { content: ""; flex: none; width: 1.05em; height: 1.05em; border: 2px solid var(--vb-border); border-radius: .25em; background: var(--vb-surface) no-repeat center / 80% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-size: 0; transition: background-color .2s, border-color .2s, background-size .25s var(--vb-bounce); }
+:is(.vb-sel[data-vb-mark="check"], .vb-sel.vb-is-multi:not([data-vb-mark])) .vb-sel-opt.vb-is-selected::before { border-color: var(--vb-c); background-color: var(--vb-c); background-size: 80%; }
+.vb-sel.vb-is-multi:not([data-vb-mark]) .vb-sel-opt.vb-is-selected::after { content: none; }
+.vb-sel-opt.vb-is-picked { animation: vb-beat .4s var(--vb-ease); --vb-beat: .96; }
+/* several choices: the chosen ones are chips in the toggle */
+.vb-sel.vb-is-multi .vb-sel-toggle { height: auto; min-height: var(--vb-sel-h); padding-block: .3em; }
+.vb-sel.vb-is-multi .vb-sel-value { display: flex; flex-wrap: wrap; gap: .3em; white-space: normal; }
+.vb-sel-chip { display: inline-flex; align-items: center; gap: .25em; padding: .12em .2em .12em .6em; border-radius: 99px; font-size: .85em; font-weight: 600; color: var(--vb-c); background: color-mix(in srgb, var(--vb-c) 13%, transparent); animation: vb-in .3s var(--vb-bounce); --vb-in: scale(.6); }
+.vb-sel-chip-x { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; margin: 0; padding: 0; border: 0; border-radius: 50%; color: inherit; background: transparent; font: inherit; cursor: pointer; }
+.vb-sel-chip-x::before { content: "\00d7"; font-size: 1.1em; line-height: 1; }
+.vb-sel-chip-x:hover { background: color-mix(in srgb, var(--vb-c) 22%, transparent); }
+/* option icons (data-vb-icon) and second lines (data-vb-desc) */
+.vb-sel-icon { flex: none; font-size: 1.15em; color: var(--vb-c); }
+.vb-sel-text { display: flex; flex-direction: column; min-width: 0; }
+.vb-sel-text > small { font-weight: 400; font-size: .78em; color: var(--vb-muted); }
+.vb-sel-opt.vb-is-selected .vb-sel-text > small { color: inherit; opacity: .75; }
+/* floating: a floating label like the Inputs (the placeholder option or aria-label is the label) */
+.vb-sel[data-vb-variant="floating"] { --vb-sel-h: 3.4em; }
+.vb-sel[data-vb-variant="floating"] .vb-sel-toggle { padding-top: 1em; }
+.vb-sel-label { position: absolute; left: 1em; top: 50%; color: var(--vb-muted); pointer-events: none; transform-origin: 0 50%; transform: translateY(-50%); transition: transform .3s var(--vb-ease), top .3s var(--vb-ease), color .3s; }
+.vb-sel[data-vb-variant="floating"]:is(.vb-has-value, .vb-is-open) .vb-sel-label { top: .95em; transform: translateY(-50%) scale(.74); color: var(--vb-c); font-weight: 600; }
+.vb-sel[data-vb-variant="floating"] .vb-sel-value.vb-is-placeholder { opacity: 0; }
+/* glass: frosted toggle and list (for pictures and colourful backgrounds) */
+.vb-sel[data-vb-variant="glass"] .vb-sel-toggle { color: #fff; border-color: rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); }
+.vb-sel[data-vb-variant="glass"] .vb-sel-value.vb-is-placeholder { color: rgba(255, 255, 255, .75); }
+.vb-sel[data-vb-variant="glass"] .vb-sel-panel { color: #fff; border-color: rgba(255, 255, 255, .3); background: rgba(30, 30, 50, .35); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); }
+.vb-sel[data-vb-variant="glass"] .vb-sel-opt:is(:hover, .vb-is-focus) { background: rgba(255, 255, 255, .16); }
+.vb-sel[data-vb-variant="glass"] .vb-sel-opt.vb-is-selected { color: #fff; background: rgba(255, 255, 255, .24); }
+/* chips: the options are chips that wrap (good with multiple) */
+.vb-sel[data-vb-variant="chips"] .vb-sel-list { display: flex; flex-wrap: wrap; gap: .4em; padding: .6em; }
+.vb-sel[data-vb-variant="chips"] .vb-sel-group { flex-basis: 100%; padding: .3em .2em 0; }
+.vb-sel[data-vb-variant="chips"] .vb-sel-opt { padding: .4em .85em; border: 1.5px solid var(--vb-border); border-radius: 99px; font-size: .9em; }
+.vb-sel[data-vb-variant="chips"] .vb-sel-opt::before { display: none; }
+.vb-sel[data-vb-variant="chips"] .vb-sel-opt.vb-is-selected { color: var(--vb-on); background: var(--vb-c); border-color: var(--vb-c); }
+.vb-sel[data-vb-variant="chips"] .vb-sel-opt.vb-is-selected::after { content: none; }
+/* on a filled option (fan, fill mark, hovered material / pointer...) the icon and the note take the text colour */
+.vb-sel-opt:is(.vb-is-selected, :hover, .vb-is-focus) .vb-sel-icon { transition: color .2s; }
+:is([data-vb-pop="fan"], [data-vb-pop="material"], [data-vb-pop="pointer"], [data-vb-pop="stack"]) .vb-sel-opt:is(:hover, .vb-is-focus) :is(.vb-sel-icon, .vb-sel-text > small),
+[data-vb-pop="fan"] .vb-sel-opt :is(.vb-sel-icon, .vb-sel-text > small), .vb-sel:is([data-vb-mark="fill"], [data-vb-variant="chips"], [data-vb-variant="slide"], [data-vb-variant="underline"], [data-vb-variant="overlay"]) .vb-sel-opt :is(.vb-sel-icon, .vb-sel-text > small) { color: inherit; }
